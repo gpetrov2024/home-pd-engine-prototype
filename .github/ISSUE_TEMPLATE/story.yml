@@ -1,0 +1,51 @@
+name: User story / screen
+description: A screen or behavior to build, traced to the PRD
+labels: [story]
+body:
+  - type: input
+    id: req
+    attributes:
+      label: PRD requirement ID
+      placeholder: J1-B1-a
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        [
+          Clinic (Theo),
+          Patient (Dylan),
+          Engine / Vantive / Under the hood (Davin),
+          Platform (Grace),
+        ]
+    validations: { required: true }
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Release phase
+      options: [v1, Phase 2, Phase 3]
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      placeholder: As a <role>, I need <what>, so that <why>.
+    validations: { required: true }
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria (Given / When / Then)
+      placeholder: |
+        Given the nurse has 8 flagged patients
+        When she opens today's risk list
+        Then she sees them ranked by risk with the top reasons for each
+    validations: { required: true }
+  - type: input
+    id: persona
+    attributes:
+      label: Persona (from docs/personas.md)
+  - type: input
+    id: figma
+    attributes:
+      label: Figma link (if any)

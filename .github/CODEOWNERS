@@ -1,0 +1,40 @@
+# Who must approve changes to each folder.
+# TODO (Grace): replace the three placeholders with Theo's, Dylan's and Davin's
+# real GitHub usernames once they accept their invites. Later lines win.
+# Code owners are enforced once branch protection is on for main.
+
+# Default: platform (Grace) owns everything not listed below
+*                                   @gpetrov2024
+
+# Clinic workspace: Theo
+/src/features/clinic/               @THEO_GITHUB_USERNAME
+/src/routes/clinic/                 @THEO_GITHUB_USERNAME
+/docs/trace.md                      @THEO_GITHUB_USERNAME
+/docs/journeys.md                   @THEO_GITHUB_USERNAME
+/docs/PRD.md                        @THEO_GITHUB_USERNAME
+
+# Patient MyPD app, personas, seeded data: Dylan
+/src/features/patient/              @DYLAN_GITHUB_USERNAME
+/src/routes/patient/                @DYLAN_GITHUB_USERNAME
+/src/mocks/seed/                    @DYLAN_GITHUB_USERNAME
+/docs/personas.md                   @DYLAN_GITHUB_USERNAME
+
+# Engine, mock APIs, Vantive console, under the hood: Davin
+/src/engine/                        @DAVIN_GITHUB_USERNAME
+/src/mocks/browser.ts               @DAVIN_GITHUB_USERNAME
+/src/mocks/handlers/                @DAVIN_GITHUB_USERNAME
+/src/features/vantive/              @DAVIN_GITHUB_USERNAME
+/src/features/under-the-hood/       @DAVIN_GITHUB_USERNAME
+/src/routes/vantive/                @DAVIN_GITHUB_USERNAME
+/src/routes/under-the-hood/         @DAVIN_GITHUB_USERNAME
+/docs/architecture.md               @DAVIN_GITHUB_USERNAME
+
+# Shared, high-impact files: platform review always required
+/src/contracts/                     @gpetrov2024 @DAVIN_GITHUB_USERNAME
+/src/app/                           @gpetrov2024
+/src/ui/                            @gpetrov2024
+/src/index.css                      @gpetrov2024
+/DESIGN.md                          @gpetrov2024
+/package.json                       @gpetrov2024
+/pnpm-lock.yaml                     @gpetrov2024
+/.github/                           @gpetrov2024

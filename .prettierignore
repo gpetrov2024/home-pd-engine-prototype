@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+public/mockServiceWorker.js
+src/routeTree.gen.ts
+playwright-report
+test-results

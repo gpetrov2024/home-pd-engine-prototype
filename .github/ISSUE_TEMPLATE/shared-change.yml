@@ -1,0 +1,26 @@
+name: Shared change request
+description: Ask for a change to contracts, shared UI, the app shell, packages or config
+labels: [shared-change]
+body:
+  - type: dropdown
+    id: what
+    attributes:
+      label: What needs to change
+      options:
+        - Contracts (types, roles, events)
+        - Shared UI component (src/ui)
+        - App shell / sign-in / navigation
+        - New package
+        - Config or tooling
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: Exactly what you need. For a type, paste the proposed fields. For a package, its name and why.
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Which screens depend on it
+    validations: { required: true }
