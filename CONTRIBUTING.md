@@ -114,6 +114,12 @@ design rules in DESIGN.md. Everyone then builds their screens in code from
 DESIGN.md. All screens other than the hero screens, and all loading, empty and
 error states, are designed directly in code and not in Figma.
 
+[PRODUCT.md](PRODUCT.md) describes who the product is for and how it speaks to
+each audience, while DESIGN.md describes how it looks. Read both before you
+design or write the text for a screen. The voice sections in PRODUCT.md are
+written by the person assigned to each audience: Dylan for patients, Theo for
+clinic staff, and Davin for the Vantive console and the presenter view.
+
 Every screen must work on any screen size, from a small phone (320px wide) to a
 large desktop monitor, because patients, nurses, Vantive staff and presenters
 may open the prototype on any device. Each hero screen is designed first at the
@@ -127,7 +133,8 @@ has three pages: Hero screens, Tokens and Explorations.
 
 1. As a team, review Vantive's public brand, including its website and app
    store screenshots, and collect its colors, typeface and tone of voice on the
-   Explorations page.
+   Explorations page. The tone notes help Dylan, Theo and Davin write the voice
+   for their audience in PRODUCT.md.
 2. Set the starting color palette by editing the values of the "Theme tokens"
    variables on the Tokens page. Do not rename the variables, because their
    names match the color names used in the code (for example, `color/primary`
@@ -147,20 +154,26 @@ has three pages: Hero screens, Tokens and Explorations.
    | Davin       | Vantive console showing an incoming travel order | 1440px (desktop)  |
    | Davin       | Under the hood (optional)                        | 1440px (desktop)  |
 
-4. Review all of the hero screens together and adjust them until they look like
+4. Write the text on your screen in the voice for your audience described in
+   PRODUCT.md. On every screen, keep the "Demo environment" banner, label every
+   Microsoft or Vantive integration as simulated, word every recommendation as
+   a suggestion, and do not show statistics or claims from research.
+5. Review all of the hero screens together and adjust them until they look like
    one product. Once everyone agrees, the designs are final and are not changed
    further in Figma.
-5. Grace copies the final colors, typography and design rules into DESIGN.md
+6. Grace copies the final colors, typography and design rules into DESIGN.md
    and `src/index.css`, so that the code and Claude Code can use them.
-6. Build your hero screen in code first, then the rest of your screens, using
+7. Build your hero screen in code first, then the rest of your screens, using
    the theme tokens and the shared components in `src/ui`.
-7. If you want to change the design after this point, open a "Design change"
+8. If you want to change the design after this point, open a "Design change"
    issue on GitHub. Grace will update DESIGN.md and the code.
 
 ## Checklist before a screen is considered done
 
 - [ ] The screen follows DESIGN.md and matches its Figma hero screen, if it has
       one. It uses theme tokens and contains no hardcoded colors or fonts.
+- [ ] The text on the screen follows the voice for its audience in PRODUCT.md
+      and the honesty rules listed there.
 - [ ] Every state is designed, including loading, empty, error, normal and edge
       cases.
 - [ ] Data comes from the mock APIs (MSW) and uses the types in `src/contracts`.
