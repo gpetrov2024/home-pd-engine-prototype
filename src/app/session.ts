@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Role } from '@/contracts/roles'
 
 /**
- * SESSION (owner: platform / Grace)
+ * SESSION (assigned to Grace, platform)
  *
  * Fake sign-in state plus presenter settings. Persisted in sessionStorage so
  * switching accounts during a demo keeps everything that happened.

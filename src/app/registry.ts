@@ -3,7 +3,7 @@ import type { Role } from '@/contracts/roles'
 import type { ReleaseView } from './session'
 
 /**
- * MODULE REGISTRY (owner: platform / Grace)
+ * MODULE REGISTRY (assigned to Grace, platform)
  *
  * Finds every `manifest.ts` under src/features automatically. To add a module
  * to the navigation, create a manifest in your own feature folder. You never

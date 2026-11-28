@@ -1,5 +1,5 @@
 /**
- * DOMAIN CONTRACTS (owners: platform / Grace and engine / Davin)
+ * DOMAIN CONTRACTS (assigned to Grace, platform, and Davin, engine)
  *
  * These are the shared data shapes every module builds against. They are
  * intentionally EMPTY STUBS: filling them in is the team's first pull request

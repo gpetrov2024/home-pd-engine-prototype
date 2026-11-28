@@ -3,7 +3,7 @@ import { useSession } from '@/app/session'
 import { ROLES } from '@/contracts/roles'
 
 /**
- * SIGN-IN AND ROLE PICKER (owner: platform / Grace)
+ * SIGN-IN AND ROLE PICKER (assigned to Grace, platform)
  *
  * Functional placeholder only. The real screen (Vantive-branded sign-in, then
  * "I am a...", then a demo account) is one of the team's Figma hero screens.

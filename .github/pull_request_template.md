@@ -6,7 +6,7 @@
 
 <!-- e.g. J1-B1-a. Also listed in the module's manifest.ts and docs/trace.md. -->
 
-## Area and owner
+## Area and assigned person
 
 - [ ] Clinic (Theo) - [ ] Patient (Dylan) - [ ] Engine / Vantive / Under the hood (Davin) - [ ] Platform (Grace)
 

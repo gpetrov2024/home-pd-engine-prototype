@@ -1,9 +1,10 @@
 # Who must approve changes to each folder.
 # TODO (Grace): replace the three placeholders with Theo's, Dylan's and Davin's
-# real GitHub usernames once they accept their invites. Later lines win.
-# Code owners are enforced once branch protection is on for main.
+# real GitHub usernames once they accept their invites. If a folder matches more
+# than one line, the last matching line applies. GitHub enforces these approvals
+# once branch protection is turned on for main.
 
-# Default: platform (Grace) owns everything not listed below
+# Default: Grace (platform) is assigned to everything not listed below
 *                                   @gpetrov2024
 
 # Clinic workspace: Theo

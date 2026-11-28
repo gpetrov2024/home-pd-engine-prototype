@@ -1,4 +1,4 @@
-# Demo script (owner: Grace)
+# Demo script (assigned to Grace)
 
 The walkthrough for the final readout. Every step should map to a row in
 `docs/trace.md`. Target length: about 3 minutes, plus a phase-labels moment for Q&A.

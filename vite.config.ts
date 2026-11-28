@@ -4,7 +4,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// Owner: platform (Grace). Analysts should not need to edit this file.
+// Assigned to Grace (platform). Analysts should not need to edit this file.
 export default defineConfig({
   plugins: [
     // File-based routing: adding a screen = adding a file under src/routes.

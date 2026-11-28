@@ -1,4 +1,4 @@
-# Journeys (owner: Theo)
+# Journeys (assigned to Theo)
 
 The journeys, bottlenecks, fixes and swimlanes live on the Miro board:
 https://miro.com/app/board/uXjVETcmbTk=/

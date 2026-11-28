@@ -6,7 +6,7 @@ import { modulesFor } from './registry'
 import { useSession } from './session'
 
 /**
- * APP SHELL (owner: platform / Grace)
+ * APP SHELL (assigned to Grace, platform)
  *
  * Deliberately plain. Visual design comes from the team's Figma hero screens
  * and DESIGN.md. Keep the demo banner on every screen.

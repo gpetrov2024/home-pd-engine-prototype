@@ -1,79 +1,96 @@
 # Home PD Retention Engine: clickable prototype
 
-Atlas Consulting Group x Microsoft x Vantive. A working prototype of the joint
-product: one platform with a fake sign-in that routes each role (patient, care
-partner, clinic PD nurse, clinic manager, transitional care, Vantive supply and
-travel, presenter) to its own experience.
+This repository holds a working prototype of the Home PD Retention Engine, a
+joint product concept from Atlas Consulting Group, Microsoft and Vantive. The
+prototype is a single web app with a simulated sign-in. After signing in, each
+role is taken to its own part of the app. The roles are patient, care partner,
+clinic PD nurse, clinic manager, transitional care, Vantive supply and travel,
+and presenter.
 
-**Everything is simulated.** No real Sharesource, Microsoft or patient data is
-used or connected. Mock APIs stand in for every system.
+All data in the prototype is simulated. The app does not connect to
+Sharesource, to any Microsoft service or to real patient records. Mock APIs
+return made-up data in place of each of those systems.
 
-## Start here
+## Where to start
 
-| If you are…       | Read                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------- |
-| New to the repo   | This file, then [CONTRIBUTING.md](CONTRIBUTING.md) (step-by-step git workflow)                        |
-| Using Claude Code | [CLAUDE.md](CLAUDE.md) is loaded automatically. Read it once yourself too.                            |
-| Designing         | [DESIGN.md](DESIGN.md) (the design source of truth, to be filled in)                                  |
-| Building a screen | `docs/PRD.md`, `docs/personas.md`, `docs/trace.md`, then your area's README in `src/features/<area>/` |
+| Your situation                   | What to read                                                                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| You are new to the repository    | Read this file first, then [CONTRIBUTING.md](CONTRIBUTING.md), which explains the step-by-step workflow for making and submitting changes.    |
+| You are using Claude Code        | Claude Code loads [CLAUDE.md](CLAUDE.md) automatically at the start of every session. Read it yourself once so you know the rules it follows. |
+| You are working on visual design | Read [DESIGN.md](DESIGN.md), which will list the colors, typography and component rules once the team has agreed on them.                     |
+| You are building a screen        | Read `docs/PRD.md`, `docs/personas.md` and `docs/trace.md`, then the README in your area's folder under `src/features/<area>/`.               |
 
-## Run it locally
+## Running the app on your computer
 
-You need [Node 22+](https://nodejs.org) and pnpm (`npm install -g pnpm`).
+You need [Node 22 or later](https://nodejs.org) and pnpm. To install pnpm, run
+`npm install -g pnpm` once.
 
 ```bash
 pnpm install
-pnpm dev          # opens http://localhost:5173
+pnpm dev          # starts the app at http://localhost:5173
 ```
 
-Before you push:
+Before you push any changes, run the full check. It runs the type checker, the
+linter, the formatting check and the unit tests, and it must pass before a pull
+request can be merged.
 
 ```bash
-pnpm check        # typecheck + lint + formatting + unit tests
+pnpm check
 ```
 
-## Who owns what
+## Who is assigned to which part of the code
 
-| Area                                                                 | Folder                                                                                                   | Owner |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----- |
-| Clinic workspace (nurse, manager, transitional care)                 | `src/features/clinic`, `src/routes/clinic`                                                               | Theo  |
-| MyPD patient app (patient, care partner), personas, all patient copy | `src/features/patient`, `src/routes/patient`, `src/mocks/seed`, `docs/personas.md`                       | Dylan |
-| Engine, mock APIs, simulation, Vantive console, under the hood       | `src/engine`, `src/mocks`, `src/features/vantive`, `src/features/under-the-hood`, `docs/architecture.md` | Davin |
-| Platform: shell, sign-in, contracts, shared UI, theme, tooling       | `src/app`, `src/contracts`, `src/ui`, `src/index.css`, config files, `DESIGN.md`                         | Grace |
+Each person is assigned a set of folders and only edits files inside them. This keeps
+people from changing the same files at the same time, which is what causes
+merge conflicts.
 
-Ownership is enforced by `.github/CODEOWNERS`: a pull request that touches
-someone else's folder needs their approval.
+| Area                                                                                       | Folders                                                                                                  | Assigned to |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------- |
+| Clinic workspace (nurse, manager and transitional care screens)                            | `src/features/clinic`, `src/routes/clinic`                                                               | Theo        |
+| MyPD patient app (patient and care partner screens), demo personas and all patient wording | `src/features/patient`, `src/routes/patient`, `src/mocks/seed`, `docs/personas.md`                       | Dylan       |
+| Engine, mock APIs, simulation, Vantive console and the "under the hood" presenter view     | `src/engine`, `src/mocks`, `src/features/vantive`, `src/features/under-the-hood`, `docs/architecture.md` | Davin       |
+| Platform: app shell, sign-in, shared types, shared UI components, theme and tooling        | `src/app`, `src/contracts`, `src/ui`, `src/index.css`, config files, `DESIGN.md`                         | Grace       |
 
-## How the app is put together
+Grace reviews and approves every pull request before it is merged.
+
+## How the app is organized
 
 ```
 src/
-  app/          Shell, fake sign-in session, role gate, module registry (platform)
-  contracts/    Shared types: roles, module manifest, domain data, events (platform + engine)
-  engine/       Event bus, simulation clock, scoring (engine)
-  mocks/        Mock API setup, shared handlers, seeded data (engine + Dylan)
-  features/     One folder per area, one subfolder per module (each owner)
-  routes/       File-based routes. Thin files that connect a URL to a feature screen
-  ui/           shadcn/ui components (platform)
-docs/           PRD, personas, journeys, architecture, trace table, demo script, decisions
+  app/          App shell, simulated sign-in, role checks and module registry (platform)
+  contracts/    Shared TypeScript types: roles, module manifest, domain data and events (platform and engine)
+  engine/       Event bus, simulation clock and scoring (engine)
+  mocks/        Mock API setup, shared handlers and seeded demo data (engine and Dylan)
+  features/     One folder per area, with one subfolder per module (each assigned person)
+  routes/       Short route files that connect each URL to a screen in features/
+  ui/           Shared shadcn/ui components (platform)
+docs/           PRD, personas, journeys, architecture, trace table, demo script and decision log
 e2e/            Playwright end-to-end tests
 ```
 
-Things that are **automatic**, so nobody edits a shared list:
+Some things are set up automatically, so nobody needs to edit a shared list
+when adding a screen:
 
-- **Routes:** add a file under `src/routes/<area>/`. The route tree is generated and git-ignored.
-- **Navigation:** add a `manifest.ts` in your module folder.
-- **Mock APIs:** add a `handlers.ts` in your module folder.
+- To add a route, create a file under `src/routes/<area>/`. The route tree is
+  generated from these files, and the generated file is not stored in git.
+- To add a screen to the navigation, add a `manifest.ts` file to your module
+  folder.
+- To add mock API endpoints, add a `handlers.ts` file to your module folder.
 
-## Stack
+## Technology used
 
-Vite, React, TypeScript (strict), TanStack Router (file-based), TanStack Query,
-TanStack Table, Tailwind CSS, shadcn/ui, Recharts, Lucide, Motion, Zustand,
-MSW (mock APIs), Faker (seeded data), Zod, Vitest, Playwright with axe, oxlint,
-Prettier, GitHub Actions, Vercel. All free.
+The app is built with Vite, React and TypeScript in strict mode. Routing uses
+TanStack Router with file-based routes, and data fetching uses TanStack Query.
+Tables use TanStack Table, styling uses Tailwind CSS and shadcn/ui, charts use
+Recharts, icons use Lucide, animation uses Motion and local state uses Zustand.
+Mock APIs run on MSW, demo data is generated with Faker and checked with Zod.
+Tests run on Vitest and on Playwright with axe accessibility checks. Code is
+linted with oxlint and formatted with Prettier. GitHub Actions runs the checks
+on every pull request, and Vercel hosts the preview builds. All of these tools
+are free.
 
 ## Links
 
-- Miro board (journeys, swimlanes, wireframes): https://miro.com/app/board/uXjVETcmbTk=/
-- Live preview: _(add the Vercel URL once connected)_
-- Figma hero screens: _(add link)_
+- Miro board with the user journeys, swimlanes and wireframes: https://miro.com/app/board/uXjVETcmbTk=/
+- Live preview: _(add the Vercel URL once it is connected)_
+- Figma file with the hero screens: https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype
