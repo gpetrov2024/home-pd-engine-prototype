@@ -4,6 +4,8 @@ import { getRole } from '@/contracts/roles'
 import { emit } from '@/engine/events'
 import { modulesFor } from './registry'
 import { useSession } from './session'
+import { useApplyTheme } from './theme'
+import { ThemeSwitch } from './ThemeSwitch'
 
 /**
  * APP SHELL (assigned to Grace, platform)
@@ -15,34 +17,43 @@ export function Shell({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const { role, showPhases, releaseView, signOut, setShowPhases, setReleaseView } = useSession()
   const nav = role ? modulesFor(role, releaseView) : []
+  useApplyTheme()
 
   return (
     <div className="min-h-screen">
-      <div role="note" className="bg-muted px-4 py-1 text-center text-xs text-muted-foreground">
+      <div
+        role="note"
+        className="border-b border-simulated-border bg-simulated px-4 py-1 text-center text-xs text-simulated-foreground"
+      >
         Demo environment. All patients, data and integrations are simulated.
       </div>
 
-      {role && (
-        // Fits every screen width: rows wrap instead of overflowing, and every
-        // control is at least 44px tall so it can be tapped on a touch screen.
-        <header className="border-b px-4 py-2 text-sm">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="font-semibold">Home PD Retention Engine (prototype)</span>
-            <div className="ml-auto flex flex-wrap items-center gap-3">
-              <span className="text-muted-foreground">{getRole(role).label}</span>
-              <button
-                type="button"
-                className="min-h-11 rounded border px-3"
-                onClick={() => {
-                  signOut()
-                  void navigate({ to: '/' })
-                }}
-              >
-                Switch account
-              </button>
-            </div>
+      {/* Fits every screen width: rows wrap instead of overflowing, and every
+          control is at least 44px tall so it can be tapped on a touch screen. */}
+      <header className="border-b px-4 py-2 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="font-semibold">Home PD Retention Engine (prototype)</span>
+          <div className="ml-auto flex flex-wrap items-center gap-3">
+            <ThemeSwitch />
+            {role && (
+              <>
+                <span className="text-muted-foreground">{getRole(role).label}</span>
+                <button
+                  type="button"
+                  className="min-h-11 rounded border border-input px-3 hover:bg-accent"
+                  onClick={() => {
+                    signOut()
+                    void navigate({ to: '/' })
+                  }}
+                >
+                  Switch account
+                </button>
+              </>
+            )}
           </div>
+        </div>
 
+        {role && (
           <nav aria-label="Modules" className="mt-1 flex flex-wrap gap-x-4">
             {nav.map((m) => (
               <Link
@@ -54,48 +65,48 @@ export function Shell({ children }: { children: ReactNode }) {
                 {showPhases && (
                   <span className="ml-1 rounded border px-1 text-[10px] uppercase">
                     {m.phase}
-                    {m.complianceReview ? ' · compliance review' : ''}
+                    {m.complianceReview ? ', compliance review' : ''}
                   </span>
                 )}
               </Link>
             ))}
           </nav>
+        )}
 
-          {role === 'presenter' && (
-            <div
-              role="group"
-              aria-label="Presenter controls"
-              className="mt-1 flex flex-wrap items-center gap-3 border-t pt-2"
+        {role === 'presenter' && (
+          <div
+            role="group"
+            aria-label="Presenter controls"
+            className="mt-1 flex flex-wrap items-center gap-3 border-t pt-2"
+          >
+            <label className="inline-flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={showPhases}
+                onChange={(e) => setShowPhases(e.target.checked)}
+              />
+              Show release phases
+            </label>
+            <select
+              aria-label="Release view"
+              value={releaseView}
+              onChange={(e) => setReleaseView(e.target.value as 'full' | 'v1')}
+              className="min-h-11 rounded border border-input bg-background px-2"
             >
-              <label className="inline-flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={showPhases}
-                  onChange={(e) => setShowPhases(e.target.checked)}
-                />
-                Show release phases
-              </label>
-              <select
-                aria-label="Release view"
-                value={releaseView}
-                onChange={(e) => setReleaseView(e.target.value as 'full' | 'v1')}
-                className="min-h-11 rounded border px-2"
-              >
-                <option value="full">Full vision</option>
-                <option value="v1">v1 pilot only</option>
-              </select>
-              <button
-                type="button"
-                className="min-h-11 rounded border px-3"
-                onClick={() => emit('demo.reset', {})}
-              >
-                Reset demo
-              </button>
-            </div>
-          )}
-        </header>
-      )}
+              <option value="full">Full vision</option>
+              <option value="v1">v1 pilot only</option>
+            </select>
+            <button
+              type="button"
+              className="min-h-11 rounded border border-input px-3 hover:bg-accent"
+              onClick={() => emit('demo.reset', {})}
+            >
+              Reset demo
+            </button>
+          </div>
+        )}
+      </header>
 
       <main className="min-w-0">{children}</main>
     </div>

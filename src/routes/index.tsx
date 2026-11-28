@@ -27,7 +27,7 @@ function SignIn() {
           <li key={role.id}>
             <button
               type="button"
-              className="min-h-11 w-full rounded border px-3 py-2 text-left hover:bg-muted"
+              className="min-h-11 w-full rounded border border-input px-3 py-2 text-left hover:bg-accent"
               onClick={() => {
                 signIn(role.id)
                 void navigate({ to: role.home })
