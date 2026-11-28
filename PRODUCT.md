@@ -1,0 +1,151 @@
+# Product
+
+This file describes who the prototype is for, what it does and how it should
+sound. Claude Code and other design tools read it before any design work. DESIGN.md covers how the product looks, and this file covers who
+it serves and how it speaks.
+
+This file summarizes and links to the documents where each fact is maintained,
+instead of copying them. When a summary here and its source disagree, update
+this file to match the source.
+
+| Section                                   | Assigned to | Where the details are maintained     |
+| ----------------------------------------- | ----------- | ------------------------------------ |
+| Structure of this file                    | Grace       | This file                            |
+| Users, purpose and capabilities           | Theo        | [docs/PRD.md](docs/PRD.md)           |
+| Demo personas                             | Dylan       | [docs/personas.md](docs/personas.md) |
+| Patient voice                             | Dylan       | This file, under Brand Commitments   |
+| Clinician voice                           | Theo        | This file, under Brand Commitments   |
+| Vantive console and presenter view voice  | Davin       | This file, under Brand Commitments   |
+| Honesty rules and accessibility standards | Grace       | This file and [CLAUDE.md](CLAUDE.md) |
+
+## Platform
+
+web
+
+## Users
+
+The prototype serves several roles, and each one signs in to its own part of
+the app. The full user stories and their priority order are in
+[docs/PRD.md](docs/PRD.md), under "Target use cases".
+
+- Home PD nurses who manage a caseload of patients and need to know each
+  morning who is drifting and what to do next.
+- Clinic managers who receive tasks that are still open after five days.
+- Transitional care nurses who support high-risk new patients.
+- New home PD patients in their first 90 days, often with a care partner, who
+  are building a treatment routine and managing their supplies.
+- Established patients who are planning a trip and need their supplies to
+  arrive.
+- Vantive supply and travel specialists who receive reorders and travel
+  orders.
+- Presenters who demonstrate the prototype and control the simulated data.
+
+Every person, clinic and situation shown in the prototype comes from the
+fictional cast in [docs/personas.md](docs/personas.md).
+
+## Product Purpose
+
+The Home PD Retention Engine helps keep more patients on peritoneal dialysis at
+home. It spots patients who are starting to drift away from their treatment and
+makes sure someone on their care team acts within days. The full problem
+statement, goals and non-goals are in [docs/PRD.md](docs/PRD.md).
+
+This repository is a clickable prototype of that product. Its purpose is to
+show the full product to stakeholders in a way that looks and works like a real
+application, while using only simulated data.
+
+## Positioning
+
+The engine works from data that Vantive already collects from home dialysis
+machines. It ranks patients by risk with the reasons for each flag, turns each
+flag into a task with a five-day deadline, and later connects supplies, visits
+and travel to the same data. The landscape of existing tools it builds on is
+described in [docs/PRD.md](docs/PRD.md), under "Landscape".
+
+## Operating Context
+
+- Patients mostly use the app on a phone at home, often while managing
+  treatment and supplies.
+- Nurses, clinic managers and Vantive specialists mostly use it on a desktop
+  during their working day.
+- Presenters use it in meetings and demonstrations, switching between roles.
+- Every screen must still work on any screen size, from a small phone to a
+  large desktop.
+
+## Capabilities and Constraints
+
+- The capabilities and their release phases are listed in
+  [docs/PRD.md](docs/PRD.md), under "Requirements".
+- All data and integrations are simulated. The prototype does not connect to
+  Sharesource, to any Microsoft service or to real patient records.
+- The product suggests next steps, and the nurse and nephrologist make every
+  clinical decision.
+- The prototype shows the full product by default. Release phase labels and a
+  "v1 pilot only" view are options for the presenter.
+- The prototype does not show forecasts or predictions built on the simulated
+  data.
+
+## Brand Commitments
+
+### Honesty rules (all screens)
+
+- Every screen keeps the "Demo environment" banner, and every Microsoft or
+  Vantive integration is labeled as simulated.
+- Every recommendation is worded as a suggestion, for example "Suggested next
+  step", because the care team makes the decision.
+- Screens do not show statistics, outcomes or claims from research, such as
+  effectiveness percentages. They show only the patient's own simulated data.
+- Only the fictional people and clinic in [docs/personas.md](docs/personas.md)
+  appear. No real patients, clinics, chains or staff names are used.
+
+### Patient voice (assigned to Dylan)
+
+_Prompt for Dylan: describe how the patient app (MyPD) speaks to patients and
+care partners. Cover the overall tone, for example calm and encouraging, words
+to always use and never use, how to talk about missed treatments without
+blame, and how to explain errors and delays. The reading level is already set
+at roughly 6th to 8th grade. Replace this prompt with your rules._
+
+### Clinician voice (assigned to Theo)
+
+_Prompt for Theo: describe how the clinic screens speak to nurses, clinic
+managers and transitional care nurses. Cover the overall tone, for example
+precise and brief, which clinical terms and abbreviations are fine to use,
+how risk reasons are phrased, and how suggestions are worded. Replace this
+prompt with your rules._
+
+### Vantive console and presenter view voice (assigned to Davin)
+
+_Prompt for Davin: describe how the Vantive specialist console and the "under
+the hood" presenter view speak to their users. Cover the overall tone, the
+terms used for orders and deliveries, and how simulated systems are explained
+during a demo. Replace this prompt with your rules._
+
+## Evidence on Hand
+
+- The product requirements are in [docs/PRD.md](docs/PRD.md), and the user
+  journeys and wireframes are on the
+  [Miro board](https://miro.com/app/board/uXjVETcmbTk=/).
+- The hero screens are in the
+  [Figma file](https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype).
+- There are no real testimonials, customer quotes, outcome data or partner
+  logos to use. Do not invent any.
+
+## Product Principles
+
+1. Help arrives before the patient slips. Every screen should make it easier
+   to notice drift early and act within days.
+2. The engine suggests, and people decide. Recommendations support the care
+   team's judgment and never replace it.
+3. Less searching, not more work. Nurses should see who needs attention and
+   why without hunting across systems.
+4. Honest by design. The prototype is clearly a demonstration and never
+   presents simulated data as real.
+
+## Accessibility & Inclusion
+
+- Screens meet WCAG AA contrast, use semantic HTML, label every input and can
+  be used with a keyboard alone.
+- Risk is always shown with a text label as well as a color.
+- Every control is at least 44px tall, so it can be tapped on a touch screen.
+- Patient-facing text is written at roughly a 6th to 8th grade reading level.
