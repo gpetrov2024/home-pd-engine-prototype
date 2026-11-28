@@ -92,5 +92,5 @@ are free.
 ## Links
 
 - Miro board with the user journeys, swimlanes and wireframes: https://miro.com/app/board/uXjVETcmbTk=/
-- Live preview: _(add the Vercel URL once it is connected)_
+- Live preview of the `main` branch: https://home-pd-engine-prototype.vercel.app
 - Figma file with the hero screens: https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype
