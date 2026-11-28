@@ -336,10 +336,3 @@ keyboard use, labels, never color alone._
 
 _Prompt: When things animate (a new flag arriving, a task closing) and how
 fast. Respect reduced-motion settings._
-
-## Change log
-
-| Date       | Change                                                                        | Agreed by |
-| ---------- | ----------------------------------------------------------------------------- | --------- |
-| 2026-11-28 | Brand audit of vantive.com; color tokens and meanings set                     | Grace     |
-| 2026-11-28 | Dark theme with System/Light/Dark switch; `selected` and `chrome-ring` tokens | Grace     |
