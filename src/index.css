@@ -4,40 +4,161 @@
 /*
  * THEME TOKENS (assigned to Grace, platform)
  *
- * These are neutral placeholders so the app renders. Once the team settles the
- * look in Figma and writes it into DESIGN.md, replace the values below with the
- * DESIGN.md tokens. Feature code must use these tokens (bg-primary, text-muted-foreground, ...)
- * and never hardcode hex colors.
+ * Colors come from DESIGN.md section 2 and use the Vantive brand palette
+ * (audited from vantive.com, 2026-11-28). Hex values are kept exact so they
+ * match the brand. Feature code must use these tokens (bg-primary,
+ * text-risk-high, ...) and never hardcode colors, and never needs `dark:`
+ * classes: the dark theme remaps the same tokens.
+ *
+ * One meaning per color:
+ *   plum   = the thing you can act on (buttons, links, focus)
+ *   forest = Vantive identity (app chrome, brand marks)
+ *   sage   = calm surfaces, hover, selection and separators
+ *   cream  = simulated data and demo-only content
+ *   red / amber / fern = patient risk, always with a text label
+ *
+ * Light and dark are each designed, not inverted. The `.dark` class on <html>
+ * is set by src/app/theme.ts (system setting, or the user's choice).
  */
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   --radius: 0.5rem;
+  color-scheme: light;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Brand primitives (vantive.com palette) */
+  --palette-plum: #72256b;
+  --palette-plum-dark: #490a4d;
+  --palette-forest: #105742;
+  --palette-forest-dark: #142128;
+  --palette-fern-dark: #3a6142;
+  --palette-sage: #cddfd7;
+  --palette-sage-light: #f0f7f3;
+  --palette-sage-ink: #6f8a7c;
+  --palette-cream: #fffaeb;
+  --palette-gray: #49454f;
 
-  /* Risk states: placeholders, to be set in DESIGN.md. Always pair with a text label. */
-  --risk-high: oklch(0.577 0.245 27.325);
-  --risk-medium: oklch(0.795 0.184 86.047);
-  --risk-ok: oklch(0.627 0.194 149.214);
+  /* Dark-theme primitives, derived from the brand hues */
+  --palette-plum-light: #d8a6d0;
+  --palette-plum-lighter: #e8c4e2;
+  --palette-night: #0c1519;
+  --palette-night-surface: #1c2d33;
+  --palette-night-raised: #22363d;
+  --palette-night-line: #2e4249;
+  --palette-night-selected: #34505a;
+  --palette-sage-mist: #a9b8b0;
+
+  /* Surfaces and text */
+  --background: #ffffff;
+  --foreground: var(--palette-forest-dark);
+  --card: #ffffff;
+  --card-foreground: var(--palette-forest-dark);
+  --popover: #ffffff;
+  --popover-foreground: var(--palette-forest-dark);
+  --muted: var(--palette-sage-light);
+  --muted-foreground: var(--palette-gray);
+  --border: var(--palette-sage);
+  --input: var(--palette-sage-ink);
+
+  /* Action: plum */
+  --primary: var(--palette-plum);
+  --primary-hover: var(--palette-plum-dark);
+  --primary-foreground: #ffffff;
+  --ring: var(--palette-plum);
+
+  /* Quiet controls and hover rows: sage. Selected is one step stronger. */
+  --secondary: var(--palette-sage-light);
+  --secondary-foreground: var(--palette-forest-dark);
+  --accent: var(--palette-sage-light);
+  --accent-foreground: var(--palette-forest-dark);
+  --selected: var(--palette-sage);
+  --selected-foreground: var(--palette-forest-dark);
+
+  /* Identity: forest (header, presenter chrome, logo lockups) */
+  --brand: var(--palette-forest);
+  --brand-foreground: #ffffff;
+  --chrome: var(--palette-forest-dark);
+  --chrome-foreground: var(--palette-cream);
+  --chrome-muted: var(--palette-sage);
+  --chrome-ring: var(--palette-cream);
+
+  /* Simulated data and the demo banner: cream */
+  --simulated: var(--palette-cream);
+  --simulated-foreground: var(--palette-forest-dark);
+  --simulated-border: #e8d9a8;
+
+  /* Risk. Text/icon color + tinted surface. Always paired with a text label. */
+  --risk-high: #a8322a;
+  --risk-high-surface: #fbebe8;
+  --risk-medium: #7a5200;
+  --risk-medium-surface: #fcf1d9;
+  --risk-ok: var(--palette-fern-dark);
+  --risk-ok-surface: var(--palette-sage-light);
+
+  /* Irreversible actions share the urgent red */
+  --destructive: var(--risk-high);
+  --destructive-foreground: #ffffff;
+
+  /* Browser surfaces */
+  --selection: var(--palette-sage);
+  --selection-foreground: var(--palette-forest-dark);
+}
+
+/*
+ * DARK THEME. Forest-dark night surfaces, sage-light text, and lighter tints of
+ * plum and the risk hues so every pair still passes WCAG AA (DESIGN.md §2).
+ * Raised surfaces get lighter, not shadowed.
+ */
+:root.dark {
+  color-scheme: dark;
+
+  --background: var(--palette-forest-dark);
+  --foreground: var(--palette-sage-light);
+  --card: var(--palette-night-surface);
+  --card-foreground: var(--palette-sage-light);
+  --popover: var(--palette-night-raised);
+  --popover-foreground: var(--palette-sage-light);
+  --muted: var(--palette-night-surface);
+  --muted-foreground: var(--palette-sage-mist);
+  --border: var(--palette-night-line);
+  --input: var(--palette-sage-ink);
+
+  --primary: var(--palette-plum-light);
+  --primary-hover: var(--palette-plum-lighter);
+  --primary-foreground: var(--palette-forest-dark);
+  --ring: var(--palette-plum-light);
+
+  --secondary: var(--palette-night-raised);
+  --secondary-foreground: var(--palette-sage-light);
+  --accent: var(--palette-night-raised);
+  --accent-foreground: var(--palette-sage-light);
+  --selected: var(--palette-night-selected);
+  --selected-foreground: var(--palette-sage-light);
+
+  --brand: var(--palette-forest);
+  --brand-foreground: #ffffff;
+  --chrome: var(--palette-night);
+  --chrome-foreground: var(--palette-cream);
+  --chrome-muted: var(--palette-sage);
+  --chrome-ring: var(--palette-cream);
+
+  --simulated: #2b2818;
+  --simulated-foreground: var(--palette-cream);
+  --simulated-border: #6b5f3a;
+
+  --risk-high: #f4a196;
+  --risk-high-surface: #3a1d1b;
+  --risk-medium: #e8c070;
+  --risk-medium-surface: #33290f;
+  --risk-ok: #9fc9a6;
+  --risk-ok-surface: #1f3326;
+
+  --destructive: var(--risk-high);
+  --destructive-foreground: var(--palette-forest-dark);
+
+  --selection: var(--palette-night-selected);
+  --selection-foreground: var(--palette-sage-light);
 }
 
 @theme inline {
@@ -61,12 +182,28 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-primary-hover: var(--primary-hover);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-chrome: var(--chrome);
+  --color-chrome-foreground: var(--chrome-foreground);
+  --color-chrome-muted: var(--chrome-muted);
+  --color-chrome-ring: var(--chrome-ring);
+  --color-simulated: var(--simulated);
+  --color-simulated-foreground: var(--simulated-foreground);
+  --color-simulated-border: var(--simulated-border);
   --color-risk-high: var(--risk-high);
+  --color-risk-high-surface: var(--risk-high-surface);
   --color-risk-medium: var(--risk-medium);
+  --color-risk-medium-surface: var(--risk-medium-surface);
   --color-risk-ok: var(--risk-ok);
+  --color-risk-ok-surface: var(--risk-ok-surface);
 }
 
 @layer base {
@@ -75,5 +212,13 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    caret-color: var(--primary);
+  }
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+  a {
+    text-underline-offset: 0.2em;
   }
 }
