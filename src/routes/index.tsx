@@ -16,7 +16,7 @@ function SignIn() {
   const signIn = useSession((s) => s.signIn)
 
   return (
-    <div className="mx-auto max-w-md p-8">
+    <div className="mx-auto max-w-md px-4 py-6 sm:p-8">
       <h1 className="text-2xl font-semibold">Sign in</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Placeholder. Design comes from the Figma hero screen.
@@ -27,7 +27,7 @@ function SignIn() {
           <li key={role.id}>
             <button
               type="button"
-              className="w-full rounded border px-3 py-2 text-left hover:bg-muted"
+              className="min-h-11 w-full rounded border px-3 py-2 text-left hover:bg-muted"
               onClick={() => {
                 signIn(role.id)
                 void navigate({ to: role.home })

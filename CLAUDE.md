@@ -53,9 +53,14 @@ only simulated data.
 ## Quality bar
 
 - Design every state: loading, empty, error, normal, edge cases.
-- Patient screens: phone-first (390px wide), plain language at roughly a 6th to 8th grade
-  reading level, tap targets at least 44px.
-- Clinic screens: desktop (1440px), dense but scannable.
+- Every screen fits any screen size, from a 320px phone to a large desktop, with no
+  sideways scrolling and no cut-off content. Layouts adjust by stacking, wrapping or
+  collapsing (for example, a wide table scrolls inside its own container or turns into
+  cards on a phone). Every control is at least 44px tall for touch screens.
+- Patient screens: designed phone-first (390px wide), plain language at roughly a 6th to
+  8th grade reading level.
+- Clinic, Vantive and presenter screens: designed desktop-first (1440px), dense but
+  scannable, and still usable on a tablet or phone.
 - Accessible: semantic HTML, labels on every input, keyboard usable, risk shown with text
   as well as color, WCAG AA contrast.
 - TypeScript strict, no `any`. Run `pnpm check` before saying the work is done.

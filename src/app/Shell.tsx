@@ -23,11 +23,33 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       {role && (
-        <header className="flex flex-wrap items-center gap-4 border-b px-4 py-2 text-sm">
-          <span className="font-semibold">Home PD Retention Engine (prototype)</span>
-          <nav aria-label="Modules" className="flex flex-wrap gap-3">
+        // Fits every screen width: rows wrap instead of overflowing, and every
+        // control is at least 44px tall so it can be tapped on a touch screen.
+        <header className="border-b px-4 py-2 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="font-semibold">Home PD Retention Engine (prototype)</span>
+            <div className="ml-auto flex flex-wrap items-center gap-3">
+              <span className="text-muted-foreground">{getRole(role).label}</span>
+              <button
+                type="button"
+                className="min-h-11 rounded border px-3"
+                onClick={() => {
+                  signOut()
+                  void navigate({ to: '/' })
+                }}
+              >
+                Switch account
+              </button>
+            </div>
+          </div>
+
+          <nav aria-label="Modules" className="mt-1 flex flex-wrap gap-x-4">
             {nav.map((m) => (
-              <Link key={m.id} to={m.path} className="underline-offset-4 hover:underline">
+              <Link
+                key={m.id}
+                to={m.path}
+                className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+              >
                 {m.label}
                 {showPhases && (
                   <span className="ml-1 rounded border px-1 text-[10px] uppercase">
@@ -39,51 +61,43 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-3">
-            {role === 'presenter' && (
-              <>
-                <label className="flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    checked={showPhases}
-                    onChange={(e) => setShowPhases(e.target.checked)}
-                  />
-                  Show release phases
-                </label>
-                <select
-                  aria-label="Release view"
-                  value={releaseView}
-                  onChange={(e) => setReleaseView(e.target.value as 'full' | 'v1')}
-                  className="rounded border px-1"
-                >
-                  <option value="full">Full vision</option>
-                  <option value="v1">v1 pilot only</option>
-                </select>
-                <button
-                  type="button"
-                  className="rounded border px-2"
-                  onClick={() => emit('demo.reset', {})}
-                >
-                  Reset demo
-                </button>
-              </>
-            )}
-            <span className="text-muted-foreground">{getRole(role).label}</span>
-            <button
-              type="button"
-              className="rounded border px-2"
-              onClick={() => {
-                signOut()
-                void navigate({ to: '/' })
-              }}
+          {role === 'presenter' && (
+            <div
+              role="group"
+              aria-label="Presenter controls"
+              className="mt-1 flex flex-wrap items-center gap-3 border-t pt-2"
             >
-              Switch account
-            </button>
-          </div>
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={showPhases}
+                  onChange={(e) => setShowPhases(e.target.checked)}
+                />
+                Show release phases
+              </label>
+              <select
+                aria-label="Release view"
+                value={releaseView}
+                onChange={(e) => setReleaseView(e.target.value as 'full' | 'v1')}
+                className="min-h-11 rounded border px-2"
+              >
+                <option value="full">Full vision</option>
+                <option value="v1">v1 pilot only</option>
+              </select>
+              <button
+                type="button"
+                className="min-h-11 rounded border px-3"
+                onClick={() => emit('demo.reset', {})}
+              >
+                Reset demo
+              </button>
+            </div>
+          )}
         </header>
       )}
 
-      <main>{children}</main>
+      <main className="min-w-0">{children}</main>
     </div>
   )
 }

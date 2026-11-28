@@ -106,12 +106,21 @@ commit, and run `pnpm check` yourself.
 
 ## Design process
 
-Before anyone builds screens, the team agrees on how the app should look. Each person designs one hero screen in Figma for the area they are assigned to, which is a single,
-fully designed example screen that sets the visual style. Once the hero screens
-are agreed, Grace records the colors, typography and design rules in DESIGN.md.
-Everyone then builds their screens in code from DESIGN.md. All screens other
-than the hero screens, and all loading, empty and error states, are designed
-directly in code and not in Figma.
+Before anyone builds screens, the team agrees on how the app should look. Each
+person designs one hero screen in Figma for the area they are assigned to,
+which is a single, fully designed example screen that sets the visual style.
+Once the hero screens are agreed, Grace records the colors, typography and
+design rules in DESIGN.md. Everyone then builds their screens in code from
+DESIGN.md. All screens other than the hero screens, and all loading, empty and
+error states, are designed directly in code and not in Figma.
+
+Every screen must work on any screen size, from a small phone (320px wide) to a
+large desktop monitor, because patients, nurses, Vantive staff and presenters
+may open the prototype on any device. Each hero screen is designed first at the
+width its users are most likely to have, listed in the table below. In code,
+the layout then adjusts to every other width by stacking, wrapping or
+collapsing content, so that nothing is cut off and the page never scrolls
+sideways.
 
 The [Figma file](https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype)
 has three pages: Hero screens, Tokens and Explorations.
@@ -126,15 +135,17 @@ has three pages: Hero screens, Tokens and Explorations.
 3. Design your hero screen inside your frame on the Hero screens page. Base it
    on the matching wireframe on the Miro board, use only the demo personas in
    `docs/personas.md`, and apply the Theme tokens variables for every color
-   instead of typing in color values by hand.
+   instead of typing in color values by hand. If part of the layout would
+   change a lot on a smaller or larger screen, such as a wide table, add a short
+   note beside the frame describing how it should adjust.
 
-   | Assigned to | Hero screen                                      | Width  |
-   | ----------- | ------------------------------------------------ | ------ |
-   | Grace       | Sign-in ("I am a..." and then a demo account)    | 390px  |
-   | Dylan       | Patient home (MyPD)                              | 390px  |
-   | Theo        | Clinic risk list                                 | 1440px |
-   | Davin       | Vantive console showing an incoming travel order | 1440px |
-   | Davin       | Under the hood (optional)                        | 1440px |
+   | Assigned to | Hero screen                                      | Designed first at |
+   | ----------- | ------------------------------------------------ | ----------------- |
+   | Grace       | Sign-in ("I am a..." and then a demo account)    | 390px (phone)     |
+   | Dylan       | Patient home (MyPD)                              | 390px (phone)     |
+   | Theo        | Clinic risk list                                 | 1440px (desktop)  |
+   | Davin       | Vantive console showing an incoming travel order | 1440px (desktop)  |
+   | Davin       | Under the hood (optional)                        | 1440px (desktop)  |
 
 4. Review all of the hero screens together and adjust them until they look like
    one product. Once everyone agrees, the designs are final and are not changed
@@ -155,6 +166,11 @@ has three pages: Hero screens, Tokens and Explorations.
 - [ ] Data comes from the mock APIs (MSW) and uses the types in `src/contracts`.
 - [ ] The module's manifest lists the correct roles, phase and PRD requirement
       IDs, and `docs/trace.md` has been updated.
+- [ ] The screen fits every screen width from 320px to a large desktop without
+      scrolling sideways or cutting off content. You can check this with the
+      device toolbar in your browser's developer tools.
+- [ ] Every button, link and other control is at least 44px tall, so that it
+      can be tapped easily on a touch screen.
 - [ ] The screen can be used with a keyboard alone, every input has a label, and
       risk is always shown with text as well as color.
 - [ ] `pnpm check` passes, and the preview link on the pull request works.
