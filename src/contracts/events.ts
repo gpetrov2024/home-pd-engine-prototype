@@ -1,5 +1,5 @@
 /**
- * CROSS-MODULE EVENTS (owner: engine / Davin, reviewed by platform)
+ * CROSS-MODULE EVENTS (assigned to Davin, engine, and reviewed by Grace, platform)
  *
  * When something happens in one area that another area must react to
  * (a patient requests a trip and the nurse must approve it), the sending module

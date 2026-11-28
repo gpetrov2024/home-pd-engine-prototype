@@ -1,8 +1,9 @@
 # Home PD Retention Engine (Microsoft x Vantive): PRD
 
 > Copied from the team's PRD (author: Theo Norkin, status: DRAFT, updated 2026-11-02)
-> so Claude Code and the team can read it in the repo. **The Google Doc stays the
-> source of truth.** If the PRD changes, update this file in the same week (owner: Theo).
+> so Claude Code and the team can read it in the repository. Please make any
+> changes in the Google Doc first, and then copy them into this file within the
+> same week (assigned to Theo).
 > Later decisions not yet in this draft are listed at the bottom.
 
 ## Problem

@@ -1,5 +1,5 @@
 ---
-# DESIGN TOKENS (machine-readable). Owner: Grace. Filled in by the team after the
+# DESIGN TOKENS (machine-readable). Assigned to Grace. Filled in by the team after the
 # Vantive brand audit and the Figma hero screens. Every value below is a TODO.
 # When this changes, update src/index.css to match.
 name: Home PD Retention Engine
@@ -29,12 +29,14 @@ breakpoints:
 
 # DESIGN.md
 
-The design source of truth for the prototype. **If Figma and this file disagree,
-this file wins**, because the code follows it. A change agreed in Figma isn't
-real until it's written here.
+This file lists the colors, typography, spacing and component rules that the
+app's code is built from. Claude Code reads it at the start of every session,
+so a design decision made in Figma only reaches the code after it has been
+written down here.
 
-Status: **empty template.** The team fills each section in after the brand audit
-and the Figma hero screens. Delete the prompts as you go.
+Status: this file is currently an empty template. The team will fill in each
+section after the Vantive brand review and the Figma hero screens are complete.
+As each section is filled in, delete its prompt.
 
 ## 1. Brand foundation
 

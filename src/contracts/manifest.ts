@@ -1,7 +1,7 @@
 import type { Role } from './roles'
 
 /**
- * MODULE MANIFEST (owner: platform / Grace)
+ * MODULE MANIFEST (assigned to Grace, platform)
  *
  * Every feature module ships a `manifest.ts` that default-exports one of these.
  * The app shell finds them automatically (see src/app/registry.ts), so there is

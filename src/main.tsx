@@ -6,7 +6,7 @@ import './index.css'
 import '@/engine/simulation'
 import { routeTree } from './routeTree.gen'
 
-// Owner: platform (Grace). Analysts should not need to edit this file.
+// Assigned to Grace (platform). Analysts should not need to edit this file.
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },

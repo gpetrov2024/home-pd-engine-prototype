@@ -10,7 +10,7 @@ only simulated data.
    `text-muted-foreground`, `text-risk-high`). Never hardcode colors, fonts or spacing.
 2. Read the relevant parts of `docs/PRD.md`, `docs/personas.md` and `docs/trace.md`.
    Build only what traces to a PRD requirement or a journey on the Miro board.
-3. Ask the user which area and module they are working on. Confirm the owner.
+3. Ask the user which area and module they are working on. Confirm who is assigned to that area.
 
 ## Stay in your lane (this is what prevents merge conflicts)
 

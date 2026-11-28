@@ -1,89 +1,160 @@
-# How we work in this repo
+# How we work in this repository
 
-The goal: four people building at the same time without ever overwriting each
-other. Follow these steps every time.
+Four people build this prototype at the same time. The steps below let everyone
+work in parallel without overwriting each other's changes. Please follow them
+for every piece of work, even small ones.
 
 ## One-time setup
 
-1. Accept the GitHub invite to the repo.
-2. Install [Node 22+](https://nodejs.org), [Git](https://git-scm.com) and pnpm (`npm install -g pnpm`).
-3. Clone and install:
+1. Accept the GitHub invitation to the repository.
+2. Install [Node 22 or later](https://nodejs.org), [Git](https://git-scm.com)
+   and pnpm. To install pnpm, run `npm install -g pnpm`.
+3. Copy the repository to your computer, install its dependencies and start the
+   app:
    ```bash
    git clone https://github.com/gpetrov2024/<repo-name>.git
    cd <repo-name>
    pnpm install
    pnpm dev
    ```
-4. Install the recommended editor extensions if VS Code prompts you.
+4. If VS Code asks whether to install the recommended extensions, accept. They
+   format your code, show lint errors as you type and suggest Tailwind class
+   names.
 
-## Every piece of work
+## Steps for every piece of work
 
-1. **Start from a fresh main.**
+1. Start from the latest version of `main`, the shared branch that everyone's
+   finished work is merged into.
    ```bash
    git checkout main
    git pull
    ```
-2. **Make a branch** named `<your-name>/<what>`, e.g. `theo/risk-list`.
+2. Create your own branch for the work. A branch is a separate copy of the code
+   where you can make changes without affecting anyone else. Name it
+   `<your-name>/<short-description>`, for example `theo/risk-list`.
    ```bash
    git checkout -b theo/risk-list
    ```
-3. **Work only inside your own folders** (see the ownership table in the README).
-4. **Commit small and often.**
+3. Edit only the files in the folders you are assigned to. The table in the
+   [README](README.md#who-is-assigned-to-which-part-of-the-code) lists who is
+   assigned to which folders.
+4. Save your progress in small commits as you go. Each commit should describe
+   one change in a sentence that someone else would understand.
    ```bash
    git add -A
    git commit -m "Risk list: ranked rows with top reasons"
    ```
-5. **Stay up to date every morning** so your branch never drifts far from main:
+5. Bring in other people's merged work every morning. This keeps your branch
+   close to `main`, which makes conflicts smaller and less likely.
    ```bash
    git fetch origin
    git rebase origin/main
    ```
-6. **Check before pushing.**
+6. Run the full check before you push. It must pass before your work can be
+   merged.
    ```bash
    pnpm check
    ```
-7. **Push and open a pull request.**
+7. Push your branch to GitHub and open a pull request. A pull request asks for
+   your branch to be reviewed and merged into `main`.
    ```bash
    git push -u origin theo/risk-list
    ```
-   Open the PR on GitHub. Fill in the template. Open it as a **draft** early if
-   you want others to see what you're doing.
-8. **Review and merge.** Vercel posts a preview link on the PR. CI must pass.
-   Grace (or the folder's owner) reviews, then it is **squash-merged**. Delete
-   the branch afterwards.
+   Open the pull request on GitHub and fill in the template. If you would like
+   others to see your progress before you finish, open it as a draft.
+8. Wait for the review. Vercel adds a preview link to the pull request so the
+   change can be tested in a browser, and the automated checks must pass. Grace
+   (or the person assigned to the folder) reviews the pull request. Once it is approved, it is
+   squash-merged, which combines all of its commits into one. After that, delete
+   your branch.
 
-Keep branches short: one to two days. Big branches are what cause conflicts.
+Try to finish each branch within one or two days. Branches that stay open for a
+long time collect more conflicts with other people's work.
 
-## The rules that prevent merge conflicts
+## Rules that prevent merge conflicts
 
-| Don't                                                                      | Do instead                                                                                           |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Edit another owner's folder                                                | Ask them, or open an issue                                                                           |
-| Add a package (`pnpm add`)                                                 | Open a "Shared change request" issue. Only Grace changes `package.json` and the lockfile.            |
-| Edit `src/contracts`, `src/ui`, `src/app`, `src/index.css` or config files | Open a "Shared change request" issue                                                                 |
-| Add your screen to a shared nav or routes list                             | There isn't one. Add a `manifest.ts` and a route file in your own area.                              |
-| Import another area's internal files                                       | Use `src/contracts` types and `src/engine/events.ts` events                                          |
-| Change colors, fonts or spacing in your feature                            | Use the theme tokens. Propose changes through a "Design change" issue so DESIGN.md is updated first. |
-| Edit `src/routeTree.gen.ts`                                                | It's generated and git-ignored. Ignore it.                                                           |
+| Instead of doing this                                                            | Do this                                                                                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Editing a file in another person's folder                                        | Ask that person to make the change, or open an issue describing it.                                                                   |
+| Adding a package with `pnpm add`                                                 | Open a "Shared change request" issue. Only Grace changes `package.json` and the lockfile.                                             |
+| Editing `src/contracts`, `src/ui`, `src/app`, `src/index.css` or any config file | Open a "Shared change request" issue, and Grace will make the change.                                                                 |
+| Adding your screen to a shared navigation or route list                          | No shared list exists. Add a `manifest.ts` file and a route file inside your own area, and the app picks them up automatically.       |
+| Importing internal files from another person's area                              | Use the shared types in `src/contracts` and the events in `src/engine/events.ts`.                                                     |
+| Changing colors, fonts or spacing inside your own feature                        | Use the theme tokens. To propose a new color or style, open a "Design change" issue so that DESIGN.md can be updated before the code. |
+| Editing `src/routeTree.gen.ts`                                                   | Leave it alone. The file is generated automatically and is not stored in git.                                                         |
 
-## If you do hit a merge conflict
+## If you run into a merge conflict
 
-1. Don't panic, and don't force-push to main (it's protected anyway).
-2. Run `git status` to see the conflicted files.
-3. If the file is in your folder, keep your version and the incoming changes as needed, then `git add` it and `git rebase --continue`.
-4. If it's in someone else's folder, stop and message them. You probably edited a file you don't own.
+A merge conflict happens when your branch and `main` both changed the same
+lines of a file, and Git cannot decide which version to keep.
+
+1. Stay calm, and do not force-push to `main`. The branch is protected, so a
+   force-push will be rejected anyway.
+2. Run `git status` to see which files have conflicts.
+3. If a conflicted file is in a folder you are assigned to, open it, keep the correct
+   combination of your changes and the incoming changes, and then run
+   `git add <file>` followed by `git rebase --continue`.
+4. If a conflicted file is in someone else's folder, stop and message that
+   person. A conflict there usually means you edited a file in a folder you are not assigned to.
 
 ## Using Claude Code
 
-Claude Code reads `CLAUDE.md` automatically. Start each session by telling it
-which module you're working on and which PRD requirement it delivers. Review
-everything it writes before committing, and run `pnpm check`.
+Claude Code reads `CLAUDE.md` automatically at the start of every session. When
+you start a session, tell it which module you are working on and which PRD
+requirement the module delivers. Read through everything it writes before you
+commit, and run `pnpm check` yourself.
 
-## Definition of done for a screen
+## Design process
 
-- [ ] Matches the Figma hero screen and DESIGN.md (no hardcoded colors or fonts)
-- [ ] Every state designed: loading, empty, error, normal and edge cases
-- [ ] Data comes from mock APIs (MSW) using types from `src/contracts`
-- [ ] Manifest has the right roles, phase and PRD requirement IDs, and `docs/trace.md` is updated
-- [ ] Keyboard usable, labels on inputs, risk shown with text as well as color
-- [ ] `pnpm check` passes, and the PR preview link works
+Before anyone builds screens, the team agrees on how the app should look. Each person designs one hero screen in Figma for the area they are assigned to, which is a single,
+fully designed example screen that sets the visual style. Once the hero screens
+are agreed, Grace records the colors, typography and design rules in DESIGN.md.
+Everyone then builds their screens in code from DESIGN.md. All screens other
+than the hero screens, and all loading, empty and error states, are designed
+directly in code and not in Figma.
+
+The [Figma file](https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype)
+has three pages: Hero screens, Tokens and Explorations.
+
+1. As a team, review Vantive's public brand, including its website and app
+   store screenshots, and collect its colors, typeface and tone of voice on the
+   Explorations page.
+2. Set the starting color palette by editing the values of the "Theme tokens"
+   variables on the Tokens page. Do not rename the variables, because their
+   names match the color names used in the code (for example, `color/primary`
+   in Figma is `--primary` in the code).
+3. Design your hero screen inside your frame on the Hero screens page. Base it
+   on the matching wireframe on the Miro board, use only the demo personas in
+   `docs/personas.md`, and apply the Theme tokens variables for every color
+   instead of typing in color values by hand.
+
+   | Assigned to | Hero screen                                      | Width  |
+   | ----------- | ------------------------------------------------ | ------ |
+   | Grace       | Sign-in ("I am a..." and then a demo account)    | 390px  |
+   | Dylan       | Patient home (MyPD)                              | 390px  |
+   | Theo        | Clinic risk list                                 | 1440px |
+   | Davin       | Vantive console showing an incoming travel order | 1440px |
+   | Davin       | Under the hood (optional)                        | 1440px |
+
+4. Review all of the hero screens together and adjust them until they look like
+   one product. Once everyone agrees, the designs are final and are not changed
+   further in Figma.
+5. Grace copies the final colors, typography and design rules into DESIGN.md
+   and `src/index.css`, so that the code and Claude Code can use them.
+6. Build your hero screen in code first, then the rest of your screens, using
+   the theme tokens and the shared components in `src/ui`.
+7. If you want to change the design after this point, open a "Design change"
+   issue on GitHub. Grace will update DESIGN.md and the code.
+
+## Checklist before a screen is considered done
+
+- [ ] The screen follows DESIGN.md and matches its Figma hero screen, if it has
+      one. It uses theme tokens and contains no hardcoded colors or fonts.
+- [ ] Every state is designed, including loading, empty, error, normal and edge
+      cases.
+- [ ] Data comes from the mock APIs (MSW) and uses the types in `src/contracts`.
+- [ ] The module's manifest lists the correct roles, phase and PRD requirement
+      IDs, and `docs/trace.md` has been updated.
+- [ ] The screen can be used with a keyboard alone, every input has a label, and
+      risk is always shown with text as well as color.
+- [ ] `pnpm check` passes, and the preview link on the pull request works.

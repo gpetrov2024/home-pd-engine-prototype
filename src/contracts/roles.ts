@@ -1,5 +1,5 @@
 /**
- * ROLES AND AREAS (owner: platform / Grace, with Davin)
+ * ROLES AND AREAS (assigned to Grace, platform, with Davin)
  *
  * One platform, one fake sign-in. Each role lands in one area of the app.
  * Changing this file changes routing for everyone, so it needs platform review.

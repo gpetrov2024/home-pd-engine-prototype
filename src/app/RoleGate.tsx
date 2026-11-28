@@ -6,7 +6,7 @@ import { useSession } from './session'
 /**
  * Wrap an area's layout in this. Anyone not signed in goes to the sign-in page,
  * and anyone signed in with another role goes back to their own home.
- * (owner: platform / Grace)
+ * (assigned to Grace, platform)
  */
 export function RoleGate({ area, children }: { area: Area; children: ReactNode }) {
   const role = useSession((s) => s.role)
