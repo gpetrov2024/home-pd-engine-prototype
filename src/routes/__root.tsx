@@ -9,5 +9,5 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       <Outlet />
     </Shell>
   ),
-  notFoundComponent: () => <p className="p-8">This screen doesn't exist yet.</p>,
+  notFoundComponent: () => <p className="p-4 sm:p-8">This screen doesn't exist yet.</p>,
 })

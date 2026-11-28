@@ -23,6 +23,9 @@ spacing:
 radius: TODO
 shadow: TODO
 breakpoints:
+  # Every screen must fit all widths from min to wide. The other values are the
+  # widths each area is designed at first.
+  min: 320px
   patient: 390px
   clinic: 1440px
 ---
@@ -57,8 +60,11 @@ what (page title, section heading, body, caption, table)._
 
 ## 4. Layout and spacing
 
-_Prompt: Grid, spacing scale, page widths. Patient app is phone-first (390px),
-clinic workspace is desktop (1440px)._
+_Prompt: Grid, spacing scale, page widths. Every screen must fit any width from
+320px to a large desktop without sideways scrolling. The patient app is designed
+phone-first (390px), and the clinic, Vantive and presenter screens are designed
+desktop-first (1440px). Describe how layouts adjust between those widths, for
+example which content stacks, wraps or collapses._
 
 ## 5. Components
 
