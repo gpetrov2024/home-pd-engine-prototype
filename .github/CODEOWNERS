@@ -1,32 +1,34 @@
 # Who must approve changes to each folder.
 # If a folder matches more than one line, the last matching line applies.
-# GitHub enforces these approvals once branch protection is turned on for main.
+# When a line lists more than one owner, an approval from any one of them is enough.
+# Grace is listed after each folder owner as a backup reviewer.
+# GitHub enforces these approvals through branch protection on main.
 
 # Default: Grace (platform) is assigned to everything not listed below
 *                                   @gpetrov2024
 
 # Clinic workspace: Theo
-/src/features/clinic/               @theonork22
-/src/routes/clinic/                 @theonork22
-/docs/trace.md                      @theonork22
-/docs/journeys.md                   @theonork22
-/docs/PRD.md                        @theonork22
+/src/features/clinic/               @theonork22 @gpetrov2024
+/src/routes/clinic/                 @theonork22 @gpetrov2024
+/docs/trace.md                      @theonork22 @gpetrov2024
+/docs/journeys.md                   @theonork22 @gpetrov2024
+/docs/PRD.md                        @theonork22 @gpetrov2024
 
 # Patient MyPD app, personas, seeded data: Dylan
-/src/features/patient/              @dylanwny
-/src/routes/patient/                @dylanwny
-/src/mocks/seed/                    @dylanwny
-/docs/personas.md                   @dylanwny
+/src/features/patient/              @dylanwny @gpetrov2024
+/src/routes/patient/                @dylanwny @gpetrov2024
+/src/mocks/seed/                    @dylanwny @gpetrov2024
+/docs/personas.md                   @dylanwny @gpetrov2024
 
 # Engine, mock APIs, Vantive console, under the hood: Davin
-/src/engine/                        @davinnam
-/src/mocks/browser.ts               @davinnam
-/src/mocks/handlers/                @davinnam
-/src/features/vantive/              @davinnam
-/src/features/under-the-hood/       @davinnam
-/src/routes/vantive/                @davinnam
-/src/routes/under-the-hood/         @davinnam
-/docs/architecture.md               @davinnam
+/src/engine/                        @davinnam @gpetrov2024
+/src/mocks/browser.ts               @davinnam @gpetrov2024
+/src/mocks/handlers/                @davinnam @gpetrov2024
+/src/features/vantive/              @davinnam @gpetrov2024
+/src/features/under-the-hood/       @davinnam @gpetrov2024
+/src/routes/vantive/                @davinnam @gpetrov2024
+/src/routes/under-the-hood/         @davinnam @gpetrov2024
+/docs/architecture.md               @davinnam @gpetrov2024
 
 # Shared, high-impact files: platform review always required
 /src/contracts/                     @gpetrov2024 @davinnam
