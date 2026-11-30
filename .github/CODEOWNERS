@@ -1,42 +1,40 @@
 # Who must approve changes to each folder.
-# TODO (Grace): replace the three placeholders with Theo's, Dylan's and Davin's
-# real GitHub usernames once they accept their invites. If a folder matches more
-# than one line, the last matching line applies. GitHub enforces these approvals
-# once branch protection is turned on for main.
+# If a folder matches more than one line, the last matching line applies.
+# GitHub enforces these approvals once branch protection is turned on for main.
 
 # Default: Grace (platform) is assigned to everything not listed below
 *                                   @gpetrov2024
 
 # Clinic workspace: Theo
-/src/features/clinic/               @THEO_GITHUB_USERNAME
-/src/routes/clinic/                 @THEO_GITHUB_USERNAME
-/docs/trace.md                      @THEO_GITHUB_USERNAME
-/docs/journeys.md                   @THEO_GITHUB_USERNAME
-/docs/PRD.md                        @THEO_GITHUB_USERNAME
+/src/features/clinic/               @theonork22
+/src/routes/clinic/                 @theonork22
+/docs/trace.md                      @theonork22
+/docs/journeys.md                   @theonork22
+/docs/PRD.md                        @theonork22
 
 # Patient MyPD app, personas, seeded data: Dylan
-/src/features/patient/              @DYLAN_GITHUB_USERNAME
-/src/routes/patient/                @DYLAN_GITHUB_USERNAME
-/src/mocks/seed/                    @DYLAN_GITHUB_USERNAME
-/docs/personas.md                   @DYLAN_GITHUB_USERNAME
+/src/features/patient/              @dylanwny
+/src/routes/patient/                @dylanwny
+/src/mocks/seed/                    @dylanwny
+/docs/personas.md                   @dylanwny
 
 # Engine, mock APIs, Vantive console, under the hood: Davin
-/src/engine/                        @DAVIN_GITHUB_USERNAME
-/src/mocks/browser.ts               @DAVIN_GITHUB_USERNAME
-/src/mocks/handlers/                @DAVIN_GITHUB_USERNAME
-/src/features/vantive/              @DAVIN_GITHUB_USERNAME
-/src/features/under-the-hood/       @DAVIN_GITHUB_USERNAME
-/src/routes/vantive/                @DAVIN_GITHUB_USERNAME
-/src/routes/under-the-hood/         @DAVIN_GITHUB_USERNAME
-/docs/architecture.md               @DAVIN_GITHUB_USERNAME
+/src/engine/                        @davinnam
+/src/mocks/browser.ts               @davinnam
+/src/mocks/handlers/                @davinnam
+/src/features/vantive/              @davinnam
+/src/features/under-the-hood/       @davinnam
+/src/routes/vantive/                @davinnam
+/src/routes/under-the-hood/         @davinnam
+/docs/architecture.md               @davinnam
 
 # Shared, high-impact files: platform review always required
-/src/contracts/                     @gpetrov2024 @DAVIN_GITHUB_USERNAME
+/src/contracts/                     @gpetrov2024 @davinnam
 /src/app/                           @gpetrov2024
 /src/ui/                            @gpetrov2024
 /src/index.css                      @gpetrov2024
 /DESIGN.md                          @gpetrov2024
-/PRODUCT.md                         @gpetrov2024 @THEO_GITHUB_USERNAME @DYLAN_GITHUB_USERNAME @DAVIN_GITHUB_USERNAME
+/PRODUCT.md                         @gpetrov2024 @theonork22 @dylanwny @davinnam
 /package.json                       @gpetrov2024
 /pnpm-lock.yaml                     @gpetrov2024
 /.github/                           @gpetrov2024
