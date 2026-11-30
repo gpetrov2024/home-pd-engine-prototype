@@ -8,15 +8,15 @@ This file summarizes and links to the documents where each fact is maintained,
 instead of copying them. When a summary here and its source disagree, update
 this file to match the source.
 
-| Section                                   | Assigned to | Where the details are maintained     |
-| ----------------------------------------- | ----------- | ------------------------------------ |
-| Structure of this file                    | Grace       | This file                            |
-| Users, purpose and capabilities           | Theo        | [docs/PRD.md](docs/PRD.md)           |
-| Demo personas                             | Dylan       | [docs/personas.md](docs/personas.md) |
-| Patient voice                             | Dylan       | This file, under Brand Commitments   |
-| Clinician voice                           | Theo        | This file, under Brand Commitments   |
-| Vantive console and presenter view voice  | Davin       | This file, under Brand Commitments   |
-| Honesty rules and accessibility standards | Grace       | This file and [CLAUDE.md](CLAUDE.md) |
+| Section                                   | Assigned to | Where the details are maintained                                                         |
+| ----------------------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
+| Structure of this file                    | Grace       | This file                                                                                |
+| Users, purpose and capabilities           | Theo        | [docs/PRD.md](docs/PRD.md)                                                               |
+| Demo personas                             | Dylan       | [docs/personas.md](docs/personas.md)                                                     |
+| Patient voice                             | Dylan       | This file, under Brand Commitments                                                       |
+| Clinician voice                           | Theo        | This file, under Brand Commitments                                                       |
+| Vantive console and presenter view voice  | Davin       | This file, under Brand Commitments                                                       |
+| Honesty rules and accessibility standards | Grace       | This file and [AGENTS.md](AGENTS.md), the rules for AI coding agents such as Claude Code |
 
 ## Platform
 
