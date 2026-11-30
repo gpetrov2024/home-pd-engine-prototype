@@ -44,7 +44,7 @@ for every piece of work, even small ones.
    git add -A
    git commit -m "Risk list: ranked rows with top reasons"
    ```
-5. Bring in other people's merged work every morning. This keeps your branch
+5. Bring in other people's merged work every morning/every time you start working again. This keeps your branch
    close to `main`, which makes conflicts smaller and less likely.
    ```bash
    git fetch origin
@@ -129,7 +129,7 @@ collapsing content, so that nothing is cut off and the page never scrolls
 sideways.
 
 The [Figma file](https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype)
-has three pages: Hero screens, Tokens and Explorations.
+has three pages: Hero screens, Tokens, and Explorations.
 
 1. As a team, review Vantive's public brand, including its website and app
    store screenshots, and collect its colors, typeface and tone of voice on the
