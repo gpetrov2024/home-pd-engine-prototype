@@ -7,19 +7,46 @@ for every piece of work, even small ones.
 ## One-time setup
 
 1. Accept the GitHub invitation to the repository.
-2. Install [Node 22 or later](https://nodejs.org), [Git](https://git-scm.com)
-   and pnpm. To install pnpm, run `npm install -g pnpm`.
-3. Copy the repository to your computer, install its dependencies and start the
-   app:
+2. Install three tools:
+   - [Git](https://git-scm.com), which tracks changes to the code and sends
+     them to GitHub.
+   - [Node.js](https://nodejs.org), version 22 or later. Node runs JavaScript
+     on your computer instead of in a browser. The app's development server,
+     tests and checks all run on it. Choose the "LTS" download.
+   - pnpm, which downloads the code libraries the app depends on, such as React,
+     and keeps everyone on exactly the same versions. Once Node is installed,
+     install pnpm by running `npm install -g pnpm`.
+
+   To confirm everything is installed, run `git --version`, `node --version`
+   (it should print `v22` or higher) and `pnpm --version`.
+
+3. Sign in to GitHub from your computer. The repository is private, so Git
+   cannot copy it until you do. Install the [GitHub CLI](https://cli.github.com)
+   and run `gh auth login`, then follow the prompts and choose HTTPS.
+4. Tell Git your name and the email address on your GitHub account, so your
+   commits are linked to you:
    ```bash
-   git clone https://github.com/gpetrov2024/<repo-name>.git
-   cd <repo-name>
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   ```
+5. Copy the repository to your computer, install its dependencies and start the
+   app at http://localhost:5173:
+   ```bash
+   git clone https://github.com/gpetrov2024/home-pd-engine-prototype.git
+   cd home-pd-engine-prototype
    pnpm install
    pnpm dev
    ```
-4. If VS Code asks whether to install the recommended extensions, accept. They
+6. If VS Code asks whether to install the recommended extensions, accept. They
    format your code, show lint errors as you type and suggest Tailwind class
    names.
+7. Optional: to run the end-to-end and accessibility tests on your computer
+   with `pnpm e2e`, first install the test browser once:
+   ```bash
+   pnpm exec playwright install chromium
+   ```
+   These tests also run automatically on every pull request, so you can skip
+   this step.
 
 ## Steps for every piece of work
 
