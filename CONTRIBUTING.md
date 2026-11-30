@@ -156,8 +156,7 @@ has three pages: Hero screens, Tokens, and Explorations.
 
 4. Write the text on your screen in the voice for your audience described in
    PRODUCT.md. On every screen, keep the "Demo environment" banner, label every
-   Microsoft or Vantive integration as simulated, word every recommendation as
-   a suggestion, and do not show statistics or claims from research.
+   Microsoft or Vantive integration as simulated.
 5. Review all of the hero screens together and adjust them until they look like
    one product. Once everyone agrees, the designs are final and are not changed
    further in Figma.
