@@ -97,12 +97,14 @@ lines of a file, and Git cannot decide which version to keep.
 4. If a conflicted file is in someone else's folder, stop and message that
    person. A conflict there usually means you edited a file in a folder you are not assigned to.
 
-## Using Claude Code
+## Using an AI coding agent such as Claude Code
 
-Claude Code reads `CLAUDE.md` automatically at the start of every session. When
-you start a session, tell it which module you are working on and which PRD
-requirement the module delivers. Read through everything it writes before you
-commit, and run `pnpm check` yourself.
+The rules for AI coding agents, such as Claude Code, live in `AGENTS.md`. Codex,
+Cursor and GitHub Copilot read it directly. Claude Code reads `CLAUDE.md`, which
+imports `AGENTS.md`, so every tool follows the same rules. To change a rule,
+edit `AGENTS.md` only. When you start a session, tell the agent which module you
+are working on and which PRD requirement the module delivers. Read through
+everything it writes before you commit, and run `pnpm check` yourself.
 
 ## Design process
 

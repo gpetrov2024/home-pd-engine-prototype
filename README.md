@@ -16,7 +16,7 @@ return made-up data in place of each of those systems.
 | Your situation                                          | What to read                                                                                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | You are new to the repository                           | Read this file first, then [CONTRIBUTING.md](CONTRIBUTING.md), which explains the step-by-step workflow for making and submitting changes.     |
-| You are using Claude Code                               | Claude Code loads [CLAUDE.md](CLAUDE.md) automatically at the start of every session. Read it yourself once so you know the rules it follows.  |
+| You are using an AI coding agent, such as Claude Code   | Codex, Cursor and Copilot load [AGENTS.md](AGENTS.md), and Claude Code loads it through CLAUDE.md. Read it yourself once to learn the rules.   |
 | You are working on visual design                        | Read [DESIGN.md](DESIGN.md), which will list the colors, typography and component rules once the team has agreed on them.                      |
 | You are writing screen text or making product decisions | Read [PRODUCT.md](PRODUCT.md), which describes who the product is for, the honesty rules every screen follows and the voice for each audience. |
 | You are building a screen                               | Read `docs/PRD.md`, `docs/personas.md` and `docs/trace.md`, then the README in your area's folder under `src/features/<area>/`.                |
