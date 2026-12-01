@@ -155,8 +155,10 @@ nephrologist decide.
 
 **Suggestions**
 
-- Every recommendation starts with "Suggested next step:" followed by an
-  action: "Suggested next step: Call to check on the treatment routine".
+- Every recommendation is labeled "Suggested next step", followed by an
+  action: "Suggested next step: Call to check on the treatment routine". In a
+  table, the column header carries the label once, and each row shows only the
+  action.
 - Use "suggested", "consider" and "may help". Never "must", "required" or "Do
   now".
 - Phone first, following the playbook: a call comes before retraining, a
@@ -168,10 +170,11 @@ nephrologist decide.
 
 **Deadlines and escalations**
 
-- State the 5-day clock plainly: "Day 3 of 5", "Due Thursday", "Open 6 days".
-- Escalations say what happened, not who failed: "Open 5 days. Sent to the
-  clinic manager." The manager's screens count and group ("4 tasks open past
-  day 5"), and never rank nurses.
+- State the 5-day clock plainly: "Day 3 of 5", "2 days left", "Due Thursday".
+  Past day 5, count the days over: "1 day overdue", "3 days overdue".
+- Escalations say what happened, not who failed: "1 day overdue. Sent to the
+  clinic manager." The manager's screens count and group ("4 tasks overdue"),
+  and never rank nurses.
 - Transitional care screens add what that team plans around: the week since
   the patient started at home and the next delivery date.
 
@@ -192,7 +195,7 @@ nephrologist decide.
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | "ALERT: Maria G. is non-compliant and at high risk of dropout." | "High risk · Maria G. · Day 21 of 90 · 3 short treatments in 7 days · Fluid removal down 20% · Drain alarms up"         |
 | "Change Robert K.'s prescription now."                          | "Suggested next step: Call Robert K. about 2 skipped treatments. Consider a prescription review with the nephrologist." |
-| "J. Alvarez missed the deadline for Tom L. Task escalated."     | "Tom L.: task open 5 days. Sent to the clinic manager."                                                                 |
+| "J. Alvarez missed the deadline for Tom L. Task escalated."     | "Tom L.: 1 day overdue. Sent to the clinic manager."                                                                    |
 
 ### Vantive console and presenter view voice (assigned to Davin)
 
