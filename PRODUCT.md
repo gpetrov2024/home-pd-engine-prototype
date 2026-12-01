@@ -100,11 +100,75 @@ described in [docs/PRD.md](docs/PRD.md), under "Landscape".
 
 ### Patient voice (assigned to Dylan)
 
-_Prompt for Dylan: describe how the patient app (MyPD) speaks to patients and
-care partners. Cover the overall tone, for example calm and encouraging, words
-to always use and never use, how to talk about missed treatments without
-blame, and how to explain errors and delays. The reading level is already set
-at roughly 6th to 8th grade. Replace this prompt with your rules._
+The patient app (MyPD) speaks to patients and care partners, usually on a
+phone at home and often while they are managing treatment or supplies. It
+should sound like a kind nurse who knows them: warm, calm and plain. The tone
+follows Vantive's patient pages, not its mission pages (see the Explorations
+page in the [Figma file](https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype)).
+
+**Tone**
+
+- **Warm and calm.** Sound like a person, not a system or a warning light. No
+  exclamation marks, no alarm words and no capital letters for emphasis.
+- **Plain and short.** Write at roughly a 6th to 8th grade reading level:
+  short sentences, one idea per sentence, everyday words. Explain a medical
+  term the first time it appears on a screen, for example "your cycler (the
+  machine that does your dialysis at night)".
+- **No blame.** Say what happened, not what the patient did wrong. Skipped or
+  short treatments are common while people build a routine, and the app says
+  so.
+- **Encouraging, not cheerleading.** Notice steady progress, for example "7
+  nights in a row", without over-the-top praise or guilt.
+- **Personal.** Talk to the patient as "you". The care partner view uses the
+  patient's first name, for example "Maria's last 3 treatments ended early."
+- **Gentle, like Vantive's patient pages.** Borrow their "you may be able to"
+  wording and their focus on everyday life: time, travel and peace of mind.
+  Leave out mission words such as "empower" and "journey".
+
+**Skipped or short treatments**
+
+1. Say what happened, using the patient's own simulated data.
+2. Say that it's common.
+3. Offer help from the care team.
+
+For example: "Your last 3 treatments ended early. That can happen while you're
+getting used to things. Your nurse may call to see how it's going."
+
+**Errors and delays**
+
+1. Say what happened, in plain words.
+2. Say what is safe or not affected.
+3. Say what to do next, and who to call if it doesn't work.
+
+Never show error codes, and never suggest the patient caused the error.
+
+**Suggestions**
+
+- Every recommendation is a suggestion: "Suggested next step", "You might…"
+  or "Your care team suggests…".
+- Anything medical becomes a conversation with the care team: "Talk with your
+  nurse about…". The app never gives medical advice itself.
+- Patients see what happened and what help is coming, not risk labels or
+  scores. "High risk" and similar labels belong on the clinic screens.
+
+**Words we always use and never use**
+
+| Always use                                               | Never use                                                   |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| "Treatment", "skipped", "ended early"                    | "Non-compliant", "failed", "missed" in a blaming sense      |
+| "Your care team", "your nurse"                           | "The system", "the engine", "AI", "algorithm"               |
+| "Suggested next step", "you might", "you may be able to" | "You must", "required", "warning", "alert", "urgent"        |
+| "Supplies", "order", "delivery"                          | Unexplained terms such as "UF", "Rx", "peritonitis"         |
+| "On track"                                               | "High risk", risk scores or percentages                     |
+| "Simulated" for any Vantive or Microsoft connection      | "Empower", "journey", "guaranteed", promises about outcomes |
+
+**Before and after**
+
+| Before                                                                                 | After                                                                                                                                               |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Warning: You did not complete 3 treatments. Non-adherence may lead to complications." | "Your last 3 treatments ended early. That can happen while you're getting used to things. Your nurse may call to see how it's going."               |
+| "Error 503: Order failed."                                                             | "Your order wasn't sent yet. Your current supplies aren't affected. Please try again in a few minutes. If it still doesn't work, call your clinic." |
+| Care partner view: "Patient Maria G. flagged high risk."                               | "Maria's last few treatments ended early. Her nurse may reach out this week. If you have questions, you can contact her care team."                 |
 
 ### Clinician voice (assigned to Theo)
 
