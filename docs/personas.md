@@ -32,7 +32,7 @@ Rules: fictional people only. Use the fictional clinic "Riverside Home Program"
 | Clinic PD nurse                      | J. Alvarez (from the wireframes) | Signed-in nurse on the clinic screens                          |
 | Clinic manager                       | L. Li                            | Receives day-5 escalations                                     |
 | Transitional care nurse              | J. Kim                           | Phase 2                                                        |
-| Vantive supply and travel specialist | A. Li                            | Phase 2                                                        |
+| Vantive supply and travel specialist | T. Tharitimanont                 | Phase 2                                                        |
 | Care partner                         | J. Burnham                       | Maria G.'s adult daughter, the main new patient's care partner |
 
 L. Li and A. Li are different people with no relation. Always use the initial so
