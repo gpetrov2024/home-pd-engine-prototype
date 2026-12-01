@@ -23,7 +23,7 @@ Rules: fictional people only. Use the fictional clinic "Riverside Home Program"
 | Dev S.    | Day 42. Medium risk: alarms up after a prescription change                               | Baseline reset after a prescription change                                         |
 | Lena W.   | Day 8. On track                                                                          | What "good" looks like                                                             |
 | Jamal R.  | Day 63. Medium risk: low stock, late reorder                                             | Smart reorder                                                                      |
-| Ben       | Day 85. On track                                                                         | The day-90 handoff                                                                 |
+| Ben W.    | Day 85. On track                                                                         | The day-90 handoff                                                                 |
 
 ## Staff and other roles
 
@@ -217,7 +217,7 @@ pilot covers patients on connected cyclers.
   - Reorder late.
   - Treatments complete so far.
 
-#### Ben
+#### Ben W.
 
 - Role / segment: New patient, nearing the end of the first 90 days. On track.
 - Age range: 55–64
