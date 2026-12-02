@@ -1,0 +1,56 @@
+import { Button } from '@/ui/button'
+
+/** Skeleton blocks shaped like content. Pass `lines`, or children to replace the default blocks. */
+function LoadingState({ lines = 3, children }: { lines?: number; children?: React.ReactNode }) {
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" data-slot="loading-state">
+      <span className="sr-only">Loading…</span>
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        {children ??
+          Array.from({ length: lines }, (_, i) => (
+            <div
+              key={i}
+              className={`h-4 rounded-lg bg-muted ${i === lines - 1 ? 'w-2/3' : 'w-full'}`}
+            />
+          ))}
+      </div>
+    </div>
+  )
+}
+
+/** Says what will appear here and when. */
+function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div data-slot="empty-state" className="rounded-lg border border-border bg-card p-6">
+      <h2 className="text-card-title font-semibold">{title}</h2>
+      {children && <p className="mt-1 text-sm text-muted-foreground">{children}</p>}
+    </div>
+  )
+}
+
+/** Says what went wrong and offers a retry. */
+function ErrorState({
+  title,
+  children,
+  onRetry,
+}: {
+  title: string
+  children?: React.ReactNode
+  onRetry: () => void
+}) {
+  return (
+    <div
+      role="alert"
+      data-slot="error-state"
+      className="flex flex-col items-start gap-3 rounded-lg border border-risk-high bg-risk-high-surface p-6"
+    >
+      <h2 className="text-card-title font-semibold text-risk-high">{title}</h2>
+      {children && <p className="text-sm text-foreground">{children}</p>}
+      <Button variant="secondary" onClick={onRetry}>
+        Try again
+      </Button>
+    </div>
+  )
+}
+
+export { LoadingState, EmptyState, ErrorState }
