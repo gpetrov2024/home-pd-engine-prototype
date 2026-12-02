@@ -129,9 +129,10 @@ nephrologist decide.
 
 **Clinical terms and abbreviations**
 
-- Fine to use without explanation: PD, APD, HD, Rx, EHR, UF, cycler, exit
-  site, peritonitis, nephrologist, transitional care.
+- Fine to use without explanation: PD, APD, HD, Rx, EHR, cycler, exit site,
+  peritonitis, nephrologist, transitional care.
 - Spell out anything else on first use on a screen, then abbreviate.
+- Say "fluid removal", not "UF", so every screen uses the same term.
 - Name external systems plainly and mark them as simulated, for example
   "Sharesource (simulated)" and "PD Telecare (simulated)".
 - Say "remote monitoring", and use it the same way everywhere.
@@ -191,11 +192,11 @@ nephrologist decide.
 
 **Before and after**
 
-| Before                                                          | After                                                                                                                   |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| "ALERT: Maria G. is non-compliant and at high risk of dropout." | "High risk · Maria G. · Day 21 of 90 · 3 short treatments in 7 days · Fluid removal down 20% · Drain alarms up"         |
-| "Change Robert K.'s prescription now."                          | "Suggested next step: Call Robert K. about 2 skipped treatments. Consider a prescription review with the nephrologist." |
-| "J. Alvarez missed the deadline for Tom L. Task escalated."     | "Tom L.: 1 day overdue. Sent to the clinic manager."                                                                    |
+| Before                                                          | After                                                                                                                                           |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| "ALERT: Maria G. is non-compliant and at high risk of dropout." | "High risk · Maria G. · Day 21 of 90 · 3 short treatments in 7 days · Fluid removal down 20% vs. her first 2 weeks · Drain alarms: 4 this week" |
+| "Change Robert K.'s prescription now."                          | "Suggested next step: Call Robert K. about 2 skipped treatments. Consider a prescription review with the nephrologist."                         |
+| "J. Alvarez missed the deadline for Tom L. Task escalated."     | "Tom L.: 1 day overdue. Sent to the clinic manager."                                                                                            |
 
 ### Vantive console and presenter view voice (assigned to Davin)
 
