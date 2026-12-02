@@ -1,27 +1,28 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-// Smoke test: the two-step sign-in (pick a role, pick an account) routes to the
-// role's area, a patient is kept out of the clinic, and the page has no serious
-// accessibility problems. The team extends this into the full demo journey.
-
-async function signInAs(page: Page, role: string, signInName: string) {
-  await page.goto('/')
-  await page.getByRole('radio', { name: role, exact: true }).check()
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByRole('button', { name: signInName }).click()
-}
+// Smoke test: one press on a demo account routes to that role's area, a patient
+// is kept out of the clinic, and the page has no serious accessibility problems. The team extends this into the full demo journey.
 
 test('sign in as a nurse lands in the clinic area', async ({ page }) => {
-  await signInAs(page, 'Clinic PD nurse', 'Sign in as J. Alvarez')
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Clinic PD nurse/ }).click()
   await expect(page).toHaveURL(/\/clinic/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
 test('a patient cannot open the clinic area', async ({ page }) => {
-  await signInAs(page, 'Patient', 'Sign in as Maria G.')
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Patient/ }).click()
   await expect(page).toHaveURL(/\/patient/)
   await page.goto('/clinic')
+  await expect(page).toHaveURL(/\/patient/)
+})
+
+test('another patient can be chosen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in as another patient' }).click()
+  await page.getByRole('button', { name: /^Tom L\./ }).click()
   await expect(page).toHaveURL(/\/patient/)
 })
 

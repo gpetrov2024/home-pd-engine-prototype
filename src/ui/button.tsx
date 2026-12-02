@@ -2,6 +2,7 @@ import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 import { Slot } from 'radix-ui'
+import { VantiveChevrons } from './brand'
 
 /**
  * BUTTON (DESIGN.md section 5, vantive-ui skill section 3)
@@ -37,25 +38,12 @@ const buttonVariants = cva(
   },
 )
 
-/** Vantive's chevron, three times, for forward actions ("Confirm and send ›››"). */
+/** Forward chevrons that step right one at a time on hover (mouse devices only). */
 function ForwardMark() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 33 12"
-      className="h-3 w-[33px]"
-      data-slot="forward-mark"
-      fill="currentColor"
-    >
-      {[0, 11, 22].map((x) => (
-        <path
-          key={x}
-          d={`M${x} 0h4.2l5.8 6-5.8 6H${x}l5.8-6z`}
-          className="transition-transform duration-160 ease-brand [@media(hover:hover)]:group-hover/button:translate-x-0.5"
-          style={{ transitionDelay: `${x * 4}ms` }}
-        />
-      ))}
-    </svg>
+    <span data-slot="forward-mark" className="inline-flex">
+      <VantiveChevrons className="h-3 w-[33px] transition-transform duration-160 ease-brand [@media(hover:hover)]:group-hover/button:translate-x-0.5" />
+    </span>
   )
 }
 
