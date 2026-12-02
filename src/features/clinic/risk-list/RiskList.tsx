@@ -1,22 +1,16 @@
 import { useState } from 'react'
-import { ChevronRight, ChevronsRight, CircleCheck } from 'lucide-react'
+import { ChevronsRight, CircleCheck } from 'lucide-react'
 import { Button } from '@/ui/button'
-import { NightStrip } from './NightStrip'
+import { RiskCards } from './RiskCards'
 import { RiskListFilters } from './RiskListFilters'
-import {
-  clockState,
-  FILTER_LABEL,
-  matchesFilter,
-  patientContext,
-  rankRows,
-  type RiskListFilter,
-} from './rows'
+import { RiskTable } from './RiskTable'
+import type { RankedRow } from './row-parts'
+import { FILTER_LABEL, matchesFilter, rankRows, type RiskListFilter } from './rows'
 import { SAMPLE_NOT_FLAGGED, SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
-import { RiskLevelStandIn, TaskClockStandIn } from './stand-ins'
 
 /**
  * Today's risk list (J1-B1-a ranked list with top reasons, J1-B1-b filters).
- * Owner: Theo. Built from the v2 hero screen in Figma.
+ * Owner: Theo. Built from the v2 hero screen in Figma and its "Screen sizes" note.
  *
  * Waiting on:
  * - #28 mock data services: replace SAMPLE_ROWS and SAMPLE_TODAY with a query.
@@ -32,16 +26,6 @@ const DATE_LABEL = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
-const COLUMNS = [
-  '#',
-  'Patient',
-  'Risk',
-  'Why it was flagged',
-  'Last 14 nights',
-  'Suggested next step',
-  '5-day clock',
-]
-
 export function RiskList() {
   const today = SAMPLE_TODAY
   const [filter, setFilter] = useState<RiskListFilter>('all')
@@ -53,9 +37,10 @@ export function RiskList() {
     overdue: rows.filter((row) => matchesFilter(row, 'overdue', today)).length,
   }
   // Keep each patient's overall rank, so "#" means the same thing under every filter.
-  const shown = rows
+  const shown: RankedRow[] = rows
     .map((row, i) => ({ row, rank: i + 1 }))
     .filter(({ row }) => matchesFilter(row, filter, today))
+  const emptyMessage = `No flagged patients match "${FILTER_LABEL[filter]}" today.`
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8">
@@ -70,8 +55,8 @@ export function RiskList() {
           </p>
         </div>
         {first && (
-          // TODO(#33): go to this patient's task.
-          <Button className="min-h-11 rounded-full px-5 text-[15px] font-bold">
+          // TODO(#33): go to this patient's task. Full width on phones, per the Figma note.
+          <Button className="min-h-11 w-full rounded-full px-5 text-[15px] font-bold md:w-auto">
             Start with {first.patient.name}
             <ChevronsRight aria-hidden="true" className="size-5" />
           </Button>
@@ -88,108 +73,25 @@ export function RiskList() {
         Showing {shown.length} of {rows.length} flagged patients
       </p>
 
-      {/* Phone card layout comes in step 4. Until then the table scrolls inside its own box. */}
       <div className="relative mt-4 overflow-hidden rounded-lg border">
-        <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[1180px] border-collapse text-left text-sm">
-            <caption className="sr-only">
-              Flagged patients, ranked by risk, with why each was flagged and the suggested next
-              step
-            </caption>
-            <thead className="border-b bg-muted/50 text-[13px] text-muted-foreground">
-              <tr>
-                {COLUMNS.map((label) => (
-                  <th
-                    key={label}
-                    scope="col"
-                    className={
-                      label === '#'
-                        ? 'w-12 px-4 py-3 text-right font-medium'
-                        : 'px-3 py-3 font-medium'
-                    }
-                  >
-                    {label}
-                  </th>
-                ))}
-                <th scope="col" className="w-14 px-3 py-3">
-                  <span className="sr-only">Open</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={COLUMNS.length + 1}
-                    className="px-3 py-8 text-center text-muted-foreground"
-                  >
-                    No flagged patients match "{FILTER_LABEL[filter]}" today.
-                  </td>
-                </tr>
-              )}
-              {shown.map(({ row, rank }) => {
-                const baselineReset =
-                  row.prescriptionChangedOn !== undefined &&
-                  row.score.baselineFrom === row.prescriptionChangedOn
-                return (
-                  <tr key={row.task.id} className="border-b align-top">
-                    <td className="px-4 py-5 text-right text-muted-foreground">{rank}</td>
-                    <th scope="row" className="px-3 py-5 text-left font-normal">
-                      <span className="block text-base font-medium">{row.patient.name}</span>
-                      <span className="mt-1 block text-[13px] whitespace-nowrap text-muted-foreground">
-                        {patientContext(row, today)}
-                      </span>
-                    </th>
-                    <td className="px-3 py-5">
-                      <RiskLevelStandIn level={row.score.level} />
-                    </td>
-                    <td className="px-3 py-5">
-                      <ul className="space-y-1.5">
-                        {row.score.reasons.slice(0, 3).map((reason) => (
-                          <li key={reason.code}>{reason.label}</li>
-                        ))}
-                        {baselineReset && (
-                          // J1-X-b: tells the nurse the baseline moved with the prescription.
-                          <li>Compared with the new baseline after that change</li>
-                        )}
-                      </ul>
-                    </td>
-                    <td className="px-3 py-5">
-                      <NightStrip nights={row.nights} />
-                    </td>
-                    <td className="px-3 py-5">{row.task.suggestedNextStep.text}</td>
-                    <td className="px-3 py-5">
-                      <TaskClockStandIn
-                        clock={clockState(row, today)}
-                        escalated={row.task.status === 'escalated'}
-                      />
-                    </td>
-                    <td className="px-2 py-3 text-right">
-                      {/* TODO(#33): go to this patient's task. */}
-                      <button
-                        type="button"
-                        className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                      >
-                        <ChevronRight aria-hidden="true" className="size-5" />
-                        <span className="sr-only">Open {row.patient.name}'s task</span>
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        {/* Phones get cards, wider screens get the table. Only one is ever shown. */}
+        <div className="md:hidden">
+          <RiskCards shown={shown} today={today} emptyMessage={emptyMessage} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-10 gap-y-2 px-4 py-5 text-sm">
-          <p className="flex items-center gap-2">
-            <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-risk-ok" />
+        <div className="relative hidden overflow-x-auto md:block">
+          <RiskTable shown={shown} today={today} emptyMessage={emptyMessage} />
+        </div>
+
+        <div className="flex flex-col gap-x-10 gap-y-2 border-t px-4 py-5 text-sm md:flex-row md:flex-wrap md:items-center">
+          <p className="flex items-start gap-2">
+            <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-risk-ok" />
             {SAMPLE_NOT_FLAGGED.count} patients are on track today and not flagged, including{' '}
             {SAMPLE_NOT_FLAGGED.example}
           </p>
           {/* TODO: go to the full patient list once it exists (J1-B1-c). */}
           <button
             type="button"
-            className="min-h-11 text-[15px] font-bold text-primary underline-offset-4 hover:underline"
+            className="min-h-11 self-start text-[15px] font-bold text-primary underline-offset-4 hover:underline md:self-auto"
           >
             See all {SAMPLE_NOT_FLAGGED.total} patients
           </button>
