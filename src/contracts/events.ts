@@ -3,19 +3,44 @@
  *
  * When something happens in one area that another area must react to
  * (a patient requests a trip and the nurse must approve it), the sending module
- * publishes an event and the receiving module subscribes. Modules never import
- * each other's internals or edit each other's files.
+ * publishes an event with emit() from src/engine/events.ts and the receiving
+ * module subscribes with on(). Modules never import each other's internals or
+ * edit each other's files.
  *
- * Add event names here in a small PR before using them. Payload shapes are
- * TODO for the contracts PR.
+ * Events carry IDs, not whole records. A screen that hears an event refetches
+ * the record from the mock API. Add new event names here in a small PR, through
+ * a "Shared change request" issue, before using them.
  */
 
+import type {
+  ExitReasonCode,
+  Id,
+  IsoDate,
+  OrderStatus,
+  OutcomeAction,
+  RiskLevel,
+  SimClock,
+} from './domain'
+
 export interface EventMap {
-  // Examples to fill in during the contracts PR:
-  // 'trip.requested': { tripId: string; patientId: string }
-  // 'reorder.confirmed': { orderId: string; patientId: string }
-  // 'consent.withdrawn': { patientId: string }
-  // 'task.escalated': { taskId: string }
+  /** The presenter moved the clock forward. The engine runs the nightly chain. */
+  'sim.day.advanced': SimClock
+  'night.recorded': { patientId: Id; treatmentId: Id; date: IsoDate }
+  'score.computed': { patientId: Id; date: IsoDate; score: number; level: RiskLevel }
+  'flag.raised': { flagId: Id; taskId: Id; patientId: Id; level: RiskLevel }
+  'task.escalated': { taskId: Id; patientId: Id; escalatedTo: Id }
+  /** Also covers "not at risk" dismissals (action "not-at-risk"). */
+  'task.closed': { taskId: Id; flagId: Id; patientId: Id; outcomeId: Id; action: OutcomeAction }
+  'patient.exited': { patientId: Id; reason: ExitReasonCode }
+  /** Sent by the engine (simulated Sharesource), usually from a demo scenario. The clinic shows the baseline reset. */
+  'prescription.changed': { patientId: Id; prescriptionId: Id; effectiveFrom: IsoDate }
+  'consent.withdrawn': { patientId: Id }
+  'reorder.confirmed': { orderId: Id; patientId: Id }
+  'trip.requested': { tripId: Id; patientId: Id; orderId: Id }
+  'trip.approved': { tripId: Id; patientId: Id; approvedBy: Id }
+  'delivery.updated': { orderId: Id; patientId: Id; status: OrderStatus }
+  /** Scenario ids are listed in src/engine/scenarios.ts, e.g. "escalate-tom". */
+  'demo.scenario': { scenarioId: string }
   'demo.reset': Record<string, never>
 }
 
