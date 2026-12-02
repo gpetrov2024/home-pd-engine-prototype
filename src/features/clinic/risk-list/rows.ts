@@ -1,0 +1,115 @@
+import type {
+  IsoDate,
+  Patient,
+  RiskLevel,
+  RiskScore,
+  Task,
+  TreatmentStatus,
+} from '@/contracts/domain'
+
+/**
+ * One row of the risk list, built only from the shared types in src/contracts.
+ * Today the rows come from sample-rows.ts. When the mock data services land
+ * (#28), they fill this same shape, so the screen does not change.
+ */
+export interface RiskListRow {
+  patient: Pick<Patient, 'id' | 'name' | 'pdStartDate' | 'therapy'>
+  score: Pick<RiskScore, 'score' | 'level' | 'reasons' | 'baselineFrom'>
+  task: Pick<Task, 'id' | 'createdOn' | 'suggestedNextStep' | 'status' | 'escalatedTo'>
+  /**
+   * The last 14 nights, oldest first, from each night's Treatment status. null
+   * means no data has arrived for that night yet.
+   */
+  nights: (TreatmentStatus | null)[]
+  /** Set when a prescription change reset this patient's baseline (J1-X-b). */
+  prescriptionChangedOn?: IsoDate
+}
+
+const NEW_PATIENT_DAYS = 90
+const CLOCK_DAYS = 5
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+/** Whole days from `from` to `to`, both calendar dates like "2026-12-01". */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / MS_PER_DAY)
+}
+
+const RISK_ORDER: Record<RiskLevel, number> = { high: 0, medium: 1, ok: 2 }
+
+/**
+ * Ranked by risk, then by days left on the 5-day clock (overdue first, then
+ * fewest days left), as the v2 hero screen's sort note says. The engine's score
+ * breaks ties. It only orders the list and is never shown.
+ */
+export function rankRows(rows: RiskListRow[], today: IsoDate): RiskListRow[] {
+  return [...rows].sort(
+    (a, b) =>
+      RISK_ORDER[a.score.level] - RISK_ORDER[b.score.level] ||
+      clockState(b, today).day - clockState(a, today).day ||
+      b.score.score - a.score.score,
+  )
+}
+
+export function isNewPatient(row: RiskListRow, today: IsoDate): boolean {
+  return daysBetween(row.patient.pdStartDate, today) <= NEW_PATIENT_DAYS
+}
+
+/** "New, day 21 of 90" for new patients, otherwise "14 months on PD" or "2 years on PD". */
+export function patientContext(row: RiskListRow, today: IsoDate): string {
+  const days = daysBetween(row.patient.pdStartDate, today)
+  if (days <= NEW_PATIENT_DAYS) return `New, day ${days} of ${NEW_PATIENT_DAYS}`
+  const start = new Date(row.patient.pdStartDate)
+  const now = new Date(today)
+  const months =
+    (now.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (now.getUTCMonth() - start.getUTCMonth()) -
+    (now.getUTCDate() < start.getUTCDate() ? 1 : 0)
+  if (months < 24) return `${months} months on PD`
+  const years = Math.floor(months / 12)
+  return `${years} years on PD`
+}
+
+export interface ClockState {
+  /** Day of the 5-day clock, counting the day the task was created as day 1. */
+  day: number
+  overdueBy: number
+}
+
+export function clockState(row: RiskListRow, today: IsoDate): ClockState {
+  const day = daysBetween(row.task.createdOn, today) + 1
+  return { day, overdueBy: Math.max(0, day - CLOCK_DAYS) }
+}
+
+export const RISK_LABEL: Record<RiskLevel, string> = {
+  high: 'High risk',
+  medium: 'Medium risk',
+  ok: 'On track',
+}
+
+export type RiskListFilter = 'all' | 'new' | 'overdue'
+
+export const FILTER_LABEL: Record<RiskListFilter, string> = {
+  all: 'All flagged',
+  new: 'New, first 90 days',
+  overdue: 'Overdue',
+}
+
+/** J1-B1-b: narrow the list to new patients or to tasks past the 5-day clock. */
+export function matchesFilter(row: RiskListRow, filter: RiskListFilter, today: IsoDate): boolean {
+  if (filter === 'new') return isNewPatient(row, today)
+  if (filter === 'overdue') return clockState(row, today).overdueBy > 0
+  return true
+}
+
+/** "11 complete, 3 ended early", "13 complete, last night not received yet". */
+export function nightsSummary(nights: (TreatmentStatus | null)[]): string {
+  const count = (status: TreatmentStatus | null) => nights.filter((n) => n === status).length
+  const parts = [`${count('complete')} complete`]
+  if (count('short') > 0) parts.push(`${count('short')} ended early`)
+  if (count('skipped') > 0) parts.push(`${count('skipped')} skipped`)
+  const missing = count(null)
+  if (missing === 1 && nights.at(-1) === null) parts.push('last night not received yet')
+  else if (missing > 0)
+    parts.push(`${missing} ${missing === 1 ? 'night' : 'nights'} not received yet`)
+  return parts.join(', ')
+}
