@@ -27,7 +27,7 @@ const buttonVariants = cva(
       size: {
         lg: "h-13 px-6 text-base [&_svg:not([class*='size-'])]:size-5",
         md: "h-11 px-5 text-[0.9375rem] [&_svg:not([class*='size-'])]:size-4",
-        icon: "size-11 border-transparent bg-accent text-foreground hover:bg-selected [&_svg:not([class*='size-'])]:size-5",
+        icon: "size-11 border-transparent bg-accent text-foreground shadow-none hover:border-transparent hover:bg-selected hover:shadow-none [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

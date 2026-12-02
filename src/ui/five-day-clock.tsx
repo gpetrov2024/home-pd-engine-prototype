@@ -4,10 +4,16 @@ import { cn } from '@/lib/utils'
 
 const WINDOW_DAYS = 5
 
-/** Day number of the 5-day window (1 on the day the task is created) and days past day 5. */
+/**
+ * Day of the 5-day window and days past it. Counts days since `createdOn`, so
+ * day 5 is `dueOn` (createdOn + 5, per the Task contract); the creation day shows as day 1.
+ */
 export function fiveDayStatus(createdOn: string, now: Date) {
-  const day = Math.max(1, differenceInCalendarDays(now, parseISO(createdOn)) + 1)
-  return { day: Math.min(day, WINDOW_DAYS), overdueBy: Math.max(0, day - WINDOW_DAYS) }
+  const days = differenceInCalendarDays(now, parseISO(createdOn))
+  return {
+    day: Math.min(Math.max(1, days), WINDOW_DAYS),
+    overdueBy: Math.max(0, days - WINDOW_DAYS),
+  }
 }
 
 /** How far a task is through its 5 days before it escalates to the clinic manager. */
