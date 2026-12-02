@@ -211,7 +211,7 @@ Phases are what ships. Tranches are who gets it and when. Each tranche opens onl
 
 - The prototype shows the **full product by default**. Release phases appear only when the presenter turns on phase labels, or switches to "v1 pilot only".
 - **One platform, fake sign-in, role-based routing** for every role, rather than separate apps.
-- Microsoft systems in scope per Davin's architecture review (Nov 4): Fabric (mirroring Snowflake, so v1 stays on AWS), Entra, Purview, Power BI, Teams, Copilot Studio, with Dynamics 365 Field Service in Phase 2. Confirm in `docs/architecture.md`.
+- Microsoft systems in scope per Davin's architecture review (Nov 4): Fabric (mirroring Snowflake, so v1 stays on AWS), Entra, Purview, Power BI, Teams, Copilot Studio, Dynamics 365 for nurse tasks (Phase 1) and Azure ML for the risk scoring model, with Dynamics 365 Field Service in Phase 2. Confirm in `docs/architecture.md`.
 - Day-5 escalations go to the clinic manager. Nurse actions (call outcomes, "not at risk" dismissals, coded exit reasons) flow back to the data layer.
 
 ## Appendix

@@ -60,7 +60,7 @@ interviews.
 - Strength: moderate. The time cost is an assumption.
 - Fixed by: J1-B3-a.
 
-Also in this journey, outside the breaks: J1-X-a (baseline reset after a prescription change).
+Also in this journey, outside the breaks: J1-X-a and J1-X-b (baseline reset after a prescription change: the engine logic, and the screen that shows it).
 
 ## Journey 2: New patient's first 90 days at home
 
