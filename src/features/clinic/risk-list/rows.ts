@@ -101,9 +101,14 @@ export function matchesFilter(row: RiskListRow, filter: RiskListFilter, today: I
   return true
 }
 
-/** "11 complete, 3 ended early", "13 complete, last night not received yet". */
+/**
+ * "11 complete, 3 ended early", "13 complete, last night not received yet".
+ * A new patient may have fewer than 14 nights, so the count says so.
+ */
 export function nightsSummary(nights: (TreatmentStatus | null)[]): string {
   const count = (status: TreatmentStatus | null) => nights.filter((n) => n === status).length
+  if (nights.length === 0) return 'No nights recorded yet'
+  if (count(null) === nights.length) return 'No data received for these nights yet'
   const parts = [`${count('complete')} complete`]
   if (count('short') > 0) parts.push(`${count('short')} ended early`)
   if (count('skipped') > 0) parts.push(`${count('skipped')} skipped`)
@@ -111,5 +116,6 @@ export function nightsSummary(nights: (TreatmentStatus | null)[]): string {
   if (missing === 1 && nights.at(-1) === null) parts.push('last night not received yet')
   else if (missing > 0)
     parts.push(`${missing} ${missing === 1 ? 'night' : 'nights'} not received yet`)
-  return parts.join(', ')
+  const summary = parts.join(', ')
+  return nights.length < 14 ? `${summary} (only ${nights.length} nights so far)` : summary
 }

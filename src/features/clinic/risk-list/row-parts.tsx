@@ -14,6 +14,9 @@ export interface RankedRow {
 export function ReasonsList({ row }: { row: RiskListRow }) {
   const baselineReset =
     row.prescriptionChangedOn !== undefined && row.score.baselineFrom === row.prescriptionChangedOn
+  if (row.score.reasons.length === 0 && !baselineReset) {
+    return <p className="text-muted-foreground">No reasons recorded</p>
+  }
   return (
     <ul className="space-y-1.5">
       {row.score.reasons.slice(0, 3).map((reason) => (

@@ -51,5 +51,5 @@ export function TaskClockStandIn({ clock, escalated }: { clock: ClockState; esca
     )
   }
   // Only "Day N of 5" for now. "Days left" repeated it; revisit with the shared clock (#25).
-  return <p className="text-sm font-medium">Day {clock.day} of 5</p>
+  return <p className="text-sm font-medium whitespace-nowrap">Day {clock.day} of 5</p>
 }
