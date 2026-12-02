@@ -35,9 +35,6 @@ Rules: fictional people only. Use the fictional clinic "Riverside Home Program"
 | Vantive supply and travel specialist | T. Tharitimanont                 | Phase 2                                                        |
 | Care partner                         | J. Burnham                       | Maria G.'s adult daughter, the main new patient's care partner |
 
-L. Li and A. Li are different people with no relation. Always use the initial so
-they aren't confused.
-
 ## Profile template (one per persona)
 
 ```
