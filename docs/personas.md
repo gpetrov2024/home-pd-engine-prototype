@@ -267,7 +267,7 @@ pilot covers patients on connected cyclers.
 - Goals: Support high-risk new patients early.
 - Appears in: referrals for high-risk new patients, such as Maria G.
 
-#### A. Li
+#### T. Tharitimanont
 
 - Role: Vantive supply and travel specialist (simulated, Phase 2).
 - Goals: Get supplies to patients on time, at home and when they travel.
