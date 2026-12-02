@@ -34,8 +34,13 @@ import type {
  *
  *   const patient = PatientSchema.parse(json)
  *
- * Each schema ends in `satisfies z.ZodType<Type>`, so if a schema and its type
- * drift apart, the type check fails. Change both in the same pull request.
+ * schemas.test.ts checks that each schema parses to exactly its type, so if a
+ * schema and its type drift apart (a field added to one but not the other), the
+ * type check fails. Change both in the same pull request.
+ *
+ * The schemas are a little stricter than the types: whole numbers for minutes,
+ * fluid removal and counts, a score from 0 to 100, at most 3 reasons, at least
+ * one line per order, and a reason for every "not at risk" dismissal.
  */
 
 const id = z.string().min(1)

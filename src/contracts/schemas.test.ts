@@ -1,5 +1,37 @@
+import { expectTypeOf } from 'vitest'
+import type { z } from 'zod'
+import type * as D from './domain'
 import type { Outcome, RiskScore } from './domain'
+import type * as S from './schemas'
 import { OutcomeSchema, RiskScoreSchema } from './schemas'
+
+// Two-way check: each schema parses to exactly its type. A field added to a type
+// but not to its schema (or the other way round) fails the type check.
+type Parsed<K extends keyof typeof S> = z.infer<(typeof S)[K]>
+expectTypeOf<Parsed<'SimClockSchema'>>().toEqualTypeOf<D.SimClock>()
+expectTypeOf<Parsed<'StaffMemberSchema'>>().toEqualTypeOf<D.StaffMember>()
+expectTypeOf<Parsed<'CarePartnerSchema'>>().toEqualTypeOf<D.CarePartner>()
+expectTypeOf<Parsed<'PrescriptionSchema'>>().toEqualTypeOf<D.Prescription>()
+expectTypeOf<Parsed<'PatientSchema'>>().toEqualTypeOf<D.Patient>()
+expectTypeOf<Parsed<'TreatmentSchema'>>().toEqualTypeOf<D.Treatment>()
+expectTypeOf<Parsed<'RiskReasonSchema'>>().toEqualTypeOf<D.RiskReason>()
+expectTypeOf<Parsed<'RiskScoreSchema'>>().toEqualTypeOf<D.RiskScore>()
+expectTypeOf<Parsed<'FlagSchema'>>().toEqualTypeOf<D.Flag>()
+expectTypeOf<Parsed<'SuggestedNextStepSchema'>>().toEqualTypeOf<D.SuggestedNextStep>()
+expectTypeOf<Parsed<'TaskSchema'>>().toEqualTypeOf<D.Task>()
+expectTypeOf<Parsed<'OutcomeSchema'>>().toEqualTypeOf<D.Outcome>()
+expectTypeOf<Parsed<'ExitReasonSchema'>>().toEqualTypeOf<D.ExitReason>()
+expectTypeOf<Parsed<'ConsentSchema'>>().toEqualTypeOf<D.Consent>()
+expectTypeOf<Parsed<'SupplyItemSchema'>>().toEqualTypeOf<D.SupplyItem>()
+expectTypeOf<Parsed<'SupplyLevelSchema'>>().toEqualTypeOf<D.SupplyLevel>()
+expectTypeOf<Parsed<'SupplyForecastSchema'>>().toEqualTypeOf<D.SupplyForecast>()
+expectTypeOf<Parsed<'OrderLineSchema'>>().toEqualTypeOf<D.OrderLine>()
+expectTypeOf<Parsed<'DeliveryWindowSchema'>>().toEqualTypeOf<D.DeliveryWindow>()
+expectTypeOf<Parsed<'AddressSchema'>>().toEqualTypeOf<D.Address>()
+expectTypeOf<Parsed<'OrderSchema'>>().toEqualTypeOf<D.Order>()
+expectTypeOf<Parsed<'DeliverySchema'>>().toEqualTypeOf<D.Delivery>()
+expectTypeOf<Parsed<'TripSchema'>>().toEqualTypeOf<D.Trip>()
+expectTypeOf<Parsed<'VisitSchema'>>().toEqualTypeOf<D.Visit>()
 
 const score: RiskScore = {
   patientId: 'patient-maria',
