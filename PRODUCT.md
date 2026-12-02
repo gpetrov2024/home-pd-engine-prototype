@@ -172,11 +172,95 @@ Never show error codes, and never suggest the patient caused the error.
 
 ### Clinician voice (assigned to Theo)
 
-_Prompt for Theo: describe how the clinic screens speak to nurses, clinic
-managers and transitional care nurses. Cover the overall tone, for example
-precise and brief, which clinical terms and abbreviations are fine to use,
-how risk reasons are phrased, and how suggestions are worded. Replace this
-prompt with your rules._
+The clinic screens speak to home PD nurses, clinic managers and transitional
+care nurses in the middle of a busy working day. They should read like a good
+handoff from a colleague: the fact first, then the reason, then a suggested
+next step. The engine points things out and suggests, and the nurse and
+nephrologist decide.
+
+**Tone**
+
+- **Precise and brief.** Lead with the fact. Fragments are fine in rows,
+  labels and lists, for example "3 short treatments in 7 days".
+- **Calm and neutral.** Risk is information, not an alarm. No exclamation
+  marks, no "Urgent!", and no capital letters for emphasis.
+- **Respectful of clinical judgment.** The app never tells a nurse what to do.
+  It offers a suggested next step and makes it easy to choose another one.
+- **Practical, not promotional.** Vantive's public site uses mission language
+  ("extending lives", "empower"). That belongs in a pitch, not on a working
+  screen. Clinic screens borrow Vantive's practical register instead: care
+  teams, treatment data, time saved.
+
+**Clinical terms and abbreviations**
+
+- Fine to use without explanation: PD, APD, HD, Rx, EHR, cycler, exit site,
+  peritonitis, nephrologist, transitional care.
+- Spell out anything else on first use on a screen, then abbreviate.
+- Say "fluid removal", not "UF", so every screen uses the same term.
+- Name external systems plainly and mark them as simulated, for example
+  "Sharesource (simulated)" and "PD Telecare (simulated)".
+- Say "remote monitoring", and use it the same way everywhere.
+- Don't show engine internals: no score numbers, probabilities or model names.
+  Risk is "High risk", "Medium risk" or "On track", always as text as well as
+  color.
+
+**Risk reasons**
+
+- Each reason is a specific fact from the patient's own simulated cycler data,
+  with a count and a time window: "3 short treatments in the last 7 days",
+  "Fluid removal down 20% over 2 weeks", "Drain alarms: 9 this week, 2 last
+  week".
+- Put the strongest reason first. Show at most three reasons on a row, and the
+  full list in the patient view.
+- Describe what the data shows, not the patient's character or motives: "2
+  skipped treatments", never "non-compliant" or "refused".
+- For new patients, give the day count: "Day 27 of 90".
+- No predictions ("likely to transfer") and no research figures, in line with
+  the honesty rules above.
+
+**Suggestions**
+
+- Every recommendation is labeled "Suggested next step", followed by an
+  action: "Suggested next step: Call to check on the treatment routine". In a
+  table, the column header carries the label once, and each row shows only the
+  action.
+- Use "suggested", "consider" and "may help". Never "must", "required" or "Do
+  now".
+- Phone first, following the playbook: a call comes before retraining, a
+  prescription review or a referral.
+- Anything clinical is framed as a review with the right person: "Consider a
+  prescription review with the nephrologist", never "Change Rx".
+- Give the nurse a neutral way to disagree: "Mark as not at risk", with no
+  guilt and no extra warning.
+
+**Deadlines and escalations**
+
+- State the 5-day clock plainly: "Day 3 of 5", "2 days left", "Due Thursday".
+  Past day 5, count the days over: "1 day overdue", "3 days overdue".
+- Escalations say what happened, not who failed: "1 day overdue. Sent to the
+  clinic manager." The manager's screens count and group ("4 tasks overdue"),
+  and never rank nurses.
+- Transitional care screens add what that team plans around: the week since
+  the patient started at home and the next delivery date.
+
+**Words we always use and never use**
+
+| Always use                             | Never use                                         |
+| -------------------------------------- | ------------------------------------------------- |
+| The patient's name, or "patient"       | "Case", "noncompliant", "non-adherent", "refused" |
+| "Skipped treatment", "short treatment" | "Failed", "missed" in a blaming sense             |
+| "Suggested next step", "consider"      | "Must", "required", "the system has decided"      |
+| "Flag", "task", "on track"             | "Drifting" or "at risk of dropout" as a row label |
+| "Care team", "clinic manager"          | "Urgent", "critical" (unless clinically exact)    |
+| "Remote monitoring", "simulated"       | "AI-powered", "empower", "will prevent dropout"   |
+
+**Before and after**
+
+| Before                                                          | After                                                                                                                                           |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| "ALERT: Maria G. is non-compliant and at high risk of dropout." | "High risk · Maria G. · Day 21 of 90 · 3 short treatments in 7 days · Fluid removal down 20% vs. her first 2 weeks · Drain alarms: 4 this week" |
+| "Change Robert K.'s prescription now."                          | "Suggested next step: Call Robert K. about 2 skipped treatments. Consider a prescription review with the nephrologist."                         |
+| "J. Alvarez missed the deadline for Tom L. Task escalated."     | "Tom L.: 1 day overdue. Sent to the clinic manager."                                                                                            |
 
 ### Vantive console and presenter view voice (assigned to Davin)
 
