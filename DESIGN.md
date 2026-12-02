@@ -175,6 +175,32 @@ The palette has no amber or warning color, and only one red. Risk needs three
 clear levels, so `risk-medium` is a dark amber (`#7a5200`) added for that one
 purpose. It is functional, not part of the brand, and appears only on risk.
 
+### Brand marks
+
+Both marks come from the Vantive logo (`vantive.com` logo SVG), so they are
+the brand's own shapes, not lookalikes. Draw them only from the Figma
+components or the matching SVG in code. Never retype them as text (`>>>`,
+`›››`), never draw them as stroked lines, and never stretch them.
+
+| Mark             | Shape                                                 | Figma component   | Where it goes                                 |
+| ---------------- | ----------------------------------------------------- | ----------------- | --------------------------------------------- |
+| Vantive V        | The single three-part V from the logo                 | `Brand/Vantive V` | Top-left home mark on every app, nowhere else |
+| Forward chevrons | The same V rotated to point forward, repeated 3 times | `Icon/Forward`    | Forward-action buttons and flow arrows        |
+
+- **The home mark is the V, never chevrons.** Sign-in, MyPD, the clinic
+  header and rail, the Vantive console rail and under the hood all open with
+  the V beside the product name. Base size 23 × 18, scaled evenly (up to about
+  32 × 25 on the sign-in brand panel). It takes the color of its surface: plum
+  on light, cream on the plum sign-in panel, `chrome-foreground` on dark rails,
+  the dark-theme plum under the hood.
+- **Chevrons mean "forward".** A forward-action button ("Start your check-in",
+  "Send order", "Start with Maria G.") ends with the chevrons at 12px tall
+  (33 × 12), in the button's text color. Flow arrows between steps use the same
+  mark. Back, close and plain links don't get chevrons.
+- **Chevron bands are the only decorative use.** A faded field of chevrons may
+  sit behind the sign-in brand panel and beside the patient greeting, in
+  `plum-lighter` or at low opacity. Nowhere else.
+
 ## 2. Color and what each color means
 
 The clinic, Vantive and presenter screens are tools: color marks what to act
@@ -204,10 +230,10 @@ Each color family has one meaning everywhere in the product:
 - **One plum action per view.** The suggested next step or main action is the
   only filled plum button. Other actions use `secondary` or `outline`.
 - **Plum is not decoration.** No plum headings, plum backgrounds, plum icons
-  that aren't controls, or plum chart series.
-- **Forest is identity, not status.** Use `brand` for the logo lockup and
-  `chrome` for dark headers (presenter view, Vantive console). Never use it to
-  mean "good".
+  that aren't controls, or plum chart series. The one exception is the
+  Vantive V home mark, which is the brand logo (see "Brand marks").
+- **Forest is identity, not status.** Use `chrome` for dark headers
+  (presenter view, Vantive console). Never use it to mean "good".
 - **Risk is never color alone.** Every risk color appears with its text label
   ("High risk", "Watch", "On track") and an icon. Badges use the `-surface`
   token as the fill and the base token for text, icon and border.
