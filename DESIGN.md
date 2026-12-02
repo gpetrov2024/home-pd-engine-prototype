@@ -182,10 +182,10 @@ the brand's own shapes, not lookalikes. Draw them only from the Figma
 components or the matching SVG in code. Never retype them as text (`>>>`,
 `›››`), never draw them as stroked lines, and never stretch them.
 
-| Mark             | Shape                                                  | Figma component   | Where it goes                                   |
-| ---------------- | ------------------------------------------------------ | ----------------- | ----------------------------------------------- |
-| Vantive V        | The single three-part V from the logo                  | `Brand/Vantive V` | Top-left home mark on every app, nowhere else   |
-| Forward chevrons | The same V rotated to point forward, repeated 3 times  | `Icon/Forward`    | Forward-action buttons and flow arrows          |
+| Mark             | Shape                                                 | Figma component   | Where it goes                                 |
+| ---------------- | ----------------------------------------------------- | ----------------- | --------------------------------------------- |
+| Vantive V        | The single three-part V from the logo                 | `Brand/Vantive V` | Top-left home mark on every app, nowhere else |
+| Forward chevrons | The same V rotated to point forward, repeated 3 times | `Icon/Forward`    | Forward-action buttons and flow arrows        |
 
 - **The home mark is the V, never chevrons.** Sign-in, MyPD, the clinic
   header and rail, the Vantive console rail and under the hood all open with
