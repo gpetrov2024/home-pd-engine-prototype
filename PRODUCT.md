@@ -180,10 +180,107 @@ prompt with your rules._
 
 ### Vantive console and presenter view voice (assigned to Davin)
 
-_Prompt for Davin: describe how the Vantive specialist console and the "under
-the hood" presenter view speak to their users. Cover the overall tone, the
-terms used for orders and deliveries, and how simulated systems are explained
-during a demo. Replace this prompt with your rules._
+Two screens share this voice, and each has a different reader:
+
+- **The Vantive console** speaks to a Vantive supply and travel specialist,
+  T. Tharitimanont, at a desk during the working day. The specialist checks
+  incoming reorders and travel orders, sends them, and follows each delivery.
+- **The "under the hood" view** speaks to the presenter and, through the
+  presenter, to the audience in the meeting, often a Microsoft or Vantive
+  leader seeing the product for the first time. It shows which system does
+  each step as data moves through the prototype.
+
+Both follow the "practical words on staff screens" note on the Explorations
+page in the [Figma file](https://www.figma.com/design/y61sNYMM0WAb0iykPYqgVG/ACG-x-MSFT-x-Vantive-Prototype):
+everyday work words, no mission slogans and no promises.
+
+**Tone**
+
+- **Practical and exact.** Say what arrived, what it needs and when it's due.
+  Use whole words and real units, for example "36 solution bags (5 L)", not
+  "SKU 5L-DX x 36".
+- **Calm, even when something is late or fails.** No exclamation marks, no
+  capital letters for emphasis and no alarm words. Status is a fact, not a
+  warning.
+- **The useful fact first.** Patient, what they need, then when and where it
+  goes. Order numbers and system names come after, in smaller text.
+- **Plain enough to read aloud.** The presenter reads under the hood lines to
+  a room, so each line is one short sentence a non-technical leader follows on
+  first hearing.
+- **Honest about what's simulated.** Every Vantive and Microsoft system is
+  named and marked "(simulated)". The screens never suggest a real connection.
+
+**Vantive console: orders and deliveries**
+
+- Name each order by its patient and kind: "Reorder for Jamal R.", "Travel
+  order for Maria G.". Use the persona names exactly as written in
+  [docs/personas.md](docs/personas.md).
+- Use the same status words everywhere, in this order: **Placed**,
+  **Confirmed**, **Shipped**, **Out for delivery**, **Delivered**. For trips,
+  add **Waiting for nurse approval** and **Approved** before the order is sent.
+- Write dates as "Tue, Mar 3" and delivery windows as "Tue, Mar 3, morning
+  (8 AM to 12 PM)". Never use only a date code or a time zone abbreviation.
+- Give every quantity with its unit and plain item name.
+- A pre-filled order is a suggestion that the specialist checks: "Suggested
+  quantity, based on Maria's prescription and recent use. Check before
+  sending." The specialist confirms and sends. The screen never sends on its
+  own.
+- Show only what the order needs: the patient's name, items, delivery window,
+  delivery address and the trip dates. Risk levels, scores and treatment
+  reasons belong on the clinic screens, not the console.
+- For a problem, say what happened, what is safe, then what to do next. Never
+  show error codes, and never blame the patient, the nurse or another team.
+
+**Under the hood: explaining the simulated systems**
+
+- Write each step in the same pattern: **the system, what it did, for whom.**
+  For example: "Azure ML (simulated) scored Maria G. as high risk, with 3
+  reasons." Past tense, one sentence per step.
+- Put the technical name, such as the event `flag.raised`, in smaller
+  monospace text under the plain line. It is there for questions, not for
+  reading aloud.
+- To explain a system the first time it appears, say what the real system
+  would do, then what the prototype does instead: "In the product, Sharesource
+  sends each night's cycler data. Here, a simulated version sends made-up data
+  for the demo patients."
+- The engine **scores** and **flags**. It doesn't predict, forecast or decide.
+  Every flag ends with a person: "The nurse decides what to do next."
+- Name demo controls with a verb for what happens: **Move forward one night**,
+  **Run scenario**, **Reset demo**, **Show phase labels**. Phase labels read
+  **v1 pilot**, **Phase 2** and **Phase 3**.
+- Never state a result the prototype can't show, such as time saved, patients
+  kept on PD or percentages. The view shows how the product works, not what it
+  achieves.
+
+**Suggestions**
+
+- Every recommendation is a suggestion: "Suggested quantity", "Suggested
+  delivery window", "Suggested next step". The specialist or the nurse makes
+  the decision.
+- Under the hood describes suggestions as suggestions too: "The engine
+  suggested a call. J. Alvarez logged the outcome."
+
+**Words we always use and never use**
+
+| Always use                                                        | Never use                                                              |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| "Reorder", "travel order", "delivery window", "delivery address"  | Internal codes on their own, such as "SKU 5L-DX" or "TRVL-0042"        |
+| "Placed", "Confirmed", "Shipped", "Out for delivery", "Delivered" | "Pending", "processing", "in transit" or other status words            |
+| "Suggested quantity", "check before sending"                      | "Auto-sent", "required", "must", "urgent", "warning"                   |
+| "(simulated)" after every Vantive and Microsoft system name       | "Mock", "fake", "dummy", "test data", "live", "real-time"              |
+| "Scored", "flagged", "sent to", "received from"                   | "Predicts", "forecast", "AI decided", "the algorithm knows"            |
+| "The nurse decides", "the specialist confirms"                    | "Empower", "seamless", "revolutionary", "guaranteed", outcome promises |
+| Persona names exactly as in docs/personas.md                      | Risk levels, scores or "non-compliant" on the console                  |
+
+**Before and after**
+
+| Before                                                     | After                                                                                                                                                                                    |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Console: "TRVL-0042 PENDING. SKU 5L-DX x 36."              | "Travel order for Maria G. Waiting for nurse approval. 36 solution bags (5 L), to her trip address by Fri, Jun 12. Suggested quantity, based on her prescription. Check before sending." |
+| Console: "Error 500: JDE sync failed."                     | "This order wasn't sent to JD Edwards (simulated). It's saved here and nothing was lost. Try sending it again in a few minutes."                                                         |
+| Under the hood: "flag.raised { patientId: 'p-001' }"       | "Azure ML (simulated) flagged Maria G.: 3 short treatments, fluid removal down and drain alarms. A task with a 5-day clock went to J. Alvarez." Below, in small text: `flag.raised`      |
+| Under the hood: "AI predicts Maria will drop off home PD." | "Maria G. was flagged from her recent cycler data. The nurse decides what to do next."                                                                                                   |
+| Under the hood: "Live Sharesource feed connected."         | "Sharesource (simulated): made-up nightly cycler data for the demo patients. In the product, this data would come from each patient's cycler."                                           |
 
 ## Evidence on Hand
 
