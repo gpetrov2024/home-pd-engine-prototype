@@ -1,0 +1,165 @@
+import { differenceInCalendarDays, parseISO } from 'date-fns'
+import type { IsoDate, SupplyForecast, Treatment } from '@/contracts/domain'
+
+/**
+ * MyPD home text (owner: Dylan). Plain language for patients, about a 6th to
+ * 8th grade level, with no blame. Pure functions so they can be tested.
+ */
+
+/** Days on PD before a patient stops being "new" (same as the engine). */
+const NEW_PATIENT_DAYS = 90
+
+// Dates are calendar days, so format them at midday UTC to avoid time zone slips.
+const at = (date: IsoDate) => new Date(`${date}T12:00:00Z`)
+const longDate = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' })
+const longDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' })
+
+export const formatLongDate = (date: IsoDate) => longDate.format(at(date))
+export const formatShortDay = (date: IsoDate) => shortDay.format(at(date))
+export const formatLongDay = (date: IsoDate) => longDay.format(at(date))
+
+/** "Maria G." becomes "Maria". */
+export const firstName = (name: string) => name.split(' ')[0] ?? name
+
+/** "MG" for "Maria G.", for the account button. */
+export function initials(name: string): string {
+  return name
+    .split(' ')
+    .map((part) => part.replace(/[^\p{L}]/gu, '').charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** "Week 3 at home", "14 months at home", "2 years at home". */
+export function timeAtHome(pdStartDate: IsoDate, today: IsoDate): string {
+  const days = Math.max(0, differenceInCalendarDays(parseISO(today), parseISO(pdStartDate)))
+  if (days < NEW_PATIENT_DAYS) return `Week ${Math.floor(days / 7) + 1} at home`
+  const months = Math.round(days / 30.44)
+  if (months < 24) return `${plural(months, 'month')} at home`
+  return `${plural(Math.floor(months / 12), 'year')} at home`
+}
+
+export const isNewPatient = (pdStartDate: IsoDate, today: IsoDate) =>
+  differenceInCalendarDays(parseISO(today), parseISO(pdStartDate)) < NEW_PATIENT_DAYS
+
+/** Label under a night's bar, if it wasn't a full treatment. */
+export function nightLabel(night: Treatment): string | null {
+  if (night.status === 'short') return 'Early'
+  if (night.status === 'skipped') return 'Skipped'
+  return null
+}
+
+function hoursAndMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m === 0 ? plural(h, 'hour') : `${plural(h, 'hour')} ${plural(m, 'minute')}`
+}
+
+/** What a screen reader hears for one night. */
+export function nightDescription(night: Treatment): string {
+  const day = formatLongDay(night.date)
+  if (night.status === 'skipped') return `${day}: skipped`
+  const length = `${hoursAndMinutes(night.actualMinutes)} of ${hoursAndMinutes(night.plannedMinutes)}`
+  return night.status === 'short'
+    ? `${day}: ended early, ${length}`
+    : `${day}: full treatment, ${length}`
+}
+
+export interface NightsSummary {
+  /** Nights that ended early or were skipped. */
+  missed: number
+  text: string
+}
+
+/**
+ * The sentence under the bars. Never blames: it explains and says what happens next.
+ * A care partner reads it about the patient ("the last 7 treatments").
+ */
+export function nightsSummary(
+  nights: Treatment[],
+  newPatient: boolean,
+  forCarePartner = false,
+): NightsSummary {
+  const your = forCarePartner ? 'the' : 'your'
+  const Your = forCarePartner ? 'The' : 'Your'
+
+  const early = nights.filter((n) => n.status === 'short').length
+  const skipped = nights.filter((n) => n.status === 'skipped').length
+  const missed = early + skipped
+  const total = nights.length
+
+  if (missed === 0) {
+    return {
+      missed,
+      text:
+        total === 1
+          ? `${Your} treatment went the full time.`
+          : `All ${total} of ${your} treatments went the full time.`,
+    }
+  }
+
+  // "Your last 3 treatments ended early" when the most recent nights are the ones.
+  const lastRun = [...nights].reverse().findIndex((n) => n.status !== 'short')
+  const recentEarly = lastRun === -1 ? total : lastRun
+  let what: string
+  if (skipped === 0 && recentEarly === early && early > 1) {
+    what = `${Your} last ${early} treatments ended early.`
+  } else if (skipped === 0) {
+    what = `${early} of ${your} last ${total} treatments ended early.`
+  } else if (early === 0) {
+    what = `${skipped} of ${your} last ${total} treatments didn’t happen.`
+  } else {
+    what = `${early} of ${your} last ${total} treatments ended early, and ${skipped} didn’t happen.`
+  }
+
+  const why = !newPatient
+    ? 'That can happen when life gets busy.'
+    : forCarePartner
+      ? 'That can happen in the first weeks at home.'
+      : 'That can happen while you’re getting used to things.'
+  const next = forCarePartner
+    ? 'The nurse may call to see how it’s going.'
+    : 'Your nurse may call to see how it’s going.'
+  return { missed, text: `${what} ${why} ${next}` }
+}
+
+export interface SupplySummary {
+  headline: string
+  status: 'ok' | 'reorder'
+  statusLabel: string
+  detail: string
+}
+
+const CYCLER_NOTE =
+  'We estimate what’s left from your cycler (the machine that does your dialysis at night).'
+
+export function supplySummary(supply: SupplyForecast): SupplySummary {
+  const { daysLeft } = supply
+  const headline = daysLeft === 0 ? 'You may be out' : `About ${plural(daysLeft, 'day')} left`
+  const needsReorder = supply.reorderSuggested && !supply.nextDeliveryOn
+  const delivery = supply.nextDeliveryOn
+    ? `Next delivery ${formatLongDate(supply.nextDeliveryOn)}.`
+    : 'No delivery is booked yet.'
+  return {
+    headline,
+    status: needsReorder ? 'reorder' : 'ok',
+    statusLabel: needsReorder ? 'Time to reorder' : 'On track',
+    detail: `${delivery} ${CYCLER_NOTE}`,
+  }
+}
+
+/** "J. Burnham", or "Your wife" when the care partner has no name of their own. */
+export function carePartnerLabel(carePartner: { name: string; relationship: string }): string {
+  return carePartner.name === carePartner.relationship
+    ? `Your ${carePartner.relationship.toLowerCase()}`
+    : carePartner.name
+}
