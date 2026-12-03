@@ -16,6 +16,8 @@ export interface NewPatientRow {
   reasons: string[]
   /** Flagged in the first 90 days, scored with the tighter thresholds (J2-B2-a), with a task open. */
   earlyFlag: boolean
+  /** The early flag came only from the tighter thresholds: the usual ones would have left this "On track". */
+  onlyTighterThresholds: boolean
 }
 
 export interface Stage {
@@ -56,6 +58,7 @@ export function toNewPatientRow(row: ApiRow): NewPatientRow {
       row.task !== null &&
       row.task.status !== 'closed' &&
       row.score?.newPatientThresholds === true,
+    onlyTighterThresholds: scored && row.score?.flaggedOnlyByNewPatientThresholds === true,
   }
 }
 

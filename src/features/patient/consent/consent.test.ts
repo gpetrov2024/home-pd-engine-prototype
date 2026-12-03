@@ -25,7 +25,7 @@ describe('consent settings', () => {
   })
 
   it('withdrawing consent takes the patient off the engine, so no flag is raised', () => {
-    emit('consent.withdrawn', { patientId: 'p-maria' })
+    emit('consent.withdrawn', { patientId: 'p-maria', date: '2026-03-02' })
     useSimulation.getState().advanceOneNight()
     const { flags, scores, stopped } = useEngine.getState()
     expect(stopped['p-maria']).toBe('consent-withdrawn')

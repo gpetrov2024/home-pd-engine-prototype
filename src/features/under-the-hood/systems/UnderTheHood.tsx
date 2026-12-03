@@ -487,6 +487,7 @@ function SystemBox({
   const later = system.phase !== 'v1'
   return (
     <Link
+      from="/under-the-hood"
       to="/under-the-hood"
       search={(prev) => ({ ...prev, system: system.key })}
       replace

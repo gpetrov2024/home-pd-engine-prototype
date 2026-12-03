@@ -27,7 +27,8 @@ import type { RiskListRow } from './rows'
  *
  * Waiting on:
  * - Call attempts in src/contracts: replace the stand-in CallStatus.
- * - Full patient view (J1-B1-c): wire "See all patients".
+ * - Full patient view (J1-B1-c): wire "See all patients", and move "Left home PD"
+ *   there, since today only a flagged patient's panel offers it.
  */
 
 const route = getRouteApi('/clinic/risk-list')

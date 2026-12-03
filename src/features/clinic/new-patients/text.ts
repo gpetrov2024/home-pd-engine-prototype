@@ -26,7 +26,12 @@ export const earlyText = (n: number) => `${n} flagged early`
 export const stageCountText = (n: number) => plural(n, 'patient', 'patients')
 
 /**
- * The early flag label. The engine doesn't say which flags fired only because of
- * the tighter thresholds, so it says what is known: flagged in the first 90 days.
+ * The early flag label. When the engine says only the tighter first-90-day
+ * thresholds raised the flag, the label says so. Otherwise it says what is
+ * known: flagged in the first 90 days.
  */
 export const EARLY_FLAG_LABEL = 'Flagged early, first 90 days'
+export const TIGHTER_ONLY_LABEL = 'Flagged early by the first-90-day checks only'
+
+export const earlyFlagLabel = (onlyTighterThresholds: boolean) =>
+  onlyTighterThresholds ? TIGHTER_ONLY_LABEL : EARLY_FLAG_LABEL

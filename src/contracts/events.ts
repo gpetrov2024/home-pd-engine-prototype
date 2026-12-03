@@ -31,10 +31,12 @@ export interface EventMap {
   'task.escalated': { taskId: Id; patientId: Id; escalatedTo: Id }
   /** Also covers "not at risk" dismissals (action "not-at-risk"). */
   'task.closed': { taskId: Id; flagId: Id; patientId: Id; outcomeId: Id; action: OutcomeAction }
-  'patient.exited': { patientId: Id; reason: ExitReasonCode }
+  /** The engine stops scoring the patient and closes their open task (no outcome: the exit reason is the label). */
+  'patient.exited': { patientId: Id; reason: ExitReasonCode; date: IsoDate }
   /** Sent by the engine (simulated Sharesource), usually from a demo scenario. The clinic shows the baseline reset. */
   'prescription.changed': { patientId: Id; prescriptionId: Id; effectiveFrom: IsoDate }
-  'consent.withdrawn': { patientId: Id }
+  /** The engine stops scoring the patient and closes their open task, as for an exit. */
+  'consent.withdrawn': { patientId: Id; date: IsoDate }
   'reorder.confirmed': { orderId: Id; patientId: Id }
   'trip.requested': { tripId: Id; patientId: Id; orderId: Id }
   'trip.approved': { tripId: Id; patientId: Id; approvedBy: Id }

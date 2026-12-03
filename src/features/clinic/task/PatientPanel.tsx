@@ -190,6 +190,8 @@ function PanelBody({
       </SuggestedNextStep>
       {detail.data && (
         // J2-X-a: quiet and last, since it's rare and can't be undone from here.
+        // TODO(J1-B1-c): for now this is only reachable for a flagged patient on Today's
+        // calls. Move it to the full patient list once that exists, so any patient can exit.
         <ExitSection
           patientId={row.patient.id}
           name={row.patient.name}

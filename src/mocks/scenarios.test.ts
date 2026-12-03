@@ -44,7 +44,7 @@ describe('demo scenarios', () => {
   })
 
   it('says why when a patient is no longer scored', () => {
-    emit('consent.withdrawn', { patientId: omar })
+    emit('consent.withdrawn', { patientId: omar, date: useSimulation.getState().date })
     const result = runScenario('new-patient-omar')
     expect(result).toMatchObject({ ok: false, nightsRun: 0 })
     expect(result.message).toContain('withdrew consent')

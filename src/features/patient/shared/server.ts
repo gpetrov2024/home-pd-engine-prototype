@@ -54,6 +54,18 @@ export const useMyPDServer = create<MyPDServerState>()(
 
 on('demo.reset', () => useMyPDServer.setState(initial, true))
 
+// The nurse approves the trip and its airline letter together in the clinic.
+// Only a trip still waiting moves, so a later status is never undone.
+on('trip.approved', ({ tripId }) => {
+  useMyPDServer.setState((s) => ({
+    trips: s.trips.map((t) =>
+      t.id === tripId && t.status === 'requested'
+        ? { ...t, status: 'approved', airlineLetterReady: true }
+        : t,
+    ),
+  }))
+})
+
 /** The patient's current sharing choices: any change in the demo, else the seed. */
 export function currentConsent(patientId: Id): Consent | undefined {
   return (

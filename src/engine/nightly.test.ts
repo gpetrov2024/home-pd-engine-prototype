@@ -112,10 +112,42 @@ describe('nightly chain', () => {
   })
 
   it('stops scoring a patient who exits or withdraws consent', () => {
-    emit('patient.exited', { patientId: maria.id, reason: 'in-center-hd' })
+    emit('patient.exited', { patientId: maria.id, reason: 'in-center-hd', date: '2026-03-02' })
     useSimulation.getState().advanceOneNight()
     expect(useEngine.getState().flags).toHaveLength(0)
     expect(useEngine.getState().scores[maria.id]).toBeUndefined()
+  })
+
+  it('closes an exited patient’s task, so it never goes to the clinic manager', () => {
+    useSimulation.getState().advanceOneNight()
+    const task = useEngine.getState().tasks.find((t) => t.patientId === maria.id)
+    if (!task) throw new Error('expected a task for Maria')
+    emit('patient.exited', { patientId: maria.id, reason: 'transplant', date: task.createdOn })
+    useSimulation.getState().advanceDays(7)
+    const after = useEngine.getState().tasks.find((t) => t.id === task.id)
+    expect(after).toMatchObject({ status: 'closed', closedOn: task.createdOn })
+    expect(after?.escalatedOn).toBeUndefined()
+    expect(after?.outcomeId).toBeUndefined()
+  })
+
+  it('closes the task when the patient stops sharing data', () => {
+    useSimulation.getState().advanceOneNight()
+    const task = useEngine.getState().tasks.find((t) => t.patientId === maria.id)
+    if (!task) throw new Error('expected a task for Maria')
+    emit('consent.withdrawn', { patientId: maria.id, date: task.createdOn })
+    useSimulation.getState().advanceDays(7)
+    const after = useEngine.getState().tasks.find((t) => t.id === task.id)
+    expect(after).toMatchObject({ status: 'closed', closedOn: task.createdOn })
+    expect(after?.escalatedOn).toBeUndefined()
+  })
+
+  it('also closes a task that already went to the clinic manager', () => {
+    useSimulation.getState().advanceOneNight()
+    useSimulation.getState().advanceDays(6)
+    const task = useEngine.getState().tasks.find((t) => t.patientId === maria.id)
+    expect(task?.status).toBe('escalated')
+    emit('patient.exited', { patientId: maria.id, reason: 'in-center-hd', date: '2026-03-10' })
+    expect(useEngine.getState().tasks.find((t) => t.id === task?.id)?.status).toBe('closed')
   })
 
   it('caps flags per nurse in a week, keeping the highest scores', () => {

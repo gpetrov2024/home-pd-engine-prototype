@@ -3,7 +3,7 @@ import { Flag } from 'lucide-react'
 import { Button } from '@/ui/button'
 import { RiskBadge } from '@/ui/risk-badge'
 import type { NewPatientRow as Row } from './load'
-import { dayText, EARLY_FLAG_LABEL, statusText } from './text'
+import { dayText, earlyFlagLabel, statusText } from './text'
 
 /**
  * One new patient. The day count, risk and reasons sit together in one row
@@ -35,7 +35,7 @@ export function NewPatientItem({ row }: { row: Row }) {
                 strokeWidth={1.75}
                 className="size-4 shrink-0 text-risk-high"
               />
-              {EARLY_FLAG_LABEL}
+              {earlyFlagLabel(row.onlyTighterThresholds)}
             </p>
           )}
         </div>

@@ -21,7 +21,15 @@ const route = getRouteApi('/clinic/escalations')
 const QUERY_KEY = 'clinic-escalations'
 
 /** Engine events that add or remove an escalated task. */
-const REFRESH_ON: EventName[] = ['sim.day.advanced', 'task.escalated', 'task.closed', 'demo.reset']
+const REFRESH_ON: EventName[] = [
+  'sim.day.advanced',
+  'task.escalated',
+  'task.closed',
+  // An exit or a consent withdrawal closes the patient's task, without a 'task.closed'.
+  'patient.exited',
+  'consent.withdrawn',
+  'demo.reset',
+]
 
 export function Escalations() {
   const { state: preview } = route.useSearch()

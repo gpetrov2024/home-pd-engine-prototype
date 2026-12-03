@@ -87,6 +87,14 @@ export interface ScoreInput {
   baselineFrom?: IsoDate
 }
 
+type Tier = 'new' | 'established'
+
+const totalPoints = (fired: Fired[]) =>
+  Math.min(
+    100,
+    fired.reduce((sum, f) => sum + f.points, 0),
+  )
+
 interface Fired {
   reason: RiskReason
   points: number
@@ -111,7 +119,6 @@ function average(values: number[]): number {
 export function scorePatient(input: ScoreInput): RiskScore {
   const { patient, treatments, supply, asOf } = input
   const isNew = isNewPatient(patient, asOf)
-  const tier = isNew ? 'new' : 'established'
 
   const windowStart = addDaysIso(asOf, -(WINDOW_NIGHTS - 1))
   const baselineFrom = [
@@ -126,102 +133,115 @@ export function scorePatient(input: ScoreInput): RiskScore {
   const recent = treatments.filter((t) => t.date >= windowStart && t.date <= asOf)
   const baseline = treatments.filter((t) => t.date >= baselineFrom && t.date < windowStart)
 
-  const fired: Fired[] = []
+  // The same rules, with the thresholds for one tier.
+  const firedFor = (tier: Tier): Fired[] => {
+    const fired: Fired[] = []
 
-  // Skipped nights
-  const skipped = recent.filter((t) => t.status === 'skipped').length
-  if (skipped > 0) {
-    const rule = RULES['skipped-treatments']
-    fired.push({
-      points: Math.min(rule.max, skipped * rule.pointsPerNight[tier]),
-      reason: {
-        code: 'skipped-treatments',
-        label: `${plural(skipped, 'skipped treatment')} in 7 days`,
-      },
-    })
-  }
-
-  // Short nights
-  const short = recent.filter((t) => t.status === 'short').length
-  if (short >= RULES['short-treatments'].minNights[tier]) {
-    const rule = RULES['short-treatments']
-    fired.push({
-      points: Math.min(rule.max, short * rule.pointsPerNight),
-      reason: { code: 'short-treatments', label: `${plural(short, 'short treatment')} in 7 days` },
-    })
-  }
-
-  // Fluid removal against the patient's own baseline
-  const recentUf = recent.filter((t) => t.status !== 'skipped').map((t) => t.ufMl)
-  const baselineUf = baseline.filter((t) => t.status !== 'skipped').map((t) => t.ufMl)
-  if (recentUf.length > 0 && baselineUf.length >= MIN_BASELINE_NIGHTS) {
-    const before = average(baselineUf)
-    const dropPct = before > 0 ? Math.round(((before - average(recentUf)) / before) * 100) : 0
-    if (dropPct >= RULES['uf-down'].minDropPct[tier]) {
+    // Skipped nights
+    const skipped = recent.filter((t) => t.status === 'skipped').length
+    if (skipped > 0) {
+      const rule = RULES['skipped-treatments']
       fired.push({
-        points: RULES['uf-down'].points,
+        points: Math.min(rule.max, skipped * rule.pointsPerNight[tier]),
         reason: {
-          code: 'uf-down',
-          label: `Fluid removal down ${dropPct}%`,
-          detail: `Fluid removal down ${dropPct}% compared with the weeks before`,
+          code: 'skipped-treatments',
+          label: `${plural(skipped, 'skipped treatment')} in 7 days`,
         },
       })
     }
-  }
 
-  // Alarms
-  const drainAlarms = recent.reduce((sum, t) => sum + t.drainAlarms, 0)
-  if (drainAlarms >= RULES['drain-alarms'].minAlarms[tier]) {
-    fired.push({
-      points: RULES['drain-alarms'].points,
-      reason: { code: 'drain-alarms', label: `${plural(drainAlarms, 'drain alarm')} in 7 days` },
-    })
-  }
-  const otherAlarms = recent.reduce((sum, t) => sum + t.otherAlarms, 0)
-  if (otherAlarms >= RULES['alarms-up'].minAlarms[tier]) {
-    fired.push({
-      points: RULES['alarms-up'].points,
-      reason: { code: 'alarms-up', label: `${plural(otherAlarms, 'cycler alarm')} in 7 days` },
-    })
-  }
-
-  // Supplies
-  if (supply) {
-    if (supply.daysLeft <= RULES['low-supplies'].maxDaysLeft[tier]) {
+    // Short nights
+    const short = recent.filter((t) => t.status === 'short').length
+    if (short >= RULES['short-treatments'].minNights[tier]) {
+      const rule = RULES['short-treatments']
       fired.push({
-        points: RULES['low-supplies'].points,
+        points: Math.min(rule.max, short * rule.pointsPerNight),
         reason: {
-          code: 'low-supplies',
-          label: `${plural(supply.daysLeft, 'day')} of supplies left`,
+          code: 'short-treatments',
+          label: `${plural(short, 'short treatment')} in 7 days`,
         },
       })
     }
-    if (
-      supply.reorderSuggested &&
-      !supply.nextDeliveryOn &&
-      supply.daysLeft <= RULES['late-reorder'].maxDaysLeft[tier]
-    ) {
+
+    // Fluid removal against the patient's own baseline
+    const recentUf = recent.filter((t) => t.status !== 'skipped').map((t) => t.ufMl)
+    const baselineUf = baseline.filter((t) => t.status !== 'skipped').map((t) => t.ufMl)
+    if (recentUf.length > 0 && baselineUf.length >= MIN_BASELINE_NIGHTS) {
+      const before = average(baselineUf)
+      const dropPct = before > 0 ? Math.round(((before - average(recentUf)) / before) * 100) : 0
+      if (dropPct >= RULES['uf-down'].minDropPct[tier]) {
+        fired.push({
+          points: RULES['uf-down'].points,
+          reason: {
+            code: 'uf-down',
+            label: `Fluid removal down ${dropPct}%`,
+            detail: `Fluid removal down ${dropPct}% compared with the weeks before`,
+          },
+        })
+      }
+    }
+
+    // Alarms
+    const drainAlarms = recent.reduce((sum, t) => sum + t.drainAlarms, 0)
+    if (drainAlarms >= RULES['drain-alarms'].minAlarms[tier]) {
       fired.push({
-        points: RULES['late-reorder'].points,
-        reason: { code: 'late-reorder', label: 'Reorder not placed yet' },
+        points: RULES['drain-alarms'].points,
+        reason: { code: 'drain-alarms', label: `${plural(drainAlarms, 'drain alarm')} in 7 days` },
       })
     }
+    const otherAlarms = recent.reduce((sum, t) => sum + t.otherAlarms, 0)
+    if (otherAlarms >= RULES['alarms-up'].minAlarms[tier]) {
+      fired.push({
+        points: RULES['alarms-up'].points,
+        reason: { code: 'alarms-up', label: `${plural(otherAlarms, 'cycler alarm')} in 7 days` },
+      })
+    }
+
+    // Supplies
+    if (supply) {
+      if (supply.daysLeft <= RULES['low-supplies'].maxDaysLeft[tier]) {
+        fired.push({
+          points: RULES['low-supplies'].points,
+          reason: {
+            code: 'low-supplies',
+            label: `${plural(supply.daysLeft, 'day')} of supplies left`,
+          },
+        })
+      }
+      if (
+        supply.reorderSuggested &&
+        !supply.nextDeliveryOn &&
+        supply.daysLeft <= RULES['late-reorder'].maxDaysLeft[tier]
+      ) {
+        fired.push({
+          points: RULES['late-reorder'].points,
+          reason: { code: 'late-reorder', label: 'Reorder not placed yet' },
+        })
+      }
+    }
+    return fired
   }
+
+  const fired = firedFor(isNew ? 'new' : 'established')
 
   // Highest points first; ties keep rule order, so the list is stable.
   fired.sort((a, b) => b.points - a.points)
-  const score = Math.min(
-    100,
-    fired.reduce((sum, f) => sum + f.points, 0),
-  )
+  const score = totalPoints(fired)
+
+  const level = levelFor(score)
+  // Would the usual thresholds have flagged this too? If not, only the tighter
+  // first-90-day thresholds did, and the clinic can say so.
+  const flaggedOnlyByNewPatientThresholds =
+    isNew && level !== 'ok' && levelFor(totalPoints(firedFor('established'))) === 'ok'
 
   return {
     patientId: patient.id,
     date: asOf,
     score,
-    level: levelFor(score),
+    level,
     reasons: fired.slice(0, 3).map((f) => f.reason),
     newPatientThresholds: isNew,
+    flaggedOnlyByNewPatientThresholds,
     baselineFrom,
   }
 }
