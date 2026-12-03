@@ -84,7 +84,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
     },
     task: {
       id: 'task-tom-l',
-      createdOn: '2026-11-26',
+      createdOn: '2026-11-25',
       status: 'escalated',
       escalatedTo: 'staff-clinic-manager',
       suggestedNextStep: { kind: 'call', text: 'Call to review the fluid removal trend' },

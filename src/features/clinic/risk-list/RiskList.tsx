@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronsRight, CircleCheck } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import { Button } from '@/ui/button'
 import { RiskCards } from './RiskCards'
 import { RiskListFilters } from './RiskListFilters'
@@ -14,7 +14,6 @@ import { SAMPLE_NOT_FLAGGED, SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
  *
  * Waiting on:
  * - #28 mock data services: replace SAMPLE_ROWS and SAMPLE_TODAY with a query.
- * - #25 shared pieces: replace the two stand-ins with the shared risk badge and 5-day clock.
  * - #33 task view: wire each row and "Start with ..." to the task screen.
  * - Full patient view (J1-B1-c): wire "See all patients".
  */
@@ -56,9 +55,8 @@ export function RiskList() {
         </div>
         {first && (
           // TODO(#33): go to this patient's task. Full width on phones, per the Figma note.
-          <Button className="min-h-11 w-full rounded-full px-5 text-[15px] font-bold md:w-auto">
+          <Button forward className="w-full md:w-auto">
             Start with {first.patient.name}
-            <ChevronsRight aria-hidden="true" className="size-5" />
           </Button>
         )}
       </div>
@@ -89,12 +87,9 @@ export function RiskList() {
             {SAMPLE_NOT_FLAGGED.example}
           </p>
           {/* TODO: go to the full patient list once it exists (J1-B1-c). */}
-          <button
-            type="button"
-            className="min-h-11 self-start text-[15px] font-bold text-primary underline-offset-4 hover:underline md:self-auto"
-          >
+          <Button variant="quiet" className="self-start md:self-auto">
             See all {SAMPLE_NOT_FLAGGED.total} patients
-          </button>
+          </Button>
         </div>
       </div>
 

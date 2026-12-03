@@ -11,9 +11,9 @@ const ranked = () => rankRows(SAMPLE_ROWS, SAMPLE_TODAY).map((r) => r.patient.na
 describe('risk list rows', () => {
   it('ranks by risk, then by days left on the 5-day clock', () => {
     expect(ranked()).toEqual([
-      'Maria G.', // high, day 3
-      'Robert K.', // high, day 2
-      'Omar F.', // high, day 1
+      'Maria G.', // high, day 2
+      'Omar F.', // high, day 1, higher score
+      'Robert K.', // high, day 1
       'Tom L.', // medium, overdue
       'Dev S.',
       'Ana P.',
@@ -28,8 +28,8 @@ describe('risk list rows', () => {
   })
 
   it('counts the 5-day clock from the day the task was created', () => {
-    expect(clockState(byName('Maria G.'), SAMPLE_TODAY)).toEqual({ day: 3, overdueBy: 0 })
-    expect(clockState(byName('Tom L.'), SAMPLE_TODAY)).toEqual({ day: 6, overdueBy: 1 })
+    expect(clockState(byName('Maria G.'), SAMPLE_TODAY)).toEqual({ day: 2, overdueBy: 0 })
+    expect(clockState(byName('Tom L.'), SAMPLE_TODAY)).toEqual({ day: 5, overdueBy: 1 })
   })
 
   it('filters to new patients and overdue tasks', () => {

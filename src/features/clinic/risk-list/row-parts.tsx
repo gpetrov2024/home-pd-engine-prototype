@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import type { IsoDate } from '@/contracts/domain'
-import { clockState, type RiskListRow } from './rows'
-import { TaskClockStandIn } from './stand-ins'
+import { FiveDayClock } from '@/ui/five-day-clock'
+import type { RiskListRow } from './rows'
 
 /** Pieces shared by the table rows and the phone cards, so both say exactly the same thing. */
 
@@ -18,7 +18,7 @@ export function ReasonsList({ row }: { row: RiskListRow }) {
     return <p className="text-muted-foreground">No reasons recorded</p>
   }
   return (
-    <ul className="space-y-1.5">
+    <ul aria-label="Why it was flagged" className="space-y-1.5">
       {row.score.reasons.slice(0, 3).map((reason) => (
         <li key={reason.code}>{reason.label}</li>
       ))}
@@ -32,7 +32,12 @@ export function ReasonsList({ row }: { row: RiskListRow }) {
 
 export function RowClock({ row, today }: { row: RiskListRow; today: IsoDate }) {
   return (
-    <TaskClockStandIn clock={clockState(row, today)} escalated={row.task.status === 'escalated'} />
+    <div className="flex flex-col gap-1">
+      <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
+      {row.task.status === 'escalated' && (
+        <p className="text-xs text-muted-foreground">Sent to the clinic manager</p>
+      )}
+    </div>
   )
 }
 

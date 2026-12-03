@@ -6,6 +6,7 @@ import type {
   Task,
   TreatmentStatus,
 } from '@/contracts/domain'
+import { fiveDayStatus } from '@/ui/five-day-clock'
 
 /**
  * One row of the risk list, built only from the shared types in src/contracts.
@@ -26,7 +27,6 @@ export interface RiskListRow {
 }
 
 const NEW_PATIENT_DAYS = 90
-const CLOCK_DAYS = 5
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 /** Whole days from `from` to `to`, both calendar dates like "2026-12-01". */
@@ -45,7 +45,7 @@ export function rankRows(rows: RiskListRow[], today: IsoDate): RiskListRow[] {
   return [...rows].sort(
     (a, b) =>
       RISK_ORDER[a.score.level] - RISK_ORDER[b.score.level] ||
-      clockState(b, today).day - clockState(a, today).day ||
+      clockSortKey(b, today) - clockSortKey(a, today) ||
       b.score.score - a.score.score,
   )
 }
@@ -70,14 +70,20 @@ export function patientContext(row: RiskListRow, today: IsoDate): string {
 }
 
 export interface ClockState {
-  /** Day of the 5-day clock, counting the day the task was created as day 1. */
+  /** Day of the 5-day clock, counted the same way as the shared FiveDayClock. */
   day: number
   overdueBy: number
 }
 
+/** Uses the shared clock's own counting, so the ranking and filters match what it shows. */
 export function clockState(row: RiskListRow, today: IsoDate): ClockState {
-  const day = daysBetween(row.task.createdOn, today) + 1
-  return { day, overdueBy: Math.max(0, day - CLOCK_DAYS) }
+  return fiveDayStatus(row.task.createdOn, new Date(`${today}T12:00:00`))
+}
+
+/** Overdue tasks first, then the furthest along the clock. */
+function clockSortKey(row: RiskListRow, today: IsoDate): number {
+  const { day, overdueBy } = clockState(row, today)
+  return day + overdueBy
 }
 
 export const RISK_LABEL: Record<RiskLevel, string> = {

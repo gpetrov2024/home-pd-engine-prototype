@@ -1,8 +1,8 @@
+import { RiskBadge } from '@/ui/risk-badge'
 import type { IsoDate } from '@/contracts/domain'
 import { NightStrip } from './NightStrip'
 import { OpenTaskArrow, ReasonsList, RowClock, type RankedRow } from './row-parts'
 import { patientContext } from './rows'
-import { RiskLevelStandIn } from './stand-ins'
 
 /**
  * The risk list as a table, for screens 768px and wider (see the "Screen sizes"
@@ -71,12 +71,12 @@ export function RiskTable({
               <span className="mt-1 block text-[13px] whitespace-nowrap text-muted-foreground">
                 {patientContext(row, today)}
               </span>
-              <span className="mt-2 block lg:hidden">
-                <RiskLevelStandIn level={row.score.level} />
+              <span className="mt-2 block whitespace-nowrap lg:hidden">
+                <RiskBadge level={row.score.level} />
               </span>
             </th>
-            <td className="hidden px-3 py-5 lg:table-cell">
-              <RiskLevelStandIn level={row.score.level} />
+            <td className="hidden px-3 py-5 whitespace-nowrap lg:table-cell">
+              <RiskBadge level={row.score.level} />
             </td>
             <td className="px-3 py-5">
               <ReasonsList row={row} />

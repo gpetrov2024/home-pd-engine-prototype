@@ -1,9 +1,9 @@
+import { RiskBadge } from '@/ui/risk-badge'
 import type { IsoDate } from '@/contracts/domain'
 import { Button } from '@/ui/button'
 import { NightStrip } from './NightStrip'
 import { ReasonsList, RowClock, type RankedRow } from './row-parts'
 import { patientContext } from './rows'
-import { RiskLevelStandIn } from './stand-ins'
 
 /**
  * The risk list as one card per patient, for phones (narrower than 768px).
@@ -37,12 +37,12 @@ export function RiskCards({
                 {patientContext(row, today)}
               </p>
             </div>
-            <RiskLevelStandIn level={row.score.level} />
+            <RiskBadge level={row.score.level} />
           </div>
 
-          <section aria-label="Why it was flagged">
+          <div>
             <ReasonsList row={row} />
-          </section>
+          </div>
 
           <div>
             <p className="mb-1.5 text-[13px] text-muted-foreground">Last 14 nights</p>
@@ -60,7 +60,7 @@ export function RiskCards({
           </div>
 
           {/* TODO(#33): go to this patient's task. */}
-          <Button variant="outline" className="min-h-11 w-full">
+          <Button variant="secondary" className="w-full">
             Open task<span className="sr-only"> for {row.patient.name}</span>
           </Button>
         </li>
