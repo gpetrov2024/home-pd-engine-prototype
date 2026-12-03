@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, CheckCircle2, Circle, CircleDot, Clock, House } from 'lucide-react'
@@ -7,12 +7,7 @@ import { useSimulation } from '@/engine/simulation'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/ui/states'
-import {
-  fetchTravelOrders,
-  sendTravelOrder,
-  type TravelOrder,
-  type TravelOrdersPreview,
-} from './api'
+import { fetchOrders, sendOrder, type ConsoleOrder, type OrdersPreview } from './api'
 import {
   content,
   formatAddress,
@@ -20,48 +15,79 @@ import {
   formatNights,
   formatTrip,
   formatWindow,
-  sendBy,
+  KIND_FILTERS,
+  orderTitle,
+  queueStatus,
   STAGE_LABEL,
   stageOf,
+  trackingSteps,
   whyThisMany,
 } from './content'
 
 /**
- * VANTIVE CONSOLE: TRAVEL ORDERS (owner: Davin, issue #31)
+ * VANTIVE CONSOLE: INCOMING ORDERS (owner: Davin, issues #31 and #38)
  *
  * A queue on the left, the selected order on the right (one panel per order).
- * The order arrives pre-filled from MyPD, so the specialist checks it and sends
- * it. The nurse decides first: Send order stays off until the trip is approved.
+ * Travel orders and reorders arrive pre-filled from MyPD, so the specialist
+ * checks each one and sends it. The nurse decides first on travel: Send order
+ * stays off until the trip is approved. Once sent, simulated Pinpoint tracks
+ * the delivery as the demo clock moves.
  * Built from the Figma hero screen "Vantive console, incoming travel order".
  */
+
+type Kind = ConsoleOrder['kind']
+
 export function TravelOrders({
   selectedId,
+  kind,
   preview,
 }: {
   selectedId?: string
-  preview?: TravelOrdersPreview
+  kind?: Kind
+  preview?: OrdersPreview
 }) {
   const today = useSimulation((s) => s.date)
   const queryClient = useQueryClient()
   const [announcement, setAnnouncement] = useState('')
+  const seen = useRef<Set<string> | null>(null)
 
   const query = useQuery({
-    queryKey: ['travel-orders', today, preview],
-    queryFn: () => fetchTravelOrders(today, preview),
+    queryKey: ['vantive-orders', today, preview],
+    queryFn: () => fetchOrders(today, preview),
+    placeholderData: (previous) => previous,
   })
 
-  // New and approved trips arrive from MyPD and the clinic while the demo runs.
+  // New orders and trip approvals arrive from MyPD and the clinic while the demo runs.
   useEffect(() => {
-    const refresh = () => void queryClient.invalidateQueries({ queryKey: ['travel-orders'] })
-    const offs = [on('trip.requested', refresh), on('trip.approved', refresh)]
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: ['vantive-orders'] })
+    const offs = [
+      on('trip.requested', refresh),
+      on('trip.approved', refresh),
+      on('reorder.confirmed', refresh),
+    ]
     return () => offs.forEach((off) => off())
   }, [queryClient])
 
-  const orders = query.data ?? []
-  const selected = orders.find((o) => o.orderId === selectedId) ?? orders[0]
+  // Announce each order that arrives after the first load, once.
+  useEffect(() => {
+    if (!query.data) return
+    const ids = new Set(query.data.map((o) => o.orderId))
+    if (seen.current) {
+      const fresh = query.data.filter((o) => !seen.current?.has(o.orderId) && !o.sentOn)
+      if (fresh.length > 0) setAnnouncement(fresh.map((o) => `New ${orderTitle(o)}`).join('. '))
+    }
+    seen.current = ids
+  }, [query.data])
+
+  const all = query.data ?? []
+  const orders = kind ? all.filter((o) => o.kind === kind) : all
+  const selected = all.find((o) => o.orderId === selectedId) ?? orders[0]
   const toCheck = orders.filter((o) => !o.sentOn)
-  const sent = orders.filter((o) => o.sentOn)
-  const nextTrip = toCheck[0]?.trip.departOn
+  const onTheWay = orders.filter((o) => o.sentOn && o.delivery.status !== 'delivered')
+  const delivered = orders.filter((o) => o.delivery.status === 'delivered')
+  const allToCheck = all.filter((o) => !o.sentOn).length
+  const allOnTheWay = all.filter((o) => o.sentOn && o.delivery.status !== 'delivered').length
+  const nextTrip = all.find((o) => o.kind === 'travel' && !o.sentOn)?.trip?.departOn
 
   return (
     <div className="mx-auto flex w-full max-w-[1376px] flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
@@ -76,10 +102,10 @@ export function TravelOrders({
             {formatDay(today)}. {content.intro}
           </p>
         </div>
-        {query.isSuccess && orders.length > 0 && (
+        {query.isSuccess && all.length > 0 && (
           <div className="flex flex-col gap-1 sm:text-right">
             <p className="text-base font-medium text-foreground tabular-nums">
-              {toCheck.length} to check, {sent.length} sent
+              {allToCheck} to check, {allOnTheWay} on the way
             </p>
             {nextTrip && (
               <p className="text-meta text-muted-foreground">
@@ -101,7 +127,7 @@ export function TravelOrders({
         <ErrorState title={content.errorTitle} onRetry={() => void query.refetch()}>
           {content.errorBody}
         </ErrorState>
-      ) : orders.length === 0 || !selected ? (
+      ) : all.length === 0 ? (
         <EmptyState title={content.emptyTitle}>{content.emptyBody}</EmptyState>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -112,20 +138,50 @@ export function TravelOrders({
               selectedId && 'hidden lg:flex',
             )}
           >
-            <QueueGroup title={content.toCheck} orders={toCheck} selected={selected} />
-            <QueueGroup title={content.sent} orders={sent} selected={selected} />
+            <KindFilter all={all} kind={kind} />
+            {orders.length === 0 ? (
+              <p className="px-3 py-4 text-sm text-muted-foreground">
+                {content.emptyKind(kind === 'travel' ? 'travel orders' : 'reorders')}
+              </p>
+            ) : (
+              <>
+                <QueueGroup
+                  title={content.toCheck}
+                  orders={toCheck}
+                  selected={selected}
+                  kind={kind}
+                />
+                <QueueGroup
+                  title={content.sent}
+                  orders={onTheWay}
+                  selected={selected}
+                  kind={kind}
+                />
+                <QueueGroup
+                  title={content.delivered}
+                  orders={delivered}
+                  selected={selected}
+                  kind={kind}
+                />
+              </>
+            )}
           </nav>
 
           <div className={cn(!selectedId && 'hidden lg:block')}>
-            <OrderPanel
-              key={selected.orderId}
-              order={selected}
-              today={today}
-              onSent={(o) => {
-                setAnnouncement(`Travel order for ${o.patientName} sent`)
-                void queryClient.invalidateQueries({ queryKey: ['travel-orders'] })
-              }}
-            />
+            {selected ? (
+              <OrderPanel
+                key={selected.orderId}
+                order={selected}
+                today={today}
+                kind={kind}
+                onSent={(o) => {
+                  setAnnouncement(`${orderTitle(o)} sent`)
+                  void queryClient.invalidateQueries({ queryKey: ['vantive-orders'] })
+                }}
+              />
+            ) : (
+              <EmptyState title={content.pickOrder} />
+            )}
           </div>
         </div>
       )}
@@ -135,16 +191,47 @@ export function TravelOrders({
 
 // ---- Queue ----
 
-const SHORT_STAGE = { waiting: 'Waiting for approval', approved: 'Approved', sent: 'Sent' }
+function KindFilter({ all, kind }: { all: ConsoleOrder[]; kind?: Kind }) {
+  return (
+    <ul aria-label={content.filterLabel} className="flex flex-wrap gap-2 px-1 pt-1">
+      {KIND_FILTERS.map((f) => {
+        const count = f.value ? all.filter((o) => o.kind === f.value).length : all.length
+        const current = f.value === kind
+        return (
+          <li key={f.label}>
+            <Link
+              to="/vantive/travel-orders"
+              search={f.value ? { kind: f.value } : {}}
+              aria-current={current ? 'page' : undefined}
+              className={cn(
+                'inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-control font-bold transition-colors duration-160 ease-brand outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+                current
+                  ? 'bg-selected text-selected-foreground'
+                  : 'text-foreground hover:bg-accent',
+              )}
+            >
+              {f.label}
+              <span className="font-sans font-normal text-muted-foreground tabular-nums">
+                {count}
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 function QueueGroup({
   title,
   orders,
   selected,
+  kind,
 }: {
   title: string
-  orders: TravelOrder[]
-  selected: TravelOrder
+  orders: ConsoleOrder[]
+  selected: ConsoleOrder | undefined
+  kind?: Kind
 }) {
   if (orders.length === 0) return null
   return (
@@ -155,13 +242,13 @@ function QueueGroup({
       </h2>
       <ul className="flex flex-col gap-1">
         {orders.map((o) => {
-          const isSelected = o.orderId === selected.orderId
-          const stage = stageOf(o)
+          const isSelected = o.orderId === selected?.orderId
+          const status = queueStatus(o)
           return (
             <li key={o.orderId}>
               <Link
                 to="/vantive/travel-orders"
-                search={{ order: o.orderId }}
+                search={kind ? { order: o.orderId, kind } : { order: o.orderId }}
                 aria-current={isSelected ? 'true' : undefined}
                 className={cn(
                   'flex min-h-11 flex-wrap justify-between gap-x-4 gap-y-1 rounded-lg border-2 px-3 py-3 transition-[background-color,border-color] duration-160 ease-brand outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
@@ -171,16 +258,16 @@ function QueueGroup({
                 )}
               >
                 <span className="flex min-w-0 flex-col gap-1">
-                  <span className="font-medium break-words">Travel order for {o.patientName}</span>
+                  <span className="font-medium break-words">{orderTitle(o)}</span>
                   <span className="text-sm text-muted-foreground">
-                    Trip {formatTrip(o)}. {o.lines.length} items.
+                    {o.kind === 'travel'
+                      ? `Trip ${formatTrip(o)}. ${o.lines.length} items.`
+                      : `Monthly supplies. ${o.lines.length} items.`}
                   </span>
                 </span>
                 <span className="flex flex-col gap-1 text-sm sm:items-end sm:text-right">
-                  <span className="font-medium">{SHORT_STAGE[stage]}</span>
-                  <span className="text-muted-foreground">
-                    {o.sentOn ? `Sent ${formatDay(o.sentOn)}` : `Send by ${formatDay(sendBy(o))}`}
-                  </span>
+                  <span className="font-medium">{status.label}</span>
+                  <span className="text-muted-foreground">{status.when}</span>
                 </span>
               </Link>
             </li>
@@ -204,11 +291,13 @@ function quantityError(value: string): string | null {
 function OrderPanel({
   order,
   today,
+  kind,
   onSent,
 }: {
-  order: TravelOrder
+  order: ConsoleOrder
   today: string
-  onSent: (o: TravelOrder) => void
+  kind?: Kind
+  onSent: (o: ConsoleOrder) => void
 }) {
   const stage = stageOf(order)
   const titleId = `order-${order.orderId}-title`
@@ -218,7 +307,7 @@ function OrderPanel({
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [formError, setFormError] = useState<string | null>(null)
 
-  const send = useMutation({ mutationFn: sendTravelOrder, onSuccess: onSent })
+  const send = useMutation({ mutationFn: sendOrder, onSuccess: onSent })
 
   const errors = Object.fromEntries(
     order.lines.map((l) => [l.sku, quantityError(draft[l.sku] ?? '')]),
@@ -241,9 +330,13 @@ function OrderPanel({
     send.mutate({ orderId: order.orderId, quantities, date: today })
   }
 
-  const contact = order.carePartner
-    ? `${order.carePartner.name}, ${order.carePartner.relationship.toLowerCase()} and care partner`
-    : order.patientName
+  const partner = order.carePartner
+  // Some demo care partners have only a relationship for a name ("Husband").
+  const contact = !partner
+    ? order.patientName
+    : partner.name.toLowerCase() === partner.relationship.toLowerCase()
+      ? `${order.patientName}’s ${partner.relationship.toLowerCase()}, care partner`
+      : `${partner.name}, ${partner.relationship.toLowerCase()} and care partner`
 
   return (
     <section
@@ -252,6 +345,7 @@ function OrderPanel({
     >
       <Link
         to="/vantive/travel-orders"
+        search={kind ? { kind } : {}}
         className="inline-flex min-h-11 items-center gap-2 self-start rounded-full px-3 font-control font-bold text-primary outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
       >
         <ArrowLeft className="size-4" aria-hidden="true" strokeWidth={1.75} />
@@ -260,20 +354,36 @@ function OrderPanel({
 
       <div className="flex flex-col gap-2">
         <h2 id={titleId} className="text-title font-semibold break-words text-balance">
-          Travel order for {order.patientName}
+          {orderTitle(order)}
         </h2>
-        <ApprovalLine order={order} />
+        {order.needsApproval ? (
+          <ApprovalLine order={order} />
+        ) : (
+          <p className="flex items-start gap-2 text-base">
+            <CheckCircle2
+              className="mt-1 size-4 shrink-0 text-risk-ok"
+              aria-hidden="true"
+              strokeWidth={1.75}
+            />
+            Confirmed by {order.patientName} in MyPD (simulated)
+          </p>
+        )}
         <p className="text-meta text-muted-foreground">
-          Sent from MyPD (simulated) on {formatDay(order.receivedOn)}. Order ID {order.orderId}.
+          {order.kind === 'travel' ? 'Sent from' : 'Placed in'} MyPD (simulated) on{' '}
+          {formatDay(order.receivedOn)}. Order ID {order.orderId}.
         </p>
       </div>
 
       <dl className="grid gap-x-8 gap-y-4 border-t border-border pt-6 sm:grid-cols-2">
-        <Detail label="Trip">
-          {order.trip.label}
-          <br />
-          {formatTrip(order)} ({formatNights(order.nights)})
-        </Detail>
+        {order.trip ? (
+          <Detail label="Trip">
+            {order.trip.label}
+            <br />
+            {formatTrip(order)} ({formatNights(order.nights)})
+          </Detail>
+        ) : (
+          <Detail label={content.covers}>{formatNights(order.nights)} of home treatments</Detail>
+        )}
         <Detail label="Deliver to">{formatAddress(order.order.deliverTo)}</Detail>
         <Detail label="Delivery window">{formatWindow(order.order.deliveryWindow)}</Detail>
         <Detail label="Contact for delivery">{contact}</Detail>
@@ -355,7 +465,7 @@ function OrderPanel({
         <HomeDeliveryLine order={order} />
       </div>
 
-      <Progress order={order} />
+      <DeliveryTracking order={order} />
 
       <div className="flex flex-col gap-3 border-t border-border pt-6">
         {stage === 'sent' && order.sentOn ? (
@@ -366,7 +476,7 @@ function OrderPanel({
               strokeWidth={1.75}
             />
             <div className="flex flex-col gap-1">
-              <p className="text-card-title font-semibold">{content.sentTitle}</p>
+              <p className="text-card-title font-semibold">{content.sentTitle(order.kind)}</p>
               <p className="text-sm text-muted-foreground">
                 Sent {formatDay(order.sentOn)}. Delivery {formatWindow(order.order.deliveryWindow)}.
               </p>
@@ -390,7 +500,7 @@ function OrderPanel({
               </Button>
             </div>
             <p id={`${titleId}-help`} className="max-w-[65ch] text-meta text-muted-foreground">
-              {stage === 'waiting' ? content.waitingHelp : content.sendHelp}
+              {stage === 'waiting' ? content.waitingHelp : content.sendHelp(order.kind)}
             </p>
           </>
         )}
@@ -399,7 +509,7 @@ function OrderPanel({
   )
 }
 
-const inputId = (order: TravelOrder, sku: string) => `qty-${order.orderId}-${sku}`
+const inputId = (order: ConsoleOrder, sku: string) => `qty-${order.orderId}-${sku}`
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -410,7 +520,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
   )
 }
 
-function ApprovalLine({ order }: { order: TravelOrder }) {
+function ApprovalLine({ order }: { order: ConsoleOrder }) {
   const stage = stageOf(order)
   if (stage === 'waiting') {
     return (
@@ -436,7 +546,7 @@ function ApprovalLine({ order }: { order: TravelOrder }) {
   )
 }
 
-function HomeDeliveryLine({ order }: { order: TravelOrder }) {
+function HomeDeliveryLine({ order }: { order: ConsoleOrder }) {
   const home = order.homeDelivery
   if (!home) return null
   return (
@@ -449,31 +559,19 @@ function HomeDeliveryLine({ order }: { order: TravelOrder }) {
   )
 }
 
-function Progress({ order }: { order: TravelOrder }) {
-  const stage = stageOf(order)
-  const steps = [
-    { label: 'Sent from MyPD', when: formatDay(order.receivedOn), done: true },
-    {
-      label: 'Approved by nurse',
-      when: order.approval ? formatDay(order.approval.on) : 'Waiting',
-      done: stage !== 'waiting',
-    },
-    {
-      label: 'Sent to Travel Club',
-      when: order.sentOn ? formatDay(order.sentOn) : 'After you send',
-      done: stage === 'sent',
-    },
-    {
-      label: 'Delivered',
-      when: formatDay(order.order.deliveryWindow.date),
-      done: false,
-    },
-  ]
+function DeliveryTracking({ order }: { order: ConsoleOrder }) {
+  const steps = trackingSteps(order)
   const current = steps.findIndex((s) => !s.done)
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-6">
-      <h3 className="text-section font-semibold">Order progress</h3>
-      <ol className="grid gap-3 sm:grid-cols-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="text-section font-semibold">{content.trackingTitle}</h3>
+        <p className="text-meta text-muted-foreground">{content.trackingSource}</p>
+      </div>
+      <ol
+        className="grid gap-3 sm:grid-cols-3 xl:grid-cols-[repeat(var(--steps),minmax(0,1fr))]"
+        style={{ '--steps': steps.length } as React.CSSProperties}
+      >
         {steps.map((s, i) => {
           const state = s.done ? 'done' : i === current ? 'current' : 'upcoming'
           const Icon = state === 'done' ? CheckCircle2 : state === 'current' ? CircleDot : Circle
@@ -489,7 +587,7 @@ function Progress({ order }: { order: TravelOrder }) {
                 aria-hidden="true"
                 strokeWidth={1.75}
               />
-              <span className="flex flex-col gap-0.5 text-sm">
+              <span className="flex min-w-0 flex-1 justify-between gap-x-3 text-sm sm:flex-col sm:gap-0.5">
                 <span
                   className={cn('font-medium', state === 'upcoming' && 'text-muted-foreground')}
                 >
@@ -498,7 +596,7 @@ function Progress({ order }: { order: TravelOrder }) {
                     {state === 'done' ? ', done' : state === 'current' ? ', next' : ', later'}
                   </span>
                 </span>
-                <span className="text-muted-foreground">{s.when}</span>
+                <span className="text-right text-muted-foreground sm:text-left">{s.when}</span>
               </span>
             </li>
           )

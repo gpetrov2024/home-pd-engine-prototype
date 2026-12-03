@@ -1,8 +1,8 @@
 # Vantive supply and travel (owner: Davin)
 
-Vantive specialist console: the receiving end of reorders and travel orders. `/vantive` opens on travel orders.
+Vantive specialist console: the receiving end of reorders and travel orders. `/vantive` opens on incoming orders.
 
-**Modules planned (from the PRD and Miro board):** Incoming pre-filled travel orders, delivery tracking.
+**Modules:** `travel-orders/` (#31, #38) is the incoming orders queue: travel orders and reorders from MyPD, reorders booked before the demo, and delivery tracking (simulated Pinpoint).
 
 ## How to add a module without touching anyone else's files
 
