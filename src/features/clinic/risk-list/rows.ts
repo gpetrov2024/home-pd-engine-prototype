@@ -3,8 +3,7 @@ import { fiveDayStatus } from '@/ui/five-day-clock'
 
 /**
  * One row of the risk list, built only from the shared types in src/contracts.
- * Today the rows come from sample-rows.ts. When the mock data services land
- * (#28), they fill this same shape, so the screen does not change.
+ * load.ts fills it from the mock API.
  */
 export interface RiskListRow {
   patient: Pick<Patient, 'id' | 'name' | 'pdStartDate' | 'therapy'>
@@ -22,33 +21,26 @@ export interface RiskListRow {
 /**
  * STAND-IN until call attempts are part of src/contracts (to request from
  * Grace). The contracts only record one outcome per task, with a date but no
- * time, and nothing for a call nobody answered. `at` is an ISO date-time.
+ * time, and nothing for a call nobody answered, so "No answer" and the call
+ * time wait for that.
  */
-export type CallStatus =
-  { state: 'not-started' } | { state: 'no-answer'; at: string } | { state: 'done'; at: string }
+export type CallStatus = { state: 'not-started' } | { state: 'done'; on: IsoDate }
 
 export interface CallProgress {
   /** "1 of 7 calls done today" */
   headline: string
-  /** "1 no answer, 5 not started", or null when there is nothing left to say */
+  /** "5 not started", or null when there is nothing left to say */
   detail: string | null
 }
 
 /** The call count in the page header, so the nurse sees how far through the day's calls they are. */
 export function callProgress(rows: RiskListRow[]): CallProgress {
   if (rows.length === 0) return { headline: 'No calls on your list today', detail: null }
-  const count = (state: CallStatus['state']) =>
-    rows.filter((row) => row.call.state === state).length
-  const done = count('done')
-  const parts = [
-    [count('no-answer'), 'no answer'],
-    [count('not-started'), 'not started'],
-  ]
-    .filter(([n]) => Number(n) > 0)
-    .map(([n, label]) => `${n} ${label}`)
+  const done = rows.filter((row) => row.call.state === 'done').length
+  const notStarted = rows.length - done
   return {
     headline: `${done} of ${rows.length} ${rows.length === 1 ? 'call' : 'calls'} done today`,
-    detail: parts.length > 0 ? parts.join(', ') : null,
+    detail: notStarted > 0 ? `${notStarted} not started` : null,
   }
 }
 

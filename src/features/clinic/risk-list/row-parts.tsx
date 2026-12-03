@@ -12,24 +12,11 @@ export interface RankedRow {
   rank: number
 }
 
-const TIME_LABEL = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
-
-/** "9:05 am" */
-export function formatTime(dateTime: string): string {
-  return TIME_LABEL.format(new Date(dateTime)).toLowerCase()
-}
-
-/** Where today's call stands, in words: "Not started", "No answer at 9:05 am". */
+/** Where today's call stands, in words: "Not started", "Called today". */
 export function callStatusText(row: RiskListRow): string {
+  if (row.call.state === 'done') return 'Called today'
   if (row.task.status === 'escalated') return `With ${escalatedToLabel(row)}`
-  switch (row.call.state) {
-    case 'done':
-      return `Called at ${formatTime(row.call.at)}`
-    case 'no-answer':
-      return `No answer at ${formatTime(row.call.at)}`
-    case 'not-started':
-      return 'Not started'
-  }
+  return 'Not started'
 }
 
 export function ReasonLines({ row, done }: { row: RiskListRow; done: boolean }) {

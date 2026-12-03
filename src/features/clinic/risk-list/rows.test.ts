@@ -7,7 +7,7 @@ import {
   rankRows,
   reasonLines,
 } from './rows'
-import { SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
+import { SAMPLE_ROWS, SAMPLE_TODAY } from './test-rows'
 
 const byName = (name: string) => {
   const row = SAMPLE_ROWS.find((r) => r.patient.name === name)
@@ -73,14 +73,14 @@ describe('call count', () => {
   it('says how many calls are done and what is left', () => {
     expect(callProgress(SAMPLE_ROWS)).toEqual({
       headline: '1 of 7 calls done today',
-      detail: '1 no answer, 5 not started',
+      detail: '6 not started',
     })
   })
 
   it('leaves out what is zero, and handles an empty list', () => {
     const allDone = SAMPLE_ROWS.map((row) => ({
       ...row,
-      call: { state: 'done' as const, at: '2026-12-01T10:00:00' },
+      call: { state: 'done' as const, on: '2026-12-01' },
     }))
     expect(callProgress(allDone)).toEqual({ headline: '7 of 7 calls done today', detail: null })
     expect(callProgress([])).toEqual({ headline: 'No calls on your list today', detail: null })

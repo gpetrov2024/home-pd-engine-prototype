@@ -2,7 +2,7 @@ import { ArrowUpFromLine } from 'lucide-react'
 import type { IsoDate } from '@/contracts/domain'
 import { Button } from '@/ui/button'
 import { callProgress, type RiskListRow } from './rows'
-import { SAMPLE_STAFF } from './sample-rows'
+import { STAFF } from './staff'
 
 /** Pieces of the "Today's calls" header (revised v3 hero screen). */
 
@@ -15,7 +15,7 @@ const DAY_LABEL = new Intl.DateTimeFormat('en-US', {
 
 /** "L. Li, clinic manager", or a plain fallback if the person isn't known. */
 export function escalatedToLabel(row: RiskListRow): string {
-  const staff = row.task.escalatedTo ? SAMPLE_STAFF[row.task.escalatedTo] : undefined
+  const staff = row.task.escalatedTo ? STAFF[row.task.escalatedTo] : undefined
   return staff ? `${staff.name}, ${staff.role}` : 'the clinic manager'
 }
 

@@ -2,22 +2,13 @@ import type { IsoDate } from '@/contracts/domain'
 import type { RiskListRow } from './rows'
 
 /**
- * STAND-IN DATA until the mock data services land (#28, Davin) with the seed
- * data (#27, Dylan). Copied from the Figma hero screen so the layout can be
- * built now. Delete this file once the screen loads rows from the mock API.
+ * Test data only. Fixed rows copied from the revised v3 hero screen, so the
+ * ranking, filters and odd cases can be checked without the mock API. The
+ * screen itself loads from the mock API (load.ts).
  */
 
-/** Stand-in for the simulation clock's date. Tuesday, December 1. */
+/** Tuesday, December 1. */
 export const SAMPLE_TODAY: IsoDate = '2026-12-01'
-export const SAMPLE_NURSE_ID = 'staff-j-alvarez'
-/** Patients on the nurse's caseload who are on track and not flagged today. */
-export const SAMPLE_NOT_FLAGGED = 15
-/** The most flags one nurse gets in a week. */
-export const SAMPLE_FLAG_LIMIT = 10
-/** Stand-in for the staff list, matching L. Li in docs/personas.md. */
-export const SAMPLE_STAFF: Record<string, { name: string; role: string }> = {
-  'staff-manager': { name: 'L. Li', role: 'clinic manager' },
-}
 
 export const SAMPLE_ROWS: RiskListRow[] = [
   {
@@ -54,7 +45,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call to check on the treatment routine' },
     },
-    call: { state: 'no-answer', at: '2026-12-01T09:05:00' },
+    call: { state: 'not-started' },
   },
   {
     patient: { id: 'robert-k', name: 'Robert K.', pdStartDate: '2025-10-01', therapy: 'APD' },
@@ -130,7 +121,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call to check supplies on hand' },
     },
-    call: { state: 'done', at: '2026-12-01T09:40:00' },
+    call: { state: 'done', on: '2026-12-01' },
   },
   {
     patient: { id: 'jamal-r', name: 'Jamal R.', pdStartDate: '2026-09-29', therapy: 'APD' },

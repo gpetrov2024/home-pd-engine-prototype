@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { RiskWorklist } from './RiskWorklist'
 import { type RiskListRow } from './rows'
-import { SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
+import { SAMPLE_ROWS, SAMPLE_TODAY } from './test-rows'
 
 const oddRow: RiskListRow = {
   patient: {
@@ -69,9 +69,9 @@ describe('risk list odd cases', () => {
     const ana = screen.getByRole('heading', { name: 'Ana P.' }).closest('li')
     const tom = screen.getByRole('heading', { name: 'Tom L.' }).closest('li')
     if (!omar || !ana || !tom) throw new Error('rows not found')
-    expect(within(omar).getByText('No answer at 9:05 am')).toBeInTheDocument()
+    expect(within(omar).getByText('Not started')).toBeInTheDocument()
     expect(within(ana).getByText('Done')).toBeInTheDocument()
-    expect(within(ana).getByText('Called at 9:40 am')).toBeInTheDocument()
+    expect(within(ana).getByText('Called today')).toBeInTheDocument()
     expect(within(tom).getByText('Overdue by 1 day')).toBeInTheDocument()
     expect(within(tom).getByText('With L. Li, clinic manager')).toBeInTheDocument()
   })

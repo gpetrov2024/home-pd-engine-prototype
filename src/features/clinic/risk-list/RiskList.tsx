@@ -1,19 +1,24 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
+import { useEffect } from 'react'
+import type { EventName } from '@/contracts/events'
+import { on } from '@/engine/events'
 import { Button } from '@/ui/button'
+import { ErrorState, LoadingState } from '@/ui/states'
 import { RiskListFilters } from './RiskListFilters'
 import { RiskWorklist } from './RiskWorklist'
 import type { RankedRow } from './row-parts'
 import { FILTER_LABEL, matchesFilter, rankRows, type RiskListFilter } from './rows'
-import { SAMPLE_FLAG_LIMIT, SAMPLE_NOT_FLAGGED, SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
 import { CallCount, EscalationBanners, formatDay } from './header-parts'
+import { loadRiskList, type RiskListData } from './load'
+import { FLAG_LIMIT } from './staff'
 
 /**
  * Today's calls (J1-B1-a ranked list with top reasons, J1-B1-b filters).
  * Owner: Theo. Built from the revised v3 hero screen in Figma and its "Screen sizes" note.
  *
  * Waiting on:
- * - #28 mock data services: replace SAMPLE_ROWS and SAMPLE_TODAY with a query.
  * - #33 task view: add the patient panel and open it from each row and banner.
  * - Call attempts in src/contracts: replace the stand-in CallStatus.
  * - Full patient view (J1-B1-c): wire "See all patients".
@@ -21,13 +26,59 @@ import { CallCount, EscalationBanners, formatDay } from './header-parts'
 
 const route = getRouteApi('/clinic/risk-list')
 
+const QUERY_KEY = ['clinic-risk-list']
+
+/** Engine events that change who is on the list or where their call stands. */
+const REFRESH_ON: EventName[] = [
+  'sim.day.advanced',
+  'flag.raised',
+  'task.escalated',
+  'task.closed',
+  'prescription.changed',
+  'patient.exited',
+  'consent.withdrawn',
+  'demo.reset',
+]
+
 export function RiskList() {
-  const today = SAMPLE_TODAY
+  const queryClient = useQueryClient()
+  const query = useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: () => loadRiskList(),
+  })
+
+  useEffect(() => {
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: QUERY_KEY })
+    const offs = REFRESH_ON.map((name) => on(name, refresh))
+    return () => offs.forEach((off) => off())
+  }, [queryClient])
+
+  if (query.isPending) {
+    return (
+      <section className="mx-auto max-w-344 px-4 py-6 md:px-8">
+        <LoadingState lines={6} />
+      </section>
+    )
+  }
+  if (query.isError) {
+    return (
+      <section className="mx-auto max-w-344 px-4 py-6 md:px-8">
+        <ErrorState title="Today’s calls didn’t load" onRetry={() => void query.refetch()}>
+          No patient data was changed. Try again.
+        </ErrorState>
+      </section>
+    )
+  }
+  return <RiskListView data={query.data} />
+}
+
+function RiskListView({ data }: { data: RiskListData }) {
+  const { today, notFlagged } = data
   const { filter = 'all' } = route.useSearch()
   const navigate = route.useNavigate()
   const setFilter = (next: RiskListFilter) =>
     void navigate({ search: next === 'all' ? {} : { filter: next }, replace: true })
-  const rows = rankRows(SAMPLE_ROWS, today)
+  const rows = rankRows(data.rows, today)
   const counts: Record<RiskListFilter, number> = {
     all: rows.length,
     new: rows.filter((row) => matchesFilter(row, 'new', today)).length,
@@ -52,7 +103,7 @@ export function RiskList() {
             Updated 6:00 am from Sharesource (simulated)
           </p>
         </div>
-        <CallCount rows={rows} flagLimit={SAMPLE_FLAG_LIMIT} />
+        <CallCount rows={rows} flagLimit={FLAG_LIMIT} />
       </div>
       <EscalationBanners rows={rows} />
 
@@ -77,7 +128,7 @@ export function RiskList() {
               strokeWidth={1.75}
               className="mt-0.5 size-4 shrink-0 text-risk-ok"
             />
-            {SAMPLE_NOT_FLAGGED} patients on track, not flagged today
+            {notFlagged} {notFlagged === 1 ? 'patient' : 'patients'} on track, not flagged today
           </p>
           {/* TODO(J1-B1-c): make this a link to the full patient list once it exists. */}
           <Button variant="quiet" className="self-start sm:self-auto">
