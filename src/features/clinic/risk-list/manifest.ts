@@ -8,6 +8,7 @@ export default defineModule({
   phase: 'v1',
   owner: 'theo',
   // J1-B1-a: ranked risk list with top reasons. J1-B1-b: filters for new patients and overdue tasks.
-  requirements: ['J1-B1-a', 'J1-B1-b'],
+  // J1-X-b: the baseline reset note on the patient's row.
+  requirements: ['J1-B1-a', 'J1-B1-b', 'J1-X-b'],
   order: 1,
 })

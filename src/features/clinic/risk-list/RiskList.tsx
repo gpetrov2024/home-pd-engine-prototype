@@ -140,6 +140,12 @@ function RiskListView({ data }: { data: RiskListData }) {
       subtitle={`${formatDay(today)}. Ranked by risk, then by days left on the 5-day clock`}
       aside={situation === 'flagged' && <CallCount rows={rows} flagLimit={FLAG_LIMIT} />}
     >
+      {/* Always on the page, so a screen reader hears it when the first flags arrive. */}
+      <p className="sr-only" aria-live="polite">
+        {situation === 'flagged'
+          ? `Showing ${shown.length} of ${rows.length} flagged patients`
+          : ''}
+      </p>
       {situation === 'flagged' ? (
         <>
           <EscalationBanners rows={rows} />
@@ -153,9 +159,6 @@ function RiskListView({ data }: { data: RiskListData }) {
             <div className="px-2 pt-3">
               <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
             </div>
-            <p className="sr-only" aria-live="polite">
-              Showing {shown.length} of {rows.length} flagged patients
-            </p>
             <RiskWorklist shown={shown} today={today} emptyMessage={emptyMessage} />
 
             <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
