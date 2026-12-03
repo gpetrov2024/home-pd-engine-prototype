@@ -41,7 +41,7 @@ import {
  */
 
 /** Screens of MyPD not built yet open the "coming later" page (src/routes/patient/$screen.tsx). */
-type Screen = 'supplies' | 'check-in' | 'care-partner' | 'trip'
+type Screen = 'check-in' | 'care-partner' | 'trip'
 
 export function PatientHome({ preview }: { preview?: PreviewState }) {
   const { patientId, isCarePartner, today } = useMyPDAccount()
@@ -284,8 +284,7 @@ function SupplyDetail({ supply }: { supply: SupplyForecast }) {
       </p>
       <p className="max-w-[65ch] text-base text-muted-foreground">{s.detail}</p>
       <Link
-        to="/patient/$screen"
-        params={{ screen: 'supplies' }}
+        to="/patient/supplies"
         className={cn('flex min-h-11 items-center gap-1 self-start rounded-lg', LINK_TEXT, FOCUS)}
       >
         {ok ? 'See your supplies' : 'Reorder supplies'}
