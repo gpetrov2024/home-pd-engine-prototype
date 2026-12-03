@@ -10,10 +10,12 @@ export function carePartnerLabel({ name, relationship }: CarePartner): string {
 }
 
 /** The calm confirmation after a save (peak-end rule): what happened and where things stand. */
-export function savedText(action: 'logged' | 'dismissed', name: string): string {
+export function savedText(action: 'logged' | 'dismissed' | 'exited', name: string): string {
   // Demo names end in an initial ("Maria G."), so don't add a second period.
   const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
-  return action === 'logged'
-    ? `${sentence(`Call logged for ${name}`)} The task is closed.`
-    : `${name} is marked as not at risk and is off today’s list. The task is closed.`
+  if (action === 'logged') return `${sentence(`Call logged for ${name}`)} The task is closed.`
+  if (action === 'exited') {
+    return `${sentence(`Exit recorded for ${name}`)} They’re off your lists and no longer scored.`
+  }
+  return `${name} is marked as not at risk and is off today’s list. The task is closed.`
 }

@@ -27,4 +27,10 @@ describe('saved message', () => {
       'Robert K. is marked as not at risk and is off today’s list. The task is closed.',
     )
   })
+
+  it('says the exited patient is off the lists and no longer scored', () => {
+    expect(savedText('exited', 'Tom L.')).toBe(
+      'Exit recorded for Tom L. They’re off your lists and no longer scored.',
+    )
+  })
 })

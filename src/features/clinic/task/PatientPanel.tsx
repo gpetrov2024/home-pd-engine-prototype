@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from '@/ui/states'
 import { formatDay } from '../risk-list/header-parts'
 import { patientLinkId } from '../risk-list/row-parts'
 import { daysBetween, isNewPatient, patientContext, type RiskListRow } from '../risk-list/rows'
+import { ExitSection } from './ExitSection'
 import { NightsChart } from './NightsChart'
 import { TaskActions, type SavedAction } from './TaskActions'
 import { carePartnerLabel } from './text'
@@ -30,7 +31,7 @@ export function PatientPanel({
   today: IsoDate
   wide: boolean
   onClose: () => void
-  /** Called after a call is logged or the flag is dismissed. */
+  /** Called after a call is logged, the flag is dismissed or an exit is recorded. */
   onSaved: (action: SavedAction, row: RiskListRow) => void
 }) {
   const titleId = `patient-panel-${row.patient.id}`
@@ -187,6 +188,15 @@ function PanelBody({
         {/* Once today's call is logged the task is closed, so there's nothing left to do. */}
         {row.call.state !== 'done' && <TaskActions key={row.task.id} row={row} onSaved={onSaved} />}
       </SuggestedNextStep>
+      {detail.data && (
+        // J2-X-a: quiet and last, since it's rare and can't be undone from here.
+        <ExitSection
+          patientId={row.patient.id}
+          name={row.patient.name}
+          exit={detail.data.exit}
+          onSaved={() => onSaved('exited')}
+        />
+      )}
       <p className="mt-6 text-meta text-muted-foreground">
         The engine suggests. You and the nephrologist decide.
       </p>
