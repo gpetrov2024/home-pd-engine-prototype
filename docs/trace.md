@@ -4,7 +4,7 @@ Every screen traces back to a reason it exists. If a screen has no row here, cut
 it. If a P0 requirement has no screen, flag it.
 
 Status (checked 2026-12-03): **all 12 must-have rows have a merged screen, and
-6 of 13 P1 rows are built for Phase 2. No P2 row is built.** Rows follow the
+7 of 13 P1 rows are built for Phase 2. No P2 row is built.** Rows follow the
 PRD Google Doc (updated 2026-11-17): 27 requirements in 28 rows, because the
 baseline reset is split into an engine row and a screen row. Must-haves (P0)
 come first. Fill in the module, screen and demo step as each module is built.
@@ -32,7 +32,7 @@ The module's `manifest.ts` should list the same requirement ID.
 | J2-B1-a | Patients see an estimate of the supplies they have left                 | P1    | J2 B1                | `patient-home`, `patient-supplies`          | `/patient`, `/patient/supplies`               | Jamal R., Maria G.            |           | Dylan       | Built                    |
 | J2-B1-b | Confirm a suggested reorder in one tap and pick a delivery window       | P1    | J2 B1                | `patient-supplies`, `vantive-travel-orders` | `/patient/supplies`, `/vantive/travel-orders` | Jamal R., Maria G.            |           | Dylan       | Built                    |
 | J2-B1-d | Care partner added in MyPD to confirm reorders and get alerts           | P1    | J2 B1, J3 B3         | `patient-care-team`                         | `/patient/care-team`                          | Maria G. and her care partner |           | Dylan       | Built                    |
-| J2-B1-e | Nurse records whether they reached the patient or the care partner      | P1    | J2 B1, J3 B3         |                                             |                                               | Maria G. and her care partner |           | Theo        | Not started              |
+| J2-B1-e | Nurse records whether they reached the patient or the care partner      | P1    | J2 B1, J3 B3         | `clinic-risk-list`                          | `/clinic/risk-list`                           | Maria G. and her care partner |           | Theo        | Built                    |
 | J3-B2-a | Enter trip dates and address once, and a sized order goes to the Club   | P1    | J3 B2                | `patient-trip`, `vantive-travel-orders`     | `/patient/trip`, `/vantive/travel-orders`     | Maria G.                      |           | Dylan       | Built                    |
 | J3-B2-b | Home delivery shifts around the trip automatically                      | P1    | J3 B2                | `vantive-travel-orders`                     | `/vantive/travel-orders`                      | Maria G.                      |           | Davin       | Built                    |
 | J3-X-a  | Nurse sees the trip in the caseload and approves it and airline letter  | P1    | None                 | `clinic-trips`                              | `/clinic/trips`                               | Maria G.                      |           | Theo        | Built                    |
