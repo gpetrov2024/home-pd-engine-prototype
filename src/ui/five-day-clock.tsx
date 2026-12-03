@@ -32,19 +32,19 @@ function FiveDayClock({ createdOn, now = new Date() }: Pick<Task, 'createdOn'> &
           ? `Overdue by ${overdueBy} ${overdueBy === 1 ? 'day' : 'days'}`
           : `Day ${day} of 5`}
       </p>
-      <div aria-hidden="true" className="flex gap-1">
+      <div aria-hidden="true" className="flex gap-0.5">
         {Array.from({ length: WINDOW_DAYS }, (_, i) => (
           <span
             key={i}
             className={cn(
-              'h-2 flex-1 rounded-full',
+              'h-1 w-2.5 rounded-[1px]',
               i >= day
-                ? 'bg-muted'
+                ? 'bg-border'
                 : overdue
                   ? 'bg-risk-high'
                   : day >= 4
                     ? 'bg-risk-medium'
-                    : 'bg-primary',
+                    : 'bg-foreground',
             )}
           />
         ))}

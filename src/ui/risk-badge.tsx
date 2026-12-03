@@ -1,35 +1,48 @@
-import { CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react'
 import type { RiskLevel } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 
 const styles = {
   high: {
-    Icon: OctagonAlert,
+    Icon: TriangleAlert,
     label: 'High risk',
-    className: 'border-risk-high bg-risk-high-surface text-risk-high',
+    text: 'text-risk-high',
+    box: 'border-risk-high bg-risk-high-surface',
   },
   medium: {
-    Icon: TriangleAlert,
+    Icon: CircleAlert,
     label: 'Medium risk',
-    className: 'border-risk-medium bg-risk-medium-surface text-risk-medium',
+    text: 'text-risk-medium',
+    box: 'border-risk-medium bg-risk-medium-surface',
   },
   ok: {
     Icon: CircleCheck,
     label: 'On track',
-    className: 'border-risk-ok bg-risk-ok-surface text-risk-ok',
+    text: 'text-risk-ok',
+    box: 'border-risk-ok bg-risk-ok-surface',
   },
 } as const
 
-/** A patient's risk level: icon, text and color together (DESIGN.md section 5). */
-function RiskBadge({ level }: { level: RiskLevel }) {
-  const { Icon, label, className } = styles[level]
+/**
+ * A patient's risk level: icon, text and color together (Figma `Risk badge`).
+ * `plain` drops the box, for rows that already sit on a tinted surface.
+ */
+function RiskBadge({
+  level,
+  variant = 'badge',
+}: {
+  level: RiskLevel
+  variant?: 'badge' | 'plain'
+}) {
+  const { Icon, label, text, box } = styles[level]
   return (
     <span
       data-slot="risk-badge"
       data-level={level}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-meta font-semibold',
-        className,
+        'inline-flex items-center gap-1.5 text-sm font-medium',
+        text,
+        variant === 'badge' && ['rounded-lg border py-1 pr-2.5 pl-2', box],
       )}
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />

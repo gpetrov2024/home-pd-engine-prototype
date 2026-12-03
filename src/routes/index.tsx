@@ -232,7 +232,7 @@ function AccountList({
           <button
             type="button"
             onClick={row.onSelect}
-            className="flex min-h-14 w-full items-center gap-3 py-2.5 pr-3 pl-4 text-left transition-colors duration-160 ease-brand outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="flex min-h-14 w-full items-center gap-3 py-2.5 pr-3 pl-4 text-left transition-colors duration-160 ease-brand outline-none hover:bg-accent focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
               <span className="font-medium">{row.title}</span>

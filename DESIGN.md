@@ -418,10 +418,12 @@ trends use forest `#105742` for the main line, with sage `#cddfd7` for ranges
 and gridlines. Red, amber and plum are never chart series colors.
 
 - **Risk badge:** 8px radius (not a pill), the risk `-surface` fill, a 1px border
-  and text in the risk color, a 16px icon, then "High risk", "Medium risk" or
-  "On track". Never color alone, never the word without the shape.
-- **5-day clock:** "Day 3 of 5" with a five-step bar. Days 4 and 5 use the
-  medium-risk color, overdue uses high risk and reads "Overdue by 1 day".
+  and text in the risk color, a 16px icon (triangle alert, circle alert, circle
+  check), then "High risk", "Medium risk" or "On track" at 14px medium. The
+  `plain` style drops the box, for rows on a tinted surface. Never color alone.
+- **5-day clock:** "Day 3 of 5" next to five 10 by 4px segments, filled up to
+  today in `foreground`. Days 4 and 5 turn amber (`risk-medium`); past day 5
+  every segment is red (`risk-high`) and the text reads "Overdue by 1 day".
 - **Phase tag:** neutral `muted` tag reading "v1", "Phase 2" or "Phase 3".
 - **Tables:** fixed columns, numbers right aligned and tabular, empty cells keep
   their column, one card per row on a phone.
