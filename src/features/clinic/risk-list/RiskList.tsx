@@ -62,7 +62,7 @@ export function RiskList() {
   if (query.isPending) {
     return (
       <PageShell
-        subtitle={<span className="inline-block h-4 w-72 max-w-full rounded-lg bg-muted" />}
+        subtitle={<span className="inline-block h-4 w-72 max-w-full rounded-lg bg-secondary" />}
       >
         <WorklistSkeleton />
       </PageShell>

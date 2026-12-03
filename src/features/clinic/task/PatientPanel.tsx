@@ -241,15 +241,15 @@ function PanelSkeleton() {
     <LoadingState>
       {[2, 3].map((lines, i) => (
         <div key={i} className="flex flex-col gap-2 border-t pt-6 pb-2">
-          <div className="h-5 w-32 rounded-lg bg-muted" />
+          <div className="h-5 w-32 rounded-lg bg-secondary" />
           {Array.from({ length: lines }, (_, j) => (
-            <div key={j} className="h-4 w-3/4 rounded-lg bg-muted" />
+            <div key={j} className="h-4 w-3/4 rounded-lg bg-secondary" />
           ))}
         </div>
       ))}
       <div className="flex flex-col gap-2 border-t pt-6">
-        <div className="h-5 w-32 rounded-lg bg-muted" />
-        <div className="h-28 w-full rounded-lg bg-muted" />
+        <div className="h-5 w-32 rounded-lg bg-secondary" />
+        <div className="h-28 w-full rounded-lg bg-secondary" />
       </div>
     </LoadingState>
   )
@@ -278,7 +278,7 @@ function PanelSection({
 /** Last in the panel, right before the action (serial position effect). Worded as a suggestion. */
 function SuggestedNextStep({ text }: { text: string }) {
   return (
-    <section aria-labelledby="suggested-next-step" className="mt-6 rounded-xl bg-muted p-5">
+    <section aria-labelledby="suggested-next-step" className="mt-6 rounded-xl bg-secondary p-5">
       <h3 id="suggested-next-step" className="text-card-title font-semibold">
         Suggested next step
       </h3>
