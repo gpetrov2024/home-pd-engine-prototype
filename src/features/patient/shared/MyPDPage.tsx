@@ -97,9 +97,13 @@ function TabLink({
   children: ReactNode
 }) {
   const ariaCurrent = id === current ? ('page' as const) : undefined
-  if (id === 'home') {
+  if (id === 'home' || id === 'supplies') {
     return (
-      <Link to="/patient" aria-current={ariaCurrent} className={cn(className, FOCUS)}>
+      <Link
+        to={id === 'home' ? '/patient' : '/patient/supplies'}
+        aria-current={ariaCurrent}
+        className={cn(className, FOCUS)}
+      >
         {children}
       </Link>
     )

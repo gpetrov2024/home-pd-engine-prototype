@@ -41,7 +41,7 @@ import {
  */
 
 /** Screens of MyPD not built yet open the "coming later" page (src/routes/patient/$screen.tsx). */
-type Screen = 'supplies' | 'check-in' | 'care-partner' | 'trip'
+type Screen = 'check-in' | 'care-partner' | 'trip'
 
 export function PatientHome({ preview }: { preview?: PreviewState }) {
   const { patientId, isCarePartner, today } = useMyPDAccount()
@@ -284,8 +284,7 @@ function SupplyDetail({ supply }: { supply: SupplyForecast }) {
       </p>
       <p className="max-w-[65ch] text-base text-muted-foreground">{s.detail}</p>
       <Link
-        to="/patient/$screen"
-        params={{ screen: 'supplies' }}
+        to="/patient/supplies"
         className={cn('flex min-h-11 items-center gap-1 self-start rounded-lg', LINK_TEXT, FOCUS)}
       >
         {ok ? 'See your supplies' : 'Reorder supplies'}
@@ -321,6 +320,7 @@ function MoreLinks({ data, isCarePartner }: { data: HomeSummary; isCarePartner: 
     title: 'Planning a trip?',
     detail: 'You may be able to take treatment with you',
     Icon: Send,
+    // The trip request is the patient's own. A care partner sees the "coming later" page.
     screen: 'trip',
   })
 
@@ -329,8 +329,9 @@ function MoreLinks({ data, isCarePartner }: { data: HomeSummary; isCarePartner: 
       {rows.map(({ title, detail, Icon, screen }) => (
         <li key={screen} className="border-b border-border last:border-b-0">
           <Link
-            to="/patient/$screen"
-            params={{ screen }}
+            {...(screen === 'trip' && !isCarePartner
+              ? { to: '/patient/trip' as const }
+              : { to: '/patient/$screen' as const, params: { screen } })}
             className={cn('flex min-h-[72px] items-center gap-3.5 rounded-lg py-[18px]', FOCUS)}
           >
             <Icon {...ICON} className="size-5 shrink-0 text-foreground" />

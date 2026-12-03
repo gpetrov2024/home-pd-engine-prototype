@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw'
-import { patients, supplyForecast, treatmentsByPatient } from '@/mocks/seed'
+import { patients, treatmentsByPatient } from '@/mocks/seed'
 import { CARE_TEAM_PHONE } from '../shared/phone'
-import { currentConsent } from '../shared/server'
+import { currentConsent, currentSupply } from '../shared/server'
 import type { HomeSummary } from './api'
 
 /**
@@ -37,7 +37,7 @@ export const handlers = [
     const body: HomeSummary = {
       patient,
       nights,
-      supply: supplyForecast(patientId, asOf) ?? null,
+      supply: currentSupply(patientId, asOf) ?? null,
       consent,
       careTeamPhone: CARE_TEAM_PHONE,
       updatedAt: '6:12 am',
