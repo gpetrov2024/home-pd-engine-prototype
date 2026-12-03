@@ -4,29 +4,25 @@ import {
   ChevronRight,
   CircleAlert,
   CircleCheck,
-  House,
-  MessageSquare,
-  Moon,
-  Package,
   Phone,
   Send,
   UserRoundCheck,
   type LucideIcon,
 } from 'lucide-react'
 import type { Patient, SupplyForecast, Treatment } from '@/contracts/domain'
-import { useSession } from '@/app/session'
-import { useSimulation } from '@/engine/simulation'
 import { cn } from '@/lib/utils'
-import { VantiveChevrons, VantiveV } from '@/ui/brand'
+import { VantiveChevrons } from '@/ui/brand'
 import { buttonVariants } from '@/ui/button'
 import { ErrorState, LoadingState } from '@/ui/states'
-import { fetchHome, patientIdForAccount, type HomeSummary, type PreviewState } from './api'
+import { useMyPDAccount } from '../shared/account'
+import { MyPDPage } from '../shared/MyPDPage'
+import { FOCUS, ICON, LINK_TEXT } from '../shared/styles'
+import { fetchHome, type HomeSummary, type PreviewState } from './api'
 import {
   carePartnerLabel,
   firstName,
   formatLongDate,
   formatShortDay,
-  initials,
   isNewPatient,
   nightDescription,
   nightLabel,
@@ -44,27 +40,11 @@ import {
  * the right, at most 1040px wide.
  */
 
-const ICON = { strokeWidth: 1.75, 'aria-hidden': true } as const
-const FOCUS =
-  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
-const LINK_TEXT = 'font-control text-sm font-bold text-primary'
-
 /** Screens of MyPD not built yet open the "coming later" page (src/routes/patient/$screen.tsx). */
-type Screen =
-  'treatments' | 'supplies' | 'care-team' | 'check-in' | 'care-partner' | 'trip' | 'account'
-
-const TABS: readonly { label: string; Icon: LucideIcon; screen?: Screen }[] = [
-  { label: 'Home', Icon: House },
-  { label: 'Treatments', Icon: Moon, screen: 'treatments' },
-  { label: 'Supplies', Icon: Package, screen: 'supplies' },
-  { label: 'Care team', Icon: MessageSquare, screen: 'care-team' },
-]
+type Screen = 'supplies' | 'check-in' | 'care-partner' | 'trip'
 
 export function PatientHome({ preview }: { preview?: PreviewState }) {
-  const { role, accountId } = useSession()
-  const today = useSimulation((s) => s.date)
-  const patientId = patientIdForAccount(accountId)
-  const isCarePartner = role === 'care-partner'
+  const { patientId, isCarePartner, today } = useMyPDAccount()
 
   const query = useQuery({
     queryKey: ['mypd-home', patientId, today, preview],
@@ -73,28 +53,27 @@ export function PatientHome({ preview }: { preview?: PreviewState }) {
   })
 
   return (
-    <div className="min-h-dvh bg-muted dark:bg-background">
-      <div className="mx-auto flex w-full max-w-[65rem] flex-col gap-4 px-4 pt-3 pb-32 md:px-8 md:pb-12">
-        <AppBar accountName={accountName(query.data, isCarePartner)} />
-
-        {query.isPending && patientId !== null ? (
-          <HomeSkeleton />
-        ) : query.isError || patientId === null || !query.data ? (
-          <div className="pt-6">
-            <ErrorState
-              title="We couldn’t load your home screen"
-              onRetry={() => void query.refetch()}
-            >
-              Your treatment data is safe. Check your internet connection and try again. If you feel
-              unwell, call your care team at (555) 010-0100.
-            </ErrorState>
-          </div>
-        ) : (
-          <HomeContent data={query.data} today={today} isCarePartner={isCarePartner} />
-        )}
-      </div>
-      <BottomTabs />
-    </div>
+    <MyPDPage
+      current="home"
+      accountName={accountName(query.data, isCarePartner)}
+      isCarePartner={isCarePartner}
+    >
+      {query.isPending && patientId !== null ? (
+        <HomeSkeleton />
+      ) : query.isError || patientId === null || !query.data ? (
+        <div className="pt-6">
+          <ErrorState
+            title="We couldn’t load your home screen"
+            onRetry={() => void query.refetch()}
+          >
+            Your treatment data is safe. Check your internet connection and try again. If you feel
+            unwell, call your care team at (555) 010-0100.
+          </ErrorState>
+        </div>
+      ) : (
+        <HomeContent data={query.data} today={today} isCarePartner={isCarePartner} />
+      )}
+    </MyPDPage>
   )
 }
 
@@ -136,102 +115,6 @@ function HomeContent({
 function accountName(data: HomeSummary | undefined, isCarePartner: boolean): string | undefined {
   if (!data) return undefined
   return isCarePartner ? data.patient.carePartner?.name : data.patient.name
-}
-
-function AppBar({ accountName }: { accountName?: string }) {
-  return (
-    <header className="flex items-center justify-between gap-4 pl-1">
-      <Link to="/patient" className={cn('flex min-h-11 items-center gap-2 rounded-lg', FOCUS)}>
-        <VantiveV className="h-[18px] w-[23px] text-primary" />
-        <span className="text-card-title font-semibold text-primary">MyPD</span>
-      </Link>
-      <TopTabs />
-      <Link
-        to="/patient/$screen"
-        params={{ screen: 'account' }}
-        aria-label={accountName ? `Your account, ${accountName}` : 'Your account'}
-        className={cn(
-          'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-sm font-medium text-foreground hover:bg-accent',
-          FOCUS,
-        )}
-      >
-        <span aria-hidden="true">{accountName ? initials(accountName) : ''}</span>
-      </Link>
-    </header>
-  )
-}
-
-/** Tablet and up: the tabs sit in the app bar. */
-function TopTabs() {
-  return (
-    <nav aria-label="MyPD" className="hidden md:block">
-      <ul className="flex gap-1 rounded-full border border-border bg-card p-1">
-        {TABS.map(({ label, screen }) => (
-          <li key={label}>
-            <TabLink
-              screen={screen}
-              className={cn(
-                'flex min-h-11 items-center rounded-full px-4 text-sm text-foreground hover:bg-accent',
-                !screen && 'bg-chrome font-semibold text-chrome-foreground hover:bg-chrome',
-              )}
-            >
-              {label}
-            </TabLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-
-/** Phone: the tab bar stays at the bottom, in reach of a thumb. */
-function BottomTabs() {
-  return (
-    <nav
-      aria-label="MyPD"
-      className="fixed inset-x-0 bottom-0 px-2 pt-1 min-[360px]:px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden"
-    >
-      <ul className="flex gap-0.5 rounded-full bg-chrome p-1 shadow-overlay min-[360px]:gap-1 min-[360px]:p-1.5">
-        {TABS.map(({ label, Icon, screen }) => (
-          <li key={label} className="min-w-0 flex-1">
-            <TabLink
-              screen={screen}
-              className={cn(
-                'flex h-[58px] flex-col items-center justify-center gap-0.5 rounded-full text-meta text-chrome-muted outline-none focus-visible:ring-2 focus-visible:ring-chrome-ring',
-                !screen && 'bg-chrome-foreground text-sm font-medium text-chrome',
-              )}
-            >
-              <Icon {...ICON} className="size-5" />
-              <span className="whitespace-nowrap">{label}</span>
-            </TabLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-
-function TabLink({
-  screen,
-  className,
-  children,
-}: {
-  screen?: Screen
-  className: string
-  children: React.ReactNode
-}) {
-  if (!screen) {
-    return (
-      <Link to="/patient" aria-current="page" className={cn(className, FOCUS)}>
-        {children}
-      </Link>
-    )
-  }
-  return (
-    <Link to="/patient/$screen" params={{ screen }} className={cn(className, FOCUS)}>
-      {children}
-    </Link>
-  )
 }
 
 function Greeting({
