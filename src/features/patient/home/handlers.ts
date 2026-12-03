@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw'
 import { patients, treatmentsByPatient } from '@/mocks/seed'
 import { CARE_TEAM_PHONE } from '../shared/phone'
-import { currentConsent, currentSupply } from '../shared/server'
+import { currentCarePartner, currentConsent, currentSupply } from '../shared/server'
 import type { HomeSummary } from './api'
 
 /**
@@ -35,7 +35,8 @@ export const handlers = [
         : (treatmentsByPatient[patientId] ?? []).filter((t) => t.date <= asOf).slice(-NIGHTS_SHOWN)
 
     const body: HomeSummary = {
-      patient,
+      // The care partner as it stands in the demo, so adding or removing one shows here.
+      patient: { ...patient, carePartner: currentCarePartner(patientId) },
       nights,
       supply: currentSupply(patientId, asOf) ?? null,
       consent,

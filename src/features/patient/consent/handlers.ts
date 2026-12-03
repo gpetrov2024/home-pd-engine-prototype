@@ -2,7 +2,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { patients } from '@/mocks/seed'
 import { CARE_TEAM_PHONE } from '../shared/phone'
-import { currentConsent, saveConsent } from '../shared/server'
+import { currentCarePartner, currentConsent, saveConsent } from '../shared/server'
 import type { Sharing } from './api'
 
 /**
@@ -34,7 +34,7 @@ export const handlers = [
 
     const body: Sharing = {
       patientName: patient.name,
-      carePartner: patient.carePartner ?? null,
+      carePartner: currentCarePartner(patientId) ?? null,
       consent,
       careTeamPhone: CARE_TEAM_PHONE,
     }
