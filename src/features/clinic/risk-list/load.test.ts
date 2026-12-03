@@ -2,10 +2,10 @@ import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emit } from '@/engine/events'
 import { useSimulation } from '@/engine/simulation'
-import { logOutcome } from '@/mocks/api'
+import { MockApiError, logOutcome } from '@/mocks/api'
 import { handlers as dynamics } from '@/mocks/handlers/dynamics'
 import { handlers as fabric } from '@/mocks/handlers/fabric'
-import { loadRiskList } from './load'
+import { listSituation, loadRiskList } from './load'
 import { rankRows } from './rows'
 import { NURSE_ID } from './staff'
 
@@ -29,6 +29,12 @@ describe('loading today’s calls from the mock API', () => {
     const data = await loadRiskList()
     expect(data.rows).toEqual([])
     expect(data.notFlagged).toBe(0)
+    expect(listSituation(data)).toBe('not-scored-yet')
+  })
+
+  it('tells an empty caseload apart, and passes errors on', async () => {
+    expect(listSituation(await loadRiskList('empty'))).toBe('no-caseload')
+    await expect(loadRiskList('error')).rejects.toBeInstanceOf(MockApiError)
   })
 
   it('puts Maria G. at the top after one night', async () => {
@@ -37,6 +43,7 @@ describe('loading today’s calls from the mock API', () => {
     const ranked = rankRows(data.rows, data.today)
     expect(ranked[0]?.patient.name).toMatch(/^Maria/)
     expect(ranked.every((row) => row.call.state === 'not-started')).toBe(true)
+    expect(listSituation(data)).toBe('flagged')
   })
 
   it('shows a call logged today as done, and leaves out a not-at-risk dismissal', async () => {

@@ -1,4 +1,5 @@
 import type { IsoDate, Patient, RiskLevel, RiskScore, Task } from '@/contracts/domain'
+import type { PreviewState } from '@/mocks/api'
 import { fiveDayStatus } from '@/ui/five-day-clock'
 
 /**
@@ -118,13 +119,23 @@ export const FILTER_LABEL: Record<RiskListFilter, string> = {
   overdue: 'Overdue',
 }
 
-/** The filter lives in the URL (?filter=overdue), so a presenter can link straight to it. */
+/**
+ * The filter lives in the URL (?filter=overdue), so a presenter can link straight to it.
+ * ?state=loading, empty or error shows that version of the screen on purpose.
+ */
 export interface RiskListSearch {
   filter?: Exclude<RiskListFilter, 'all'>
+  state?: PreviewState
 }
 
+const PREVIEW_STATES: readonly PreviewState[] = ['loading', 'empty', 'error']
+
 export function parseRiskListSearch(search: Record<string, unknown>): RiskListSearch {
-  return search.filter === 'new' || search.filter === 'overdue' ? { filter: search.filter } : {}
+  const result: RiskListSearch = {}
+  if (search.filter === 'new' || search.filter === 'overdue') result.filter = search.filter
+  const state = PREVIEW_STATES.find((s) => s === search.state)
+  if (state) result.state = state
+  return result
 }
 
 /** J1-B1-b: narrow the list to new patients or to tasks past the 5-day clock. */

@@ -67,6 +67,14 @@ describe('risk list URL', () => {
     expect(parseRiskListSearch({ filter: 'all' })).toEqual({})
     expect(parseRiskListSearch({ filter: 'nonsense' })).toEqual({})
   })
+
+  it('reads a preview state, and ignores unknown ones', () => {
+    expect(parseRiskListSearch({ state: 'empty', filter: 'new' })).toEqual({
+      filter: 'new',
+      state: 'empty',
+    })
+    expect(parseRiskListSearch({ state: 'broken' })).toEqual({})
+  })
 })
 
 describe('call count', () => {

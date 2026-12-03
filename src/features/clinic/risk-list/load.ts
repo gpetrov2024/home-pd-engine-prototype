@@ -10,6 +10,20 @@ export interface RiskListData {
   rows: RiskListRow[]
   /** Scored patients on the nurse's caseload with nothing to do today. */
   notFlagged: number
+  /** Patients on the nurse's caseload, scored or not. */
+  caseload: number
+  /** Patients the engine has scored. 0 before the first night. */
+  scored: number
+}
+
+/** Why the list is empty, if it is. Each case gets its own message. */
+export type ListSituation = 'no-caseload' | 'not-scored-yet' | 'none-flagged' | 'flagged'
+
+export function listSituation(data: RiskListData): ListSituation {
+  if (data.rows.length > 0) return 'flagged'
+  if (data.caseload === 0) return 'no-caseload'
+  if (data.scored === 0) return 'not-scored-yet'
+  return 'none-flagged'
 }
 
 /**
@@ -54,5 +68,5 @@ export async function loadRiskList(preview?: PreviewState): Promise<RiskListData
 
   const listed = new Set(rows.map((row) => row.patient.id))
   const notFlagged = scored.filter((row) => !listed.has(row.patient.id)).length
-  return { today, rows, notFlagged }
+  return { today, rows, notFlagged, caseload: list.rows.length, scored: scored.length }
 }
