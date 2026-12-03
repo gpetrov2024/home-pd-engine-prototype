@@ -130,6 +130,17 @@ describe('nightly chain', () => {
     expect(after?.outcomeId).toBeUndefined()
   })
 
+  it('closes the task when the patient stops sharing data', () => {
+    useSimulation.getState().advanceOneNight()
+    const task = useEngine.getState().tasks.find((t) => t.patientId === maria.id)
+    if (!task) throw new Error('expected a task for Maria')
+    emit('consent.withdrawn', { patientId: maria.id, date: task.createdOn })
+    useSimulation.getState().advanceDays(7)
+    const after = useEngine.getState().tasks.find((t) => t.id === task.id)
+    expect(after).toMatchObject({ status: 'closed', closedOn: task.createdOn })
+    expect(after?.escalatedOn).toBeUndefined()
+  })
+
   it('also closes a task that already went to the clinic manager', () => {
     useSimulation.getState().advanceOneNight()
     useSimulation.getState().advanceDays(6)

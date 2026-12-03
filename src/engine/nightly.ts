@@ -134,11 +134,11 @@ function stopScoring(patientId: Id, why: 'exited' | 'consent-withdrawn'): void {
 }
 
 /**
- * A patient who left home PD has no call left to make, so their open or
- * escalated task closes and can't reach the clinic manager. No outcome is
- * written: the coded exit reason is the label for the model, not a call.
+ * After an exit or a consent withdrawal the engine stops watching the patient,
+ * so their open or escalated task closes and can't reach the clinic manager.
+ * No outcome is written: nothing was called, so the model learns nothing false.
  */
-function closeTasksOnExit(patientId: Id, on: IsoDate): void {
+function closeOpenTasks(patientId: Id, on: IsoDate): void {
   useEngine.setState((s) => ({
     tasks: s.tasks.map((t) =>
       t.patientId === patientId && t.status !== 'closed'
@@ -158,9 +158,12 @@ export function startEngine(): () => void {
     on('sim.day.advanced', runNight),
     on('patient.exited', (e) => {
       stopScoring(e.patientId, 'exited')
-      closeTasksOnExit(e.patientId, e.date)
+      closeOpenTasks(e.patientId, e.date)
     }),
-    on('consent.withdrawn', (e) => stopScoring(e.patientId, 'consent-withdrawn')),
+    on('consent.withdrawn', (e) => {
+      stopScoring(e.patientId, 'consent-withdrawn')
+      closeOpenTasks(e.patientId, e.date)
+    }),
     on('prescription.changed', (e) => resetBaseline(e.patientId, e.effectiveFrom)),
     on('demo.reset', resetEngine),
   ]

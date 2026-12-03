@@ -25,8 +25,9 @@ const REFRESH_ON: EventName[] = [
   'sim.day.advanced',
   'task.escalated',
   'task.closed',
-  // An exit closes the patient's task in the engine, without a 'task.closed'.
+  // An exit or a consent withdrawal closes the patient's task, without a 'task.closed'.
   'patient.exited',
+  'consent.withdrawn',
   'demo.reset',
 ]
 

@@ -47,7 +47,7 @@ export function SharingSettings({ preview }: { preview?: SharingPreview }) {
     mutationFn: (change: SharingChange) => saveSharing(patientId ?? '', change, today),
     onSuccess: (consent, change) => {
       if (change.shareWithEngine === false)
-        emit('consent.withdrawn', { patientId: consent.patientId })
+        emit('consent.withdrawn', { patientId: consent.patientId, date: today })
       void queryClient.invalidateQueries({ queryKey: ['mypd-consent'] })
       void queryClient.invalidateQueries({ queryKey: ['mypd-home'] })
       setAsking(null)
