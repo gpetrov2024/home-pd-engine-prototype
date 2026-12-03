@@ -1,9 +1,8 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
 import { Button } from '@/ui/button'
-import { RiskCards } from './RiskCards'
 import { RiskListFilters } from './RiskListFilters'
-import { RiskTable } from './RiskTable'
+import { RiskWorklist } from './RiskWorklist'
 import type { RankedRow } from './row-parts'
 import { FILTER_LABEL, matchesFilter, rankRows, type RiskListFilter } from './rows'
 import { SAMPLE_FLAG_LIMIT, SAMPLE_NOT_FLAGGED, SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
@@ -15,7 +14,8 @@ import { CallCount, EscalationBanners, formatDay } from './header-parts'
  *
  * Waiting on:
  * - #28 mock data services: replace SAMPLE_ROWS and SAMPLE_TODAY with a query.
- * - #33 task view: wire each row and "Start with ..." to the task screen.
+ * - #33 task view: add the patient panel and open it from each row and banner.
+ * - Call attempts in src/contracts: replace the stand-in CallStatus.
  * - Full patient view (J1-B1-c): wire "See all patients".
  */
 
@@ -56,42 +56,39 @@ export function RiskList() {
       </div>
       <EscalationBanners rows={rows} />
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
-      </div>
-      <p className="sr-only" aria-live="polite">
-        Showing {shown.length} of {rows.length} flagged patients
-      </p>
-
-      <div className="relative mt-4 overflow-hidden rounded-lg border">
-        {/* Phones get cards, wider screens get the table. Only one is ever shown. */}
-        <div className="md:hidden">
-          <RiskCards shown={shown} today={today} emptyMessage={emptyMessage} />
+      {/*
+        TODO(#33): on screens 1280px and wider, Maria's patient panel sits to the right
+        of this list (revised v3). Below 1280px it opens over the list. Until #33 builds
+        it, the list takes the full width.
+      */}
+      <div className="mt-6 overflow-hidden rounded-xl border bg-card">
+        <div className="px-2 pt-3">
+          <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
         </div>
-        <div className="relative hidden overflow-x-auto md:block">
-          <RiskTable shown={shown} today={today} emptyMessage={emptyMessage} />
-        </div>
+        <p className="sr-only" aria-live="polite">
+          Showing {shown.length} of {rows.length} flagged patients
+        </p>
+        <RiskWorklist shown={shown} today={today} emptyMessage={emptyMessage} />
 
-        <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-4 text-sm md:flex-row md:flex-wrap md:items-center">
-          <p className="flex items-start gap-2">
+        <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 pt-2 sm:pt-0">
             <CircleCheck
               aria-hidden="true"
               strokeWidth={1.75}
               className="mt-0.5 size-4 shrink-0 text-risk-ok"
             />
-            {SAMPLE_NOT_FLAGGED.count} patients are on track today and not flagged, including{' '}
-            {SAMPLE_NOT_FLAGGED.example}
+            {SAMPLE_NOT_FLAGGED} patients on track, not flagged today
           </p>
           {/* TODO(J1-B1-c): make this a link to the full patient list once it exists. */}
-          <Button variant="quiet" className="self-start md:self-auto">
-            See all {SAMPLE_NOT_FLAGGED.total} patients
+          <Button variant="quiet" className="self-start sm:self-auto">
+            See all patients
           </Button>
         </div>
       </div>
 
       <p className="mt-6 text-meta text-muted-foreground">
-        Risk comes from remote monitoring data (simulated). Every next step is a suggestion. The
-        care team decides.
+        Risk comes from remote monitoring data (simulated). The engine suggests. You and the
+        nephrologist decide.
       </p>
     </section>
   )

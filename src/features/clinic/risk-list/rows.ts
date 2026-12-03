@@ -1,11 +1,4 @@
-import type {
-  IsoDate,
-  Patient,
-  RiskLevel,
-  RiskScore,
-  Task,
-  TreatmentStatus,
-} from '@/contracts/domain'
+import type { IsoDate, Patient, RiskLevel, RiskScore, Task } from '@/contracts/domain'
 import { fiveDayStatus } from '@/ui/five-day-clock'
 
 /**
@@ -22,11 +15,6 @@ export interface RiskListRow {
   >
   /** What happened with today's call to this patient. */
   call: CallStatus
-  /**
-   * The last 14 nights, oldest first, from each night's Treatment status. null
-   * means no data has arrived for that night yet.
-   */
-  nights: (TreatmentStatus | null)[]
   /** Set when a prescription change reset this patient's baseline (J1-X-b). */
   prescriptionChangedOn?: IsoDate
 }
@@ -133,8 +121,8 @@ export const RISK_LABEL: Record<RiskLevel, string> = {
 export type RiskListFilter = 'all' | 'new' | 'overdue'
 
 export const FILTER_LABEL: Record<RiskListFilter, string> = {
-  all: 'All flagged',
-  new: 'New, first 90 days',
+  all: 'All',
+  new: 'New starters',
   overdue: 'Overdue',
 }
 
@@ -154,21 +142,24 @@ export function matchesFilter(row: RiskListRow, filter: RiskListFilter, today: I
   return true
 }
 
-/**
- * "11 complete, 3 ended early", "13 complete, last night not received yet".
- * A new patient may have fewer than 14 nights, so the count says so.
- */
-export function nightsSummary(nights: (TreatmentStatus | null)[]): string {
-  const count = (status: TreatmentStatus | null) => nights.filter((n) => n === status).length
-  if (nights.length === 0) return 'No nights recorded yet'
-  if (count(null) === nights.length) return 'No data received for these nights yet'
-  const parts = [`${count('complete')} complete`]
-  if (count('short') > 0) parts.push(`${count('short')} ended early`)
-  if (count('skipped') > 0) parts.push(`${count('skipped')} skipped`)
-  const missing = count(null)
-  if (missing === 1 && nights.at(-1) === null) parts.push('last night not received yet')
-  else if (missing > 0)
-    parts.push(`${missing} ${missing === 1 ? 'night' : 'nights'} not received yet`)
-  const summary = parts.join(', ')
-  return nights.length < 14 ? `${summary} (only ${nights.length} nights so far)` : summary
+export interface ReasonLines {
+  /** The top reason, shown in full. null when the engine gave no reasons. */
+  main: string | null
+  /** The next two reasons on one "Also:" line, or null. */
+  also: string | null
+  /** J1-X-b: the score is measured against a baseline reset by a prescription change. */
+  baselineReset: boolean
+}
+
+/** J1-B1-a: the top reasons for a flag, at most 3, as one main line and an "Also:" line. */
+export function reasonLines(row: RiskListRow): ReasonLines {
+  const [first, ...rest] = row.score.reasons.slice(0, 3)
+  const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
+  return {
+    main: first ? first.label : null,
+    also: rest.length > 0 ? rest.map((reason) => lowerFirst(reason.label)).join(', ') : null,
+    baselineReset:
+      row.prescriptionChangedOn !== undefined &&
+      row.score.baselineFrom === row.prescriptionChangedOn,
+  }
 }

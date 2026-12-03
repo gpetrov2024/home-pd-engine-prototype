@@ -13,6 +13,12 @@ const DAY_LABEL = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+/** "L. Li, clinic manager", or a plain fallback if the person isn't known. */
+export function escalatedToLabel(row: RiskListRow): string {
+  const staff = row.task.escalatedTo ? SAMPLE_STAFF[row.task.escalatedTo] : undefined
+  return staff ? `${staff.name}, ${staff.role}` : 'the clinic manager'
+}
+
 export function formatDay(day: IsoDate): string {
   return DAY_LABEL.format(new Date(day))
 }
@@ -38,8 +44,7 @@ export function EscalationBanners({ rows }: { rows: RiskListRow[] }) {
   return (
     <ul aria-label="Tasks sent to the clinic manager" className="mt-6 space-y-2">
       {escalated.map((row) => {
-        const staff = row.task.escalatedTo ? SAMPLE_STAFF[row.task.escalatedTo] : undefined
-        const who = staff ? `${staff.name}, ${staff.role}` : 'the clinic manager'
+        const who = escalatedToLabel(row)
         const when = row.task.escalatedOn ? `, on ${formatDay(row.task.escalatedOn)}` : ''
         return (
           <li

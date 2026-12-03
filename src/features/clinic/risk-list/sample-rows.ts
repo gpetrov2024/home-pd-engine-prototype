@@ -1,5 +1,4 @@
 import type { IsoDate } from '@/contracts/domain'
-import type { TreatmentStatus } from '@/contracts/domain'
 import type { RiskListRow } from './rows'
 
 /**
@@ -11,18 +10,14 @@ import type { RiskListRow } from './rows'
 /** Stand-in for the simulation clock's date. Tuesday, December 1. */
 export const SAMPLE_TODAY: IsoDate = '2026-12-01'
 export const SAMPLE_NURSE_ID = 'staff-j-alvarez'
-export const SAMPLE_NOT_FLAGGED = { count: 15, example: 'Lena W.', total: 22 }
+/** Patients on the nurse's caseload who are on track and not flagged today. */
+export const SAMPLE_NOT_FLAGGED = 15
 /** The most flags one nurse gets in a week. */
 export const SAMPLE_FLAG_LIMIT = 10
 /** Stand-in for the staff list, matching L. Li in docs/personas.md. */
 export const SAMPLE_STAFF: Record<string, { name: string; role: string }> = {
   'staff-manager': { name: 'L. Li', role: 'clinic manager' },
 }
-
-const C: TreatmentStatus = 'complete'
-const S: TreatmentStatus = 'short'
-const K: TreatmentStatus = 'skipped'
-const N = null
 
 export const SAMPLE_ROWS: RiskListRow[] = [
   {
@@ -44,7 +39,6 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       suggestedNextStep: { kind: 'call', text: 'Call for a technique check on the drain alarms' },
     },
     call: { state: 'not-started' },
-    nights: [C, C, C, C, C, C, C, C, S, C, S, C, C, S],
   },
   {
     patient: { id: 'omar-f', name: 'Omar F.', pdStartDate: '2026-11-04', therapy: 'APD' },
@@ -61,7 +55,6 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       suggestedNextStep: { kind: 'call', text: 'Call to check on the treatment routine' },
     },
     call: { state: 'no-answer', at: '2026-12-01T09:05:00' },
-    nights: [C, C, C, C, C, C, C, C, K, C, C, K, C, C],
   },
   {
     patient: { id: 'robert-k', name: 'Robert K.', pdStartDate: '2025-10-01', therapy: 'APD' },
@@ -81,7 +74,6 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       suggestedNextStep: { kind: 'call', text: 'Call about the skipped treatments and alarms' },
     },
     call: { state: 'not-started' },
-    nights: [C, C, C, C, C, C, C, K, C, C, C, K, C, C],
   },
   {
     patient: { id: 'tom-l', name: 'Tom L.', pdStartDate: '2024-12-01', therapy: 'APD' },
@@ -100,7 +92,6 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       suggestedNextStep: { kind: 'call', text: 'Call to review the fluid removal trend' },
     },
     call: { state: 'not-started' },
-    nights: [C, C, C, C, C, C, C, C, C, C, C, C, C, C],
   },
   {
     patient: { id: 'dev-s', name: 'Dev S.', pdStartDate: '2026-10-20', therapy: 'APD' },
@@ -108,7 +99,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       score: 62,
       level: 'medium',
       baselineFrom: '2026-11-26',
-      reasons: [{ code: 'alarms-up', label: 'Alarms up since the prescription change 5 days ago' }],
+      reasons: [{ code: 'alarms-up', label: 'Alarms up since the Nov 26 prescription change' }],
     },
     prescriptionChangedOn: '2026-11-26',
     task: {
@@ -121,7 +112,6 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       },
     },
     call: { state: 'not-started' },
-    nights: [C, C, C, C, C, C, C, C, C, C, C, C, C, C],
   },
   {
     patient: { id: 'ana-p', name: 'Ana P.', pdStartDate: '2026-04-01', therapy: 'APD' },
@@ -141,7 +131,6 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       suggestedNextStep: { kind: 'call', text: 'Call to check supplies on hand' },
     },
     call: { state: 'done', at: '2026-12-01T09:40:00' },
-    nights: [C, C, C, C, C, C, C, C, C, C, K, C, C, C],
   },
   {
     patient: { id: 'jamal-r', name: 'Jamal R.', pdStartDate: '2026-09-29', therapy: 'APD' },
@@ -161,6 +150,5 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       suggestedNextStep: { kind: 'call', text: 'Call to confirm supplies and the next reorder' },
     },
     call: { state: 'not-started' },
-    nights: [C, C, C, C, C, C, C, C, C, C, C, C, C, N],
   },
 ]

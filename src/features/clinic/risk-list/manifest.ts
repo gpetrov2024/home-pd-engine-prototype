@@ -2,7 +2,7 @@ import { defineModule } from '@/contracts/manifest'
 
 export default defineModule({
   id: 'clinic-risk-list',
-  label: 'Risk list',
+  label: 'Today’s calls',
   path: '/clinic/risk-list',
   roles: ['pd-nurse', 'clinic-manager'],
   phase: 'v1',

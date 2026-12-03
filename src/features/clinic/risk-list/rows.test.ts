@@ -2,10 +2,10 @@ import {
   callProgress,
   clockState,
   matchesFilter,
-  nightsSummary,
   parseRiskListSearch,
   patientContext,
   rankRows,
+  reasonLines,
 } from './rows'
 import { SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
 
@@ -50,13 +50,14 @@ describe('risk list rows', () => {
     expect(names('overdue')).toEqual(['Tom L.'])
   })
 
-  it('summarizes the last 14 nights in words', () => {
-    expect(nightsSummary(byName('Maria G.').nights)).toBe('11 complete, 3 ended early')
-    expect(nightsSummary(byName('Omar F.').nights)).toBe('12 complete, 2 skipped')
-    expect(nightsSummary(byName('Tom L.').nights)).toBe('14 complete')
-    expect(nightsSummary(byName('Jamal R.').nights)).toBe(
-      '13 complete, last night not received yet',
-    )
+  it('shows the top reason, then up to 2 more on an "Also:" line', () => {
+    expect(reasonLines(byName('Maria G.'))).toEqual({
+      main: '3 short treatments in the last 7 days',
+      also: 'fluid removal down 20% vs. her first 2 weeks, drain alarms: 4 this week',
+      baselineReset: false,
+    })
+    expect(reasonLines(byName('Omar F.')).also).toBeNull()
+    expect(reasonLines(byName('Dev S.')).baselineReset).toBe(true)
   })
 })
 
