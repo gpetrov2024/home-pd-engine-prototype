@@ -150,9 +150,9 @@ function RiskListView({ data }: { data: RiskListData }) {
   const confirmation = useRef<HTMLDivElement>(null)
   const onSaved = (action: SavedAction, row: RiskListRow) => {
     setSaved(savedText(action, row.patient.name))
-    // A dismissed patient leaves the list, and on a phone the list is where the nurse goes
-    // next. On a wide screen a logged call stays open, showing "Done, called today".
-    if (action === 'dismissed' || !wide) closePanel()
+    // A dismissed or exited patient leaves the list, and on a phone the list is where the
+    // nurse goes next. On a wide screen a logged call stays open, showing "Done, called today".
+    if (action !== 'logged' || !wide) closePanel()
   }
   useEffect(() => {
     if (!saved) return

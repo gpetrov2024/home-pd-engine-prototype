@@ -10,6 +10,7 @@ import { handlers as dynamics } from '@/mocks/handlers/dynamics'
 import { handlers as fabric } from '@/mocks/handlers/fabric'
 import { loadRiskList } from '../risk-list/load'
 import type { RiskListRow } from '../risk-list/rows'
+import { ExitSection } from './ExitSection'
 import { NightsChart } from './NightsChart'
 import { MissingPatientPanel, PatientPanel } from './PatientPanel'
 
@@ -152,5 +153,79 @@ describe('patient panel', () => {
       const { rows } = await loadRiskList()
       expect(rows.some((r) => r.patient.id === row.patient.id)).toBe(false)
     })
+  })
+
+  it('records that Robert left home PD, which takes him off the list', async () => {
+    const { row, today } = await flaggedRow(/^Robert/)
+    const onSaved = vi.fn()
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={onSaved} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Record that they left home PD' }))
+    const form = screen.getByRole('region', { name: 'Record that they left home PD' })
+    expect(form).toHaveTextContent(`This takes ${row.patient.name} off your lists`)
+    const save = within(form).getByRole('button', { name: 'Record exit and stop scoring' })
+    fireEvent.click(save)
+    expect(within(form).getByText('Choose why they left home PD.')).toBeInTheDocument()
+    fireEvent.click(within(form).getByLabelText('Moved to in-center hemodialysis'))
+    expect(within(form).queryByText('Choose why they left home PD.')).not.toBeInTheDocument()
+    fireEvent.click(save)
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith('exited', row))
+    const { rows } = await loadRiskList()
+    expect(rows.some((r) => r.patient.id === row.patient.id)).toBe(false)
+  })
+
+  it('needs a note for “Other reason”', async () => {
+    const { row, today } = await flaggedRow(/^Robert/)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Record that they left home PD' }))
+    const form = screen.getByRole('region', { name: 'Record that they left home PD' })
+    fireEvent.click(within(form).getByLabelText('Other reason'))
+    fireEvent.click(within(form).getByRole('button', { name: 'Record exit and stop scoring' }))
+    const note = within(form).getByLabelText(/^Note/)
+    expect(note).toHaveAttribute('aria-invalid', 'true')
+    expect(note).toHaveFocus()
+  })
+
+  it('says nothing changed when the exit doesn’t save', async () => {
+    const { row, today } = await flaggedRow(/^Robert/)
+    server.use(http.post('/api/fabric/exits', () => new HttpResponse(null, { status: 500 })))
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Record that they left home PD' }))
+    const form = screen.getByRole('region', { name: 'Record that they left home PD' })
+    fireEvent.click(within(form).getByLabelText('Kidney transplant'))
+    fireEvent.click(within(form).getByRole('button', { name: 'Record exit and stop scoring' }))
+    expect(await within(form).findByRole('alert')).toHaveTextContent('nothing changed')
+  })
+
+  it('Cancel closes the exit form and goes back to its button', async () => {
+    const { row, today } = await flaggedRow(/^Robert/)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Record that they left home PD' }))
+    const form = screen.getByRole('region', { name: 'Record that they left home PD' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
+    const opener = screen.getByRole('button', { name: 'Record that they left home PD' })
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+})
+
+describe('exit already on file', () => {
+  it('shows the coded reason instead of the form', () => {
+    withQueries(
+      <ExitSection
+        patientId="p-1"
+        name="Robert K."
+        exit={{
+          patientId: 'p-1',
+          date: '2026-03-02',
+          reason: 'transplant',
+          recordedBy: 'n-1',
+          note: 'Living donor',
+        }}
+        onSaved={() => {}}
+      />,
+    )
+    const section = screen.getByRole('region', { name: 'Left home PD' })
+    expect(section).toHaveTextContent('Kidney transplant')
+    expect(section).toHaveTextContent('Living donor')
+    expect(screen.queryByRole('button', { name: /left home PD/ })).not.toBeInTheDocument()
   })
 })

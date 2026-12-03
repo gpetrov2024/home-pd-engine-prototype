@@ -13,7 +13,7 @@ import { LogCallForm } from './LogCallForm'
 type Mode = 'buttons' | 'log' | 'dismiss'
 
 /** What the nurse just saved, so the page can confirm it. */
-export type SavedAction = 'logged' | 'dismissed'
+export type SavedAction = 'logged' | 'dismissed' | 'exited'
 
 export function TaskActions({
   row,
