@@ -17,6 +17,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const { role, showPhases, releaseView, signOut, setShowPhases, setReleaseView } = useSession()
   const nav = role ? modulesFor(role, releaseView) : []
+  // MyPD draws its own app bar and tab bar, so patients and care partners skip
+  // the shared header (issue #67). They only ever see /patient/**.
+  const sharedHeader = role !== null && getRole(role).area !== 'patient'
   useApplyTheme()
 
   return (
@@ -30,9 +33,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <span className="hidden sm:inline">All patients, clinics and data are simulated</span>
       </div>
 
-      {/* Signed out, the sign-in screen carries its own brand header. Rows wrap
-          instead of overflowing, and every control is at least 44px tall. */}
-      {role && (
+      {/* Signed out, the sign-in screen carries its own brand header, and MyPD has
+          its own app bar. Rows wrap instead of overflowing, and every control is
+          at least 44px tall. */}
+      {sharedHeader && (
         <header className="border-b px-4 py-2 text-sm">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="font-semibold">Home PD Retention Engine (prototype)</span>
