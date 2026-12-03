@@ -3,9 +3,10 @@ import { getRouteApi } from '@tanstack/react-router'
 import { useEffect, type ReactNode } from 'react'
 import type { EventName } from '@/contracts/events'
 import { on } from '@/engine/events'
-import { EmptyState, ErrorState, LoadingState } from '@/ui/states'
+import { EmptyState, ErrorState } from '@/ui/states'
 import { formatDay } from '../risk-list/header-parts'
 import { EscalationList } from './EscalationList'
+import { EscalationsSkeleton } from './EscalationsSkeleton'
 import { loadEscalations } from './load'
 import { countText } from './text'
 
@@ -40,9 +41,7 @@ export function Escalations() {
   if (query.isPending) {
     return (
       <PageShell>
-        <div className="mt-6 overflow-hidden rounded-xl border bg-card p-4">
-          <LoadingState lines={4} />
-        </div>
+        <EscalationsSkeleton />
       </PageShell>
     )
   }

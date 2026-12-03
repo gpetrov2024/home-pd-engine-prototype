@@ -11,8 +11,8 @@ export interface EscalationRow {
   level: RiskLevel
   /** The flag's top reason, or null when the engine gave none. */
   topReason: string | null
-  /** The nurse the task is assigned to, e.g. "J. Alvarez". */
-  nurse: string
+  /** The nurse the task is assigned to, e.g. "J. Alvarez", or null if they aren't on file. */
+  nurse: string | null
   createdOn: IsoDate
   escalatedOn: IsoDate | null
   /** Whole days since the task was created. */
@@ -41,7 +41,7 @@ export async function loadEscalations(preview?: PreviewState): Promise<Escalatio
     level: flag.level,
     topReason: flag.reasons[0]?.label ?? null,
     // STAND-IN: the mock API doesn't send staff names yet (see staff.ts).
-    nurse: STAFF[task.assignedTo]?.name ?? 'Unassigned nurse',
+    nurse: STAFF[task.assignedTo]?.name ?? null,
     createdOn: task.createdOn,
     escalatedOn: task.escalatedOn ?? null,
     daysOpen: daysBetween(task.createdOn, today),

@@ -27,12 +27,12 @@ function EscalationItem({ row }: { row: EscalationRow }) {
         </div>
         <p className="mt-1 text-sm">
           <span className="text-muted-foreground">Nurse: </span>
-          {row.nurse}
+          {row.nurse ?? <span className="text-muted-foreground">Not on file</span>}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {row.topReason ?? 'No reasons recorded'}
         </p>
-        <p className="mt-2 text-sm">
+        <p className="mt-2 text-sm break-words">
           <span className="font-medium">Suggested next step: </span>
           {row.suggestedNextStep.text}
         </p>
