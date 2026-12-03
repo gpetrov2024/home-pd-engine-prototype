@@ -59,7 +59,7 @@ export function RiskList() {
           </p>
         </div>
         {first && (
-          // TODO(#33): go to this patient's task. Full width on phones, per the Figma note.
+          // TODO(#33): make this a link to this patient's task. Full width on phones, per the Figma note.
           <Button forward className="w-full md:w-auto">
             Start with {first.patient.name}
           </Button>
@@ -95,7 +95,7 @@ export function RiskList() {
             {SAMPLE_NOT_FLAGGED.count} patients are on track today and not flagged, including{' '}
             {SAMPLE_NOT_FLAGGED.example}
           </p>
-          {/* TODO: go to the full patient list once it exists (J1-B1-c). */}
+          {/* TODO(J1-B1-c): make this a link to the full patient list once it exists. */}
           <Button variant="quiet" className="self-start md:self-auto">
             See all {SAMPLE_NOT_FLAGGED.total} patients
           </Button>

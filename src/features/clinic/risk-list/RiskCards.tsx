@@ -57,7 +57,7 @@ export function RiskCards({
             <RowClock row={row} today={today} />
           </div>
 
-          {/* TODO(#33): go to this patient's task. */}
+          {/* TODO(#33): make this a link to this patient's task (it goes somewhere). */}
           <Button variant="secondary" className="w-full">
             Open task<span className="sr-only"> for {row.patient.name}</span>
           </Button>

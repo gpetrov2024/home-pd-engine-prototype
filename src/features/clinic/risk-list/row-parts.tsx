@@ -42,7 +42,7 @@ export function RowClock({ row, today }: { row: RiskListRow; today: IsoDate }) {
   )
 }
 
-/** The row's arrow on wide screens. TODO(#33): go to this patient's task. */
+/** The row's arrow on wide screens. TODO(#33): make this a link to this patient's task. */
 export function OpenTaskArrow({ row }: { row: RiskListRow }) {
   return (
     <Button size="icon" variant="quiet">
