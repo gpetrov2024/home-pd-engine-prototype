@@ -107,7 +107,12 @@ describe('trips page', () => {
     fireEvent.click(
       within(waiting).getByRole('button', { name: /Approve trip and airline letter/ }),
     )
-    const message = await screen.findByText('Trip and airline letter approved for Maria G.')
+    // Saving, then refreshing the list, takes about a second in the mock services.
+    const message = await screen.findByText(
+      'Trip and airline letter approved for Maria G.',
+      {},
+      { timeout: 4000 },
+    )
     await waitFor(() => expect(document.activeElement).toBe(message.closest('[role=status]')))
     const approved = await screen.findByRole('region', { name: /Approved/ })
     expect(within(approved).getByRole('heading', { name: 'Maria G.' })).toBeInTheDocument()

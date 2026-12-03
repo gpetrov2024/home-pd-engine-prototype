@@ -29,9 +29,10 @@ export function TripCard({
       if (!today) throw new Error('No simulated date')
       return approveTrip(approval.tripId, NURSE_ID, today)
     },
-    onSuccess: () => {
+    // Wait for the list to refresh, so the message and the moved card appear together.
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['clinic-trips'] })
       onApproved(name)
-      void queryClient.invalidateQueries({ queryKey: ['clinic-trips'] })
     },
   })
   const canApprove = trip !== null && today !== null
@@ -55,7 +56,7 @@ export function TripCard({
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {trip ? (
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+          <dl className="grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">Trip</dt>
             <dd className="break-words">{trip.label}</dd>
             <dt className="text-muted-foreground">Dates</dt>

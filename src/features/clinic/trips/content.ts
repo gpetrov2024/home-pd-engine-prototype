@@ -9,7 +9,7 @@ const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
 /** "Fri, Jul 10 to Fri, Jul 17, 7 nights" */
 export function tripDates(departOn: IsoDate, returnOn: IsoDate): string {
   const nights = daysBetween(departOn, returnOn)
-  return `${formatDay(departOn)} to ${formatDay(returnOn)}, ${nights} ${nights === 1 ? 'night' : 'nights'}`
+  return `${formatDay(departOn)} to ${formatDay(returnOn)}, ${nights}\u00a0${nights === 1 ? 'night' : 'nights'}`
 }
 
 /** "Springfield, IL" */

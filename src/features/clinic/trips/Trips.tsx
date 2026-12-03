@@ -134,7 +134,13 @@ function TripSection({
   return (
     <section aria-labelledby={id} className="mt-8">
       <h2 id={id} className="text-section font-semibold">
-        {title} <span className="text-muted-foreground tabular-nums">{items}</span>
+        {title}{' '}
+        <span className="text-muted-foreground tabular-nums">
+          <span aria-hidden="true">{items}</span>
+          <span className="sr-only">
+            , {items} {items === 1 ? 'trip' : 'trips'}
+          </span>
+        </span>
       </h2>
       <div className="mt-4">{children}</div>
     </section>
