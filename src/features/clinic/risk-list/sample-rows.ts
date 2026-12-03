@@ -12,6 +12,12 @@ import type { RiskListRow } from './rows'
 export const SAMPLE_TODAY: IsoDate = '2026-12-01'
 export const SAMPLE_NURSE_ID = 'staff-j-alvarez'
 export const SAMPLE_NOT_FLAGGED = { count: 15, example: 'Lena W.', total: 22 }
+/** The most flags one nurse gets in a week. */
+export const SAMPLE_FLAG_LIMIT = 10
+/** Stand-in for the staff list, matching L. Li in docs/personas.md. */
+export const SAMPLE_STAFF: Record<string, { name: string; role: string }> = {
+  'staff-manager': { name: 'L. Li', role: 'clinic manager' },
+}
 
 const C: TreatmentStatus = 'complete'
 const S: TreatmentStatus = 'short'
@@ -37,6 +43,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call for a technique check on the drain alarms' },
     },
+    call: { state: 'not-started' },
     nights: [C, C, C, C, C, C, C, C, S, C, S, C, C, S],
   },
   {
@@ -53,6 +60,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call to check on the treatment routine' },
     },
+    call: { state: 'no-answer', at: '2026-12-01T09:05:00' },
     nights: [C, C, C, C, C, C, C, C, K, C, C, K, C, C],
   },
   {
@@ -72,6 +80,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call about the skipped treatments and alarms' },
     },
+    call: { state: 'not-started' },
     nights: [C, C, C, C, C, C, C, K, C, C, C, K, C, C],
   },
   {
@@ -86,9 +95,11 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       id: 'task-tom-l',
       createdOn: '2026-11-25',
       status: 'escalated',
-      escalatedTo: 'staff-clinic-manager',
+      escalatedOn: '2026-11-30',
+      escalatedTo: 'staff-manager',
       suggestedNextStep: { kind: 'call', text: 'Call to review the fluid removal trend' },
     },
+    call: { state: 'not-started' },
     nights: [C, C, C, C, C, C, C, C, C, C, C, C, C, C],
   },
   {
@@ -109,6 +120,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
         text: 'Consider a prescription review with the nephrologist',
       },
     },
+    call: { state: 'not-started' },
     nights: [C, C, C, C, C, C, C, C, C, C, C, C, C, C],
   },
   {
@@ -128,6 +140,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call to check supplies on hand' },
     },
+    call: { state: 'done', at: '2026-12-01T09:40:00' },
     nights: [C, C, C, C, C, C, C, C, C, C, K, C, C, C],
   },
   {
@@ -147,6 +160,7 @@ export const SAMPLE_ROWS: RiskListRow[] = [
       status: 'open',
       suggestedNextStep: { kind: 'call', text: 'Call to confirm supplies and the next reorder' },
     },
+    call: { state: 'not-started' },
     nights: [C, C, C, C, C, C, C, C, C, C, C, C, C, N],
   },
 ]

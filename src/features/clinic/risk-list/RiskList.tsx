@@ -6,24 +6,18 @@ import { RiskListFilters } from './RiskListFilters'
 import { RiskTable } from './RiskTable'
 import type { RankedRow } from './row-parts'
 import { FILTER_LABEL, matchesFilter, rankRows, type RiskListFilter } from './rows'
-import { SAMPLE_NOT_FLAGGED, SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
+import { SAMPLE_FLAG_LIMIT, SAMPLE_NOT_FLAGGED, SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
+import { CallCount, EscalationBanners, formatDay } from './header-parts'
 
 /**
- * Today's risk list (J1-B1-a ranked list with top reasons, J1-B1-b filters).
- * Owner: Theo. Built from the v2 hero screen in Figma and its "Screen sizes" note.
+ * Today's calls (J1-B1-a ranked list with top reasons, J1-B1-b filters).
+ * Owner: Theo. Built from the revised v3 hero screen in Figma and its "Screen sizes" note.
  *
  * Waiting on:
  * - #28 mock data services: replace SAMPLE_ROWS and SAMPLE_TODAY with a query.
  * - #33 task view: wire each row and "Start with ..." to the task screen.
  * - Full patient view (J1-B1-c): wire "See all patients".
  */
-
-const DATE_LABEL = new Intl.DateTimeFormat('en-US', {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-})
 
 const route = getRouteApi('/clinic/risk-list')
 
@@ -34,7 +28,6 @@ export function RiskList() {
   const setFilter = (next: RiskListFilter) =>
     void navigate({ search: next === 'all' ? {} : { filter: next }, replace: true })
   const rows = rankRows(SAMPLE_ROWS, today)
-  const first = rows[0]
   const counts: Record<RiskListFilter, number> = {
     all: rows.length,
     new: rows.filter((row) => matchesFilter(row, 'new', today)).length,
@@ -48,29 +41,23 @@ export function RiskList() {
 
   return (
     <section className="mx-auto max-w-344 px-4 py-6 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-title font-semibold text-balance">Today’s risk list</h1>
+          <h1 className="text-title font-semibold text-balance">Today’s calls</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {DATE_LABEL.format(new Date(today))}. Updated 6:00 am from Sharesource (simulated)
+            {formatDay(today)}. Ranked by risk, then by days left on the 5-day clock
           </p>
-          <p className="mt-1">
-            {rows.length} patients flagged for you today, out of a limit of 10 per nurse
+          {/* TODO: this moves to the shared top bar once Grace's v3 layout has it. */}
+          <p className="mt-1 text-meta text-muted-foreground">
+            Updated 6:00 am from Sharesource (simulated)
           </p>
         </div>
-        {first && (
-          // TODO(#33): make this a link to this patient's task. Full width on phones, per the Figma note.
-          <Button forward className="w-full md:w-auto">
-            Start with {first.patient.name}
-          </Button>
-        )}
+        <CallCount rows={rows} flagLimit={SAMPLE_FLAG_LIMIT} />
       </div>
+      <EscalationBanners rows={rows} />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
-        <p className="text-meta text-muted-foreground">
-          Ranked by risk, then by days left on the 5-day clock
-        </p>
       </div>
       <p className="sr-only" aria-live="polite">
         Showing {shown.length} of {rows.length} flagged patients

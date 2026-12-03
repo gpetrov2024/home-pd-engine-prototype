@@ -1,4 +1,5 @@
 import {
+  callProgress,
   clockState,
   matchesFilter,
   nightsSummary,
@@ -64,5 +65,24 @@ describe('risk list URL', () => {
     expect(parseRiskListSearch({ filter: 'overdue' })).toEqual({ filter: 'overdue' })
     expect(parseRiskListSearch({ filter: 'all' })).toEqual({})
     expect(parseRiskListSearch({ filter: 'nonsense' })).toEqual({})
+  })
+})
+
+describe('call count', () => {
+  it('says how many calls are done and what is left', () => {
+    expect(callProgress(SAMPLE_ROWS)).toEqual({
+      headline: '1 of 7 calls done today',
+      detail: '1 no answer, 5 not started',
+    })
+  })
+
+  it('leaves out what is zero, and handles an empty list', () => {
+    const allDone = SAMPLE_ROWS.map((row) => ({
+      ...row,
+      call: { state: 'done' as const, at: '2026-12-01T10:00:00' },
+    }))
+    expect(callProgress(allDone)).toEqual({ headline: '7 of 7 calls done today', detail: null })
+    expect(callProgress([])).toEqual({ headline: 'No calls on your list today', detail: null })
+    expect(callProgress(SAMPLE_ROWS.slice(0, 1)).headline).toBe('0 of 1 call done today')
   })
 })

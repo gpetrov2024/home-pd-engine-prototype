@@ -16,7 +16,12 @@ import { fiveDayStatus } from '@/ui/five-day-clock'
 export interface RiskListRow {
   patient: Pick<Patient, 'id' | 'name' | 'pdStartDate' | 'therapy'>
   score: Pick<RiskScore, 'score' | 'level' | 'reasons' | 'baselineFrom'>
-  task: Pick<Task, 'id' | 'createdOn' | 'suggestedNextStep' | 'status' | 'escalatedTo'>
+  task: Pick<
+    Task,
+    'id' | 'createdOn' | 'suggestedNextStep' | 'status' | 'escalatedOn' | 'escalatedTo'
+  >
+  /** What happened with today's call to this patient. */
+  call: CallStatus
   /**
    * The last 14 nights, oldest first, from each night's Treatment status. null
    * means no data has arrived for that night yet.
@@ -24,6 +29,39 @@ export interface RiskListRow {
   nights: (TreatmentStatus | null)[]
   /** Set when a prescription change reset this patient's baseline (J1-X-b). */
   prescriptionChangedOn?: IsoDate
+}
+
+/**
+ * STAND-IN until call attempts are part of src/contracts (to request from
+ * Grace). The contracts only record one outcome per task, with a date but no
+ * time, and nothing for a call nobody answered. `at` is an ISO date-time.
+ */
+export type CallStatus =
+  { state: 'not-started' } | { state: 'no-answer'; at: string } | { state: 'done'; at: string }
+
+export interface CallProgress {
+  /** "1 of 7 calls done today" */
+  headline: string
+  /** "1 no answer, 5 not started", or null when there is nothing left to say */
+  detail: string | null
+}
+
+/** The call count in the page header, so the nurse sees how far through the day's calls they are. */
+export function callProgress(rows: RiskListRow[]): CallProgress {
+  if (rows.length === 0) return { headline: 'No calls on your list today', detail: null }
+  const count = (state: CallStatus['state']) =>
+    rows.filter((row) => row.call.state === state).length
+  const done = count('done')
+  const parts = [
+    [count('no-answer'), 'no answer'],
+    [count('not-started'), 'not started'],
+  ]
+    .filter(([n]) => Number(n) > 0)
+    .map(([n, label]) => `${n} ${label}`)
+  return {
+    headline: `${done} of ${rows.length} ${rows.length === 1 ? 'call' : 'calls'} done today`,
+    detail: parts.length > 0 ? parts.join(', ') : null,
+  }
 }
 
 const NEW_PATIENT_DAYS = 90

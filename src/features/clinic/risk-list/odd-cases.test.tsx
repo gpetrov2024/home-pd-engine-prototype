@@ -18,6 +18,7 @@ const oddRow: RiskListRow = {
     status: 'open',
     suggestedNextStep: { kind: 'call', text: 'Call to check on the treatment routine' },
   },
+  call: { state: 'not-started' },
   nights: [],
 }
 
