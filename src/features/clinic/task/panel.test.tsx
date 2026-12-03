@@ -94,4 +94,23 @@ describe('patient panel', () => {
     render(<NightsChart nights={[]} />)
     expect(screen.getByText('No treatment data yet')).toBeInTheDocument()
   })
+
+  it('offers Log call and Mark as not at risk under the next step, and Cancel closes the form', async () => {
+    const { row, today } = await flaggedRow(/^Maria/)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    const step = screen.getByRole('region', { name: 'Suggested next step' })
+    fireEvent.click(within(step).getByRole('button', { name: 'Log call' }))
+    expect(screen.getByRole('region', { name: 'Log call' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('region', { name: 'Log call' })).not.toBeInTheDocument()
+    expect(within(step).getByRole('button', { name: 'Mark as not at risk' })).toBeInTheDocument()
+  })
+
+  it('has no actions once today’s call is logged', async () => {
+    const { row, today } = await flaggedRow(/^Maria/)
+    const done: RiskListRow = { ...row, call: { state: 'done', on: today } }
+    withQueries(<PatientPanel row={done} today={today} wide onClose={() => {}} />)
+    expect(screen.queryByRole('button', { name: 'Log call' })).not.toBeInTheDocument()
+    expect(screen.getByText('Done, called today')).toBeInTheDocument()
+  })
 })

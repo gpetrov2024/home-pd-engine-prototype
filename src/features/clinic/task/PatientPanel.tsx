@@ -12,6 +12,7 @@ import { formatDay } from '../risk-list/header-parts'
 import { patientLinkId } from '../risk-list/row-parts'
 import { daysBetween, isNewPatient, patientContext, type RiskListRow } from '../risk-list/rows'
 import { NightsChart } from './NightsChart'
+import { TaskActions } from './TaskActions'
 import { carePartnerLabel } from './text'
 
 /**
@@ -171,7 +172,10 @@ function PanelBody({
       )}
       {detail.data && <PanelDetail row={row} detail={detail.data} />}
 
-      <SuggestedNextStep text={row.task.suggestedNextStep.text} />
+      <SuggestedNextStep text={row.task.suggestedNextStep.text}>
+        {/* Once today's call is logged the task is closed, so there's nothing left to do. */}
+        {row.call.state !== 'done' && <TaskActions key={row.task.id} row={row} />}
+      </SuggestedNextStep>
       <p className="mt-6 text-meta text-muted-foreground">
         The engine suggests. You and the nephrologist decide.
       </p>
@@ -275,15 +279,15 @@ function PanelSection({
   )
 }
 
-/** Last in the panel, right before the action (serial position effect). Worded as a suggestion. */
-function SuggestedNextStep({ text }: { text: string }) {
+/** Last in the panel, right before the actions (serial position effect). Worded as a suggestion. */
+function SuggestedNextStep({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <section aria-labelledby="suggested-next-step" className="mt-6 rounded-xl bg-secondary p-5">
       <h3 id="suggested-next-step" className="text-card-title font-semibold">
         Suggested next step
       </h3>
       <p className="mt-2">{text}</p>
-      {/* #34 adds "Log call" and "Mark as not at risk" here. */}
+      {children}
     </section>
   )
 }
