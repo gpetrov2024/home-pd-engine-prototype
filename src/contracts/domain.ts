@@ -125,6 +125,11 @@ export interface RiskScore {
   reasons: RiskReason[]
   /** True in the first 90 days, when tighter thresholds apply. */
   newPatientThresholds: boolean
+  /**
+   * True when the tighter first-90-day thresholds raised this to medium or high
+   * and the usual thresholds would have left it "ok". Always false after day 90.
+   */
+  flaggedOnlyByNewPatientThresholds: boolean
   /** Start of the window the patient's own baseline is taken from. Moves on a prescription change. */
   baselineFrom: IsoDate
 }

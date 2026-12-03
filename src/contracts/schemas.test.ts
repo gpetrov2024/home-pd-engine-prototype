@@ -40,6 +40,7 @@ const score: RiskScore = {
   level: 'high',
   reasons: [{ code: 'short-treatments', label: '3 short treatments in 7 days' }],
   newPatientThresholds: true,
+  flaggedOnlyByNewPatientThresholds: false,
   baselineFrom: '2026-02-01',
 }
 

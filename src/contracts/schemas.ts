@@ -157,6 +157,7 @@ export const RiskScoreSchema = z.object({
   level: RiskLevelSchema,
   reasons: z.array(RiskReasonSchema).max(3),
   newPatientThresholds: z.boolean(),
+  flaggedOnlyByNewPatientThresholds: z.boolean(),
   baselineFrom: isoDate,
 }) satisfies z.ZodType<RiskScore>
 

@@ -116,6 +116,7 @@ describe('odd rows', () => {
     level: 'ok',
     reasons: [],
     earlyFlag: false,
+    onlyTighterThresholds: false,
   }
   const renderRow = (row: NewPatientRow) =>
     renderAt(
@@ -135,6 +136,14 @@ describe('odd rows', () => {
   it('says when a flagged patient has no reasons', async () => {
     await renderRow({ ...base, level: 'high', earlyFlag: true })
     expect(await screen.findByText('No reasons recorded')).toBeInTheDocument()
+    expect(screen.getByText('Flagged early, first 90 days')).toBeInTheDocument()
+  })
+
+  it('says when only the first-90-day checks raised the flag', async () => {
+    await renderRow({ ...base, level: 'medium', earlyFlag: true, onlyTighterThresholds: true })
+    expect(
+      await screen.findByText('Flagged early by the first-90-day checks only'),
+    ).toBeInTheDocument()
   })
 
   it('says why a patient who left or stopped sharing is no longer scored', async () => {

@@ -52,6 +52,26 @@ describe('scoring rules', () => {
     expect(asEst.reasons).toEqual([])
   })
 
+  it('says when only the tighter thresholds raised the flag', () => {
+    // 2 short nights and 3 drain alarms: medium for a new patient, nothing for an established one.
+    const nights = [
+      ...steady('x', -40, -2),
+      night('x', -1, 'short', 900, 3),
+      night('x', 0, 'short', 900),
+    ]
+    const asNew = scorePatient({ patient: maria, treatments: nights, asOf: day(0) })
+    expect(asNew.level).toBe('medium')
+    expect(asNew.flaggedOnlyByNewPatientThresholds).toBe(true)
+    const asEst = scorePatient({ patient: established, treatments: nights, asOf: day(0) })
+    expect(asEst).toMatchObject({ level: 'ok', flaggedOnlyByNewPatientThresholds: false })
+  })
+
+  it('doesn’t say so when the usual thresholds would have flagged it too', () => {
+    const score = scorePatient({ patient: maria, treatments: mariaNights, asOf: day(1) })
+    expect(score.level).toBe('high')
+    expect(score.flaggedOnlyByNewPatientThresholds).toBe(false)
+  })
+
   it('stops using new-patient thresholds on day 90', () => {
     const p = { ...maria, pdStartDate: day(-90) }
     expect(scorePatient({ patient: p, treatments: [], asOf: day(-1) }).newPatientThresholds).toBe(

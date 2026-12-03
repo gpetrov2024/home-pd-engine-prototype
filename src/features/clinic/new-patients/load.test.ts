@@ -55,6 +55,7 @@ describe('new patients', () => {
       level: 'ok',
       reasons: [],
       earlyFlag: false,
+      onlyTighterThresholds: false,
       ...extra,
     })
     const sorted = sortNewPatients([
