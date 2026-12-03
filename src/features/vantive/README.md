@@ -1,6 +1,6 @@
 # Vantive supply and travel (owner: Davin)
 
-Vantive specialist console: the receiving end of reorders and travel orders.
+Vantive specialist console: the receiving end of reorders and travel orders. `/vantive` opens on travel orders.
 
 **Modules planned (from the PRD and Miro board):** Incoming pre-filled travel orders, delivery tracking.
 

@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { VantiveHome } from '@/features/vantive/home/VantiveHome'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-// Keep route files thin: they only connect a URL to a screen in src/features.
-export const Route = createFileRoute('/vantive/')({ component: VantiveHome })
+// The Vantive console opens on its travel orders queue.
+export const Route = createFileRoute('/vantive/')({
+  beforeLoad: () => {
+    throw redirect({ to: '/vantive/travel-orders' })
+  },
+})
