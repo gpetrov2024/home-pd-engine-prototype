@@ -88,7 +88,7 @@ describe('new patients page', () => {
     const omar = (await screen.findByRole('heading', { name: 'Omar F.' })).closest('li')
     if (!omar) throw new Error('No row for Omar F.')
     expect(within(omar).getByText(/Not scored yet/)).toBeInTheDocument()
-    expect(within(omar).queryByText(/Early flag/)).toBeNull()
+    expect(within(omar).queryByText(/Flagged early/)).toBeNull()
   })
 
   it('shows Omar F.’s early flag in words, with his day, risk and reasons together', async () => {
@@ -98,7 +98,7 @@ describe('new patients page', () => {
     const omar = within(stage).getByRole('heading', { name: 'Omar F.' }).closest('li')
     if (!omar) throw new Error('No row for Omar F.')
     expect(within(omar).getByText('Day 28 of 90')).toBeInTheDocument()
-    expect(within(omar).getByText('Early flag, new-patient thresholds')).toBeInTheDocument()
+    expect(within(omar).getByText('Flagged early, first 90 days')).toBeInTheDocument()
     expect(within(omar).getByText('High risk')).toBeInTheDocument()
     expect(within(omar).getByRole('link', { name: 'Open Omar F.' })).toHaveAttribute(
       'href',
@@ -124,12 +124,17 @@ describe('odd rows', () => {
       </ul>,
     )
 
-  it('wraps a long name and says when there are no reasons', async () => {
+  it('wraps a long name and says when nothing is flagged', async () => {
     await renderRow(base)
     expect(await screen.findByRole('heading', { name: base.name })).toHaveClass('break-words')
     expect(screen.getByText('Day 0 of 90')).toBeInTheDocument()
-    expect(screen.getByText('No reasons recorded')).toBeInTheDocument()
+    expect(screen.getByText('Nothing flagged so far')).toBeInTheDocument()
     expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('says when a flagged patient has no reasons', async () => {
+    await renderRow({ ...base, level: 'high', earlyFlag: true })
+    expect(await screen.findByText('No reasons recorded')).toBeInTheDocument()
   })
 
   it('says why a patient who left or stopped sharing is no longer scored', async () => {

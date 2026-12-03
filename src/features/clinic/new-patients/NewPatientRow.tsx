@@ -3,11 +3,11 @@ import { Flag } from 'lucide-react'
 import { Button } from '@/ui/button'
 import { RiskBadge } from '@/ui/risk-badge'
 import type { NewPatientRow as Row } from './load'
-import { dayText, statusText } from './text'
+import { dayText, EARLY_FLAG_LABEL, statusText } from './text'
 
 /**
  * One new patient. The day count, risk and reasons sit together in one row
- * (Law of Proximity), and an early flag is a word and an icon, not just a color.
+ * (Law of Proximity), and an early flag is words and an icon, not just a color.
  */
 export function NewPatientItem({ row }: { row: Row }) {
   const status = statusText(row)
@@ -35,7 +35,7 @@ export function NewPatientItem({ row }: { row: Row }) {
                 strokeWidth={1.75}
                 className="size-4 shrink-0 text-risk-high"
               />
-              Early flag, new-patient thresholds
+              {EARLY_FLAG_LABEL}
             </p>
           )}
         </div>

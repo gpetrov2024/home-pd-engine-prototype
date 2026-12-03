@@ -14,7 +14,7 @@ export interface NewPatientRow {
   level: RiskLevel | null
   /** The top reasons, at most 3. */
   reasons: string[]
-  /** Flagged under the tighter new-patient thresholds (J2-B2-a), with a task open. */
+  /** Flagged in the first 90 days, scored with the tighter thresholds (J2-B2-a), with a task open. */
   earlyFlag: boolean
 }
 
