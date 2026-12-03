@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
 import { Button } from '@/ui/button'
 import { RiskCards } from './RiskCards'
@@ -25,9 +25,14 @@ const DATE_LABEL = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+const route = getRouteApi('/clinic/risk-list')
+
 export function RiskList() {
   const today = SAMPLE_TODAY
-  const [filter, setFilter] = useState<RiskListFilter>('all')
+  const { filter = 'all' } = route.useSearch()
+  const navigate = route.useNavigate()
+  const setFilter = (next: RiskListFilter) =>
+    void navigate({ search: next === 'all' ? {} : { filter: next }, replace: true })
   const rows = rankRows(SAMPLE_ROWS, today)
   const first = rows[0]
   const counts: Record<RiskListFilter, number> = {
@@ -39,13 +44,13 @@ export function RiskList() {
   const shown: RankedRow[] = rows
     .map((row, i) => ({ row, rank: i + 1 }))
     .filter(({ row }) => matchesFilter(row, filter, today))
-  const emptyMessage = `No flagged patients match "${FILTER_LABEL[filter]}" today.`
+  const emptyMessage = `No flagged patients match “${FILTER_LABEL[filter]}” today`
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8">
+    <section className="mx-auto max-w-344 px-4 py-6 md:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[28px] leading-tight font-semibold">Today's risk list</h1>
+          <h1 className="text-title font-semibold text-balance">Today’s risk list</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {DATE_LABEL.format(new Date(today))}. Updated 6:00 am from Sharesource (simulated)
           </p>
@@ -63,7 +68,7 @@ export function RiskList() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-muted-foreground">
           Ranked by risk, then by days left on the 5-day clock
         </p>
       </div>
@@ -80,9 +85,13 @@ export function RiskList() {
           <RiskTable shown={shown} today={today} emptyMessage={emptyMessage} />
         </div>
 
-        <div className="flex flex-col gap-x-10 gap-y-2 border-t px-4 py-5 text-sm md:flex-row md:flex-wrap md:items-center">
+        <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-4 text-sm md:flex-row md:flex-wrap md:items-center">
           <p className="flex items-start gap-2">
-            <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-risk-ok" />
+            <CircleCheck
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="mt-0.5 size-4 shrink-0 text-risk-ok"
+            />
             {SAMPLE_NOT_FLAGGED.count} patients are on track today and not flagged, including{' '}
             {SAMPLE_NOT_FLAGGED.example}
           </p>
@@ -93,7 +102,7 @@ export function RiskList() {
         </div>
       </div>
 
-      <p className="mt-6 text-xs text-muted-foreground">
+      <p className="mt-6 text-meta text-muted-foreground">
         Risk comes from remote monitoring data (simulated). Every next step is a suggestion. The
         care team decides.
       </p>

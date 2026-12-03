@@ -26,16 +26,14 @@ export function RiskCards({
   return (
     <ol aria-label="Flagged patients, ranked by risk" className="divide-y">
       {shown.map(({ row, rank }) => (
-        <li key={row.task.id} className="space-y-4 px-4 py-5 text-sm">
+        <li key={row.task.id} className="space-y-4 p-4 text-sm">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
             <div className="min-w-0">
-              <h2 className="text-base font-medium break-words">
+              <h2 className="text-card-title font-semibold break-words">
                 <span className="mr-2 font-normal text-muted-foreground">{rank}</span>
                 {row.patient.name}
               </h2>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
-                {patientContext(row, today)}
-              </p>
+              <p className="mt-1 text-meta text-muted-foreground">{patientContext(row, today)}</p>
             </div>
             <RiskBadge level={row.score.level} />
           </div>
@@ -45,17 +43,17 @@ export function RiskCards({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[13px] text-muted-foreground">Last 14 nights</p>
+            <p className="mb-1 text-meta text-muted-foreground">Last 14 nights</p>
             <NightStrip nights={row.nights} />
           </div>
 
           <div>
-            <p className="text-[13px] text-muted-foreground">Suggested next step</p>
+            <p className="text-meta text-muted-foreground">Suggested next step</p>
             <p>{row.task.suggestedNextStep.text}</p>
           </div>
 
           <div>
-            <p className="text-[13px] text-muted-foreground">5-day clock</p>
+            <p className="text-meta text-muted-foreground">5-day clock</p>
             <RowClock row={row} today={today} />
           </div>
 

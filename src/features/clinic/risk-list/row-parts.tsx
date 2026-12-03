@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { Button } from '@/ui/button'
 import type { IsoDate } from '@/contracts/domain'
 import { FiveDayClock } from '@/ui/five-day-clock'
 import type { RiskListRow } from './rows'
@@ -18,7 +19,7 @@ export function ReasonsList({ row }: { row: RiskListRow }) {
     return <p className="text-muted-foreground">No reasons recorded</p>
   }
   return (
-    <ul aria-label="Why it was flagged" className="space-y-1.5">
+    <ul aria-label="Why it was flagged" className="space-y-1">
       {row.score.reasons.slice(0, 3).map((reason) => (
         <li key={reason.code}>{reason.label}</li>
       ))}
@@ -35,7 +36,7 @@ export function RowClock({ row, today }: { row: RiskListRow; today: IsoDate }) {
     <div className="flex flex-col gap-1">
       <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
       {row.task.status === 'escalated' && (
-        <p className="text-xs text-muted-foreground">Sent to the clinic manager</p>
+        <p className="text-meta text-muted-foreground">Sent to the clinic manager</p>
       )}
     </div>
   )
@@ -44,12 +45,9 @@ export function RowClock({ row, today }: { row: RiskListRow; today: IsoDate }) {
 /** The row's arrow on wide screens. TODO(#33): go to this patient's task. */
 export function OpenTaskArrow({ row }: { row: RiskListRow }) {
   return (
-    <button
-      type="button"
-      className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-    >
-      <ChevronRight aria-hidden="true" className="size-5" />
-      <span className="sr-only">Open {row.patient.name}'s task</span>
-    </button>
+    <Button size="icon" variant="quiet">
+      <ChevronRight aria-hidden="true" strokeWidth={1.75} />
+      <span className="sr-only">Open {row.patient.name}’s task</span>
+    </Button>
   )
 }

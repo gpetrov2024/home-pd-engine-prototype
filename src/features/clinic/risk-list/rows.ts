@@ -100,6 +100,15 @@ export const FILTER_LABEL: Record<RiskListFilter, string> = {
   overdue: 'Overdue',
 }
 
+/** The filter lives in the URL (?filter=overdue), so a presenter can link straight to it. */
+export interface RiskListSearch {
+  filter?: Exclude<RiskListFilter, 'all'>
+}
+
+export function parseRiskListSearch(search: Record<string, unknown>): RiskListSearch {
+  return search.filter === 'new' || search.filter === 'overdue' ? { filter: search.filter } : {}
+}
+
 /** J1-B1-b: narrow the list to new patients or to tasks past the 5-day clock. */
 export function matchesFilter(row: RiskListRow, filter: RiskListFilter, today: IsoDate): boolean {
   if (filter === 'new') return isNewPatient(row, today)

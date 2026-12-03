@@ -11,24 +11,24 @@ import { nightsSummary } from './rows'
 const BAR: Record<TreatmentStatus, string> = {
   complete: 'h-5 bg-risk-ok',
   short: 'h-2.5 bg-risk-medium',
-  skipped: 'h-[3px] bg-risk-high',
+  skipped: 'h-1 bg-risk-high',
 }
 
 export function NightStrip({ nights }: { nights: (TreatmentStatus | null)[] }) {
   return (
     <div>
-      <div aria-hidden="true" className="flex h-5 items-end gap-[3px]">
+      <div aria-hidden="true" className="flex h-5 items-end gap-0.5">
         {nights.map((night, i) => (
           <span
             key={i}
             className={cn(
-              'w-2 shrink-0 rounded-[2px]',
+              'w-2 shrink-0 rounded-xs',
               night ? BAR[night] : 'h-5 border border-dashed border-border',
             )}
           />
         ))}
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">{nightsSummary(nights)}</p>
+      <p className="mt-1 text-meta text-muted-foreground">{nightsSummary(nights)}</p>
     </div>
   )
 }

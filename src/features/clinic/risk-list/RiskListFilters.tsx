@@ -19,7 +19,7 @@ export function RiskListFilters({
         {FILTERS.map((filter) => (
           <label
             key={filter}
-            className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[15px] font-bold hover:bg-accent has-checked:bg-selected has-checked:text-selected-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring"
+            className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-control text-[0.9375rem] font-bold hover:bg-accent has-checked:bg-selected has-checked:text-selected-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
           >
             <input
               type="radio"

@@ -1,4 +1,11 @@
-import { clockState, matchesFilter, nightsSummary, patientContext, rankRows } from './rows'
+import {
+  clockState,
+  matchesFilter,
+  nightsSummary,
+  parseRiskListSearch,
+  patientContext,
+  rankRows,
+} from './rows'
 import { SAMPLE_ROWS, SAMPLE_TODAY } from './sample-rows'
 
 const byName = (name: string) => {
@@ -49,5 +56,13 @@ describe('risk list rows', () => {
     expect(nightsSummary(byName('Jamal R.').nights)).toBe(
       '13 complete, last night not received yet',
     )
+  })
+})
+
+describe('risk list URL', () => {
+  it('reads only known filters from the URL', () => {
+    expect(parseRiskListSearch({ filter: 'overdue' })).toEqual({ filter: 'overdue' })
+    expect(parseRiskListSearch({ filter: 'all' })).toEqual({})
+    expect(parseRiskListSearch({ filter: 'nonsense' })).toEqual({})
   })
 })
