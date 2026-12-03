@@ -16,8 +16,6 @@ import { carePartnerLabel } from './text'
 
 /**
  * The patient's task (J1-B2-a, #33), from the revised v3 hero screen.
- * From 1280px up it sits beside the list. Below that it slides in over the
- * list, and Esc, the close button or a tap outside closes it.
  * Owner: Theo.
  */
 export function PatientPanel({
@@ -32,15 +30,65 @@ export function PatientPanel({
   onClose: () => void
 }) {
   const titleId = `patient-panel-${row.patient.id}`
-  const body = <PanelBody row={row} today={today} titleId={titleId} inDialog={!wide} />
+  return (
+    <PanelFrame
+      wide={wide}
+      titleId={titleId}
+      focusBackId={patientLinkId(row.patient.id)}
+      onClose={onClose}
+    >
+      <PanelBody row={row} today={today} titleId={titleId} inDialog={!wide} />
+    </PanelFrame>
+  )
+}
 
+/**
+ * When ?patient= names someone who isn't on today's list: an old link, a
+ * typo, or a patient whose task closed. Says so and offers a way back.
+ */
+export function MissingPatientPanel({ wide, onClose }: { wide: boolean; onClose: () => void }) {
+  const titleId = 'patient-panel-missing'
+  return (
+    <PanelFrame wide={wide} titleId={titleId} onClose={onClose}>
+      <PanelTitle id={titleId} inDialog={!wide}>
+        Not on today’s calls
+      </PanelTitle>
+      <p className="mt-2 text-sm text-muted-foreground">
+        This patient has no open task today. Their call may already be logged, or the link may be
+        out of date.
+      </p>
+      <Button variant="secondary" className="mt-4" onClick={onClose}>
+        {wide ? 'Show the top patient' : 'Back to today’s calls'}
+      </Button>
+    </PanelFrame>
+  )
+}
+
+/**
+ * From 1280px up the panel sits beside the list. Below that it slides in over
+ * the list, and Esc, the close button or a tap outside closes it.
+ */
+function PanelFrame({
+  wide,
+  titleId,
+  focusBackId,
+  onClose,
+  children,
+}: {
+  wide: boolean
+  titleId: string
+  /** Where focus goes when the sliding panel closes. */
+  focusBackId?: string
+  onClose: () => void
+  children: ReactNode
+}) {
   if (wide) {
     return (
       <aside
         aria-labelledby={titleId}
         className="sticky top-6 self-start rounded-xl border bg-card p-6"
       >
-        {body}
+        {children}
       </aside>
     )
   }
@@ -52,10 +100,10 @@ export function PatientPanel({
           aria-describedby={undefined}
           // Back to the patient's name, so keyboard users keep their place in the list.
           onCloseAutoFocus={(e) => {
+            if (!focusBackId) return
             e.preventDefault()
             // Wait a frame, since the list redraws when the URL drops ?patient.
-            const id = patientLinkId(row.patient.id)
-            requestAnimationFrame(() => document.getElementById(id)?.focus())
+            requestAnimationFrame(() => document.getElementById(focusBackId)?.focus())
           }}
           className="fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto bg-popover p-6 pt-4 text-foreground shadow-overlay"
         >
@@ -66,7 +114,7 @@ export function PatientPanel({
               </Button>
             </Dialog.Close>
           </div>
-          {body}
+          {children}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -107,8 +155,8 @@ function PanelBody({
       )}
 
       {detail.isPending && (
-        <div className="mt-6 border-t pt-6">
-          <LoadingState lines={8} />
+        <div className="mt-6">
+          <PanelSkeleton />
         </div>
       )}
       {detail.isError && (
@@ -184,6 +232,26 @@ function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail 
         <NightsChart nights={detail.nights} />
       </PanelSection>
     </>
+  )
+}
+
+/** Grey blocks in the shape of the contact, reasons and nights sections. */
+function PanelSkeleton() {
+  return (
+    <LoadingState>
+      {[2, 3].map((lines, i) => (
+        <div key={i} className="flex flex-col gap-2 border-t pt-6 pb-2">
+          <div className="h-5 w-32 rounded-lg bg-muted" />
+          {Array.from({ length: lines }, (_, j) => (
+            <div key={j} className="h-4 w-3/4 rounded-lg bg-muted" />
+          ))}
+        </div>
+      ))}
+      <div className="flex flex-col gap-2 border-t pt-6">
+        <div className="h-5 w-32 rounded-lg bg-muted" />
+        <div className="h-28 w-full rounded-lg bg-muted" />
+      </div>
+    </LoadingState>
   )
 }
 

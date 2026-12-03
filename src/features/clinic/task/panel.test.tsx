@@ -1,0 +1,97 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import type { ReactNode } from 'react'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { emit } from '@/engine/events'
+import { useSimulation } from '@/engine/simulation'
+import { handlers as dynamics } from '@/mocks/handlers/dynamics'
+import { handlers as fabric } from '@/mocks/handlers/fabric'
+import { loadRiskList } from '../risk-list/load'
+import type { RiskListRow } from '../risk-list/rows'
+import { NightsChart } from './NightsChart'
+import { MissingPatientPanel, PatientPanel } from './PatientPanel'
+
+const server = setupServer(...fabric, ...dynamics)
+
+beforeAll(() => {
+  server.listen()
+  // The mock API calls relative paths, which Node's fetch can't resolve on its own.
+  const mockedFetch = globalThis.fetch
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+    mockedFetch(typeof input === 'string' ? new URL(input, window.location.origin) : input, init),
+  )
+})
+afterEach(() => server.resetHandlers())
+afterAll(() => {
+  vi.unstubAllGlobals()
+  server.close()
+})
+beforeEach(() => emit('demo.reset', {}))
+
+function withQueries(ui: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+}
+
+async function flaggedRow(name: RegExp): Promise<{ row: RiskListRow; today: string }> {
+  useSimulation.getState().advanceOneNight()
+  const { rows, today } = await loadRiskList()
+  const row = rows.find((r) => name.test(r.patient.name))
+  if (!row) throw new Error(`No flagged row for ${name}`)
+  return { row, today }
+}
+
+describe('patient panel', () => {
+  it('shows Maria’s contact, reasons, nights and the suggested next step', async () => {
+    const { row, today } = await flaggedRow(/^Maria/)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    expect(screen.getByRole('heading', { level: 2, name: row.patient.name })).toBeInTheDocument()
+    expect(await screen.findByText('J. Burnham, daughter')).toBeInTheDocument()
+    const reasons = screen
+      .getByRole('heading', { name: 'Why they were flagged' })
+      .closest('section')
+    if (!reasons) throw new Error('no reasons section')
+    expect(within(reasons).getAllByRole('listitem').length).toBeGreaterThan(0)
+    expect(screen.getByText(/complete.*Data from Sharesource \(simulated\)/)).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: /hours treated/ })).toBeInTheDocument()
+    const step = screen.getByRole('region', { name: 'Suggested next step' })
+    expect(step).toHaveTextContent(row.task.suggestedNextStep.text)
+  })
+
+  it('says the details didn’t load, and keeps the next step', async () => {
+    const { row, today } = await flaggedRow(/^Maria/)
+    server.use(http.get('/api/fabric/patients/:id', () => new HttpResponse(null, { status: 500 })))
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('This patient’s details didn’t load')
+    expect(screen.getByRole('region', { name: 'Suggested next step' })).toBeInTheDocument()
+  })
+
+  it('wraps a very long name instead of cutting it off', async () => {
+    const { row, today } = await flaggedRow(/^Maria/)
+    const long = 'Maximiliana Alexandrovna Featherstonehaugh-Worthington G.'
+    withQueries(
+      <PatientPanel
+        row={{ ...row, patient: { ...row.patient, name: long } }}
+        today={today}
+        wide
+        onClose={() => {}}
+      />,
+    )
+    expect(screen.getByRole('heading', { level: 2, name: long })).toHaveClass('break-words')
+  })
+
+  it('says when the patient in the link isn’t on today’s list', () => {
+    const onClose = vi.fn()
+    withQueries(<MissingPatientPanel wide onClose={onClose} />)
+    expect(screen.getByRole('heading', { name: 'Not on today’s calls' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show the top patient' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('says when there are no nights yet', () => {
+    render(<NightsChart nights={[]} />)
+    expect(screen.getByText('No treatment data yet')).toBeInTheDocument()
+  })
+})

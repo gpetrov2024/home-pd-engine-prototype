@@ -14,7 +14,7 @@ import { CallCount, EscalationBanners, formatDay } from './header-parts'
 import { listSituation, loadRiskList, type RiskListData } from './load'
 import { NoCalls, WorklistSkeleton } from './list-states'
 import { FLAG_LIMIT } from './staff'
-import { PatientPanel } from '../task/PatientPanel'
+import { MissingPatientPanel, PatientPanel } from '../task/PatientPanel'
 import { useMediaQuery, WIDE_SCREEN } from '../task/use-media-query'
 
 /**
@@ -187,8 +187,10 @@ function RiskListView({ data }: { data: RiskListData }) {
                 </Button>
               </div>
             </div>
-            {selectedRow && (
+            {selectedRow ? (
               <PatientPanel row={selectedRow} today={today} wide={wide} onClose={closePanel} />
+            ) : (
+              selectedId && <MissingPatientPanel wide={wide} onClose={closePanel} />
             )}
           </div>
         </>
