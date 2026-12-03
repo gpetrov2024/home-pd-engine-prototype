@@ -41,7 +41,7 @@ import {
  */
 
 /** Screens of MyPD not built yet open the "coming later" page (src/routes/patient/$screen.tsx). */
-type Screen = 'check-in' | 'care-partner' | 'trip'
+type Screen = 'check-in' | 'care-team' | 'trip'
 
 export function PatientHome({ preview }: { preview?: PreviewState }) {
   const { patientId, isCarePartner, today } = useMyPDAccount()
@@ -306,13 +306,13 @@ function MoreLinks({ data, isCarePartner }: { data: HomeSummary; isCarePartner: 
             title: `${carePartnerLabel(carePartner)} sees your updates`,
             detail: `Your ${carePartner.relationship.toLowerCase()} gets delivery and trip alerts`,
             Icon: UserRoundCheck,
-            screen: 'care-partner',
+            screen: 'care-team',
           }
         : {
             title: 'Add someone to help',
             detail: 'A family member or friend can get delivery and trip alerts',
             Icon: UserRoundCheck,
-            screen: 'care-partner',
+            screen: 'care-team',
           },
     )
   }
@@ -329,9 +329,11 @@ function MoreLinks({ data, isCarePartner }: { data: HomeSummary; isCarePartner: 
       {rows.map(({ title, detail, Icon, screen }) => (
         <li key={screen} className="border-b border-border last:border-b-0">
           <Link
-            {...(screen === 'trip' && !isCarePartner
-              ? { to: '/patient/trip' as const }
-              : { to: '/patient/$screen' as const, params: { screen } })}
+            {...(screen === 'care-team'
+              ? { to: '/patient/care-team' as const }
+              : screen === 'trip' && !isCarePartner
+                ? { to: '/patient/trip' as const }
+                : { to: '/patient/$screen' as const, params: { screen } })}
             className={cn('flex min-h-[72px] items-center gap-3.5 rounded-lg py-[18px]', FOCUS)}
           >
             <Icon {...ICON} className="size-5 shrink-0 text-foreground" />

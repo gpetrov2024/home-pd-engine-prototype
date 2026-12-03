@@ -44,6 +44,8 @@ const REFRESH_ON: EventName[] = [
   'prescription.changed',
   'patient.exited',
   'consent.withdrawn',
+  // Shown in the patient panel.
+  'carePartner.changed',
   'demo.reset',
 ]
 

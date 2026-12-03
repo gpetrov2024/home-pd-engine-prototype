@@ -30,8 +30,17 @@ export function today(): SimClock {
   return { day, date }
 }
 
+/** The seed patient, with any care partner change made in MyPD. */
+function withCarePartner(patient: Patient): Patient {
+  const { carePartners } = useMockServer.getState()
+  if (!(patient.id in carePartners)) return patient
+  const { carePartner: _seed, ...rest } = patient
+  const changed = carePartners[patient.id]
+  return changed ? { ...rest, carePartner: changed } : rest
+}
+
 export function allPatients(): Patient[] {
-  return seedEngineData.patients()
+  return seedEngineData.patients().map(withCarePartner)
 }
 
 export function findPatient(id: Id): Patient | undefined {

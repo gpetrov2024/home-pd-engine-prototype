@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { addDays, format, parseISO } from 'date-fns'
 import type {
+  CarePartner,
   Consent,
   DeliveryWindow,
   Id,
@@ -12,7 +13,7 @@ import type {
   Trip,
   Address,
 } from '@/contracts/domain'
-import { on } from '@/engine/events'
+import { emit, on } from '@/engine/events'
 import {
   consents as seedConsents,
   DELIVERY_DAYS,
@@ -24,9 +25,9 @@ import {
 
 /**
  * MYPD MOCK SERVER STATE (owner: Dylan). What the simulated systems remember
- * after a patient changes something: sharing choices (simulated Purview) and
- * supply orders (simulated JD Edwards) and trip requests (simulated Global
- * Travel Club).
+ * after a patient changes something: sharing choices (simulated Purview),
+ * their care partner, supply orders (simulated JD Edwards) and trip requests
+ * (simulated Global Travel Club).
  *
  * Only the MyPD mock API handlers read and write this. Screens go through the
  * API, like they would with a real backend. Kept in sessionStorage so it
@@ -41,9 +42,17 @@ interface MyPDServerState {
   nextOrder: number
   /** Trips requested in MyPD during the demo. */
   trips: Trip[]
+  /** Care partners added or removed in the demo, by patient id. null means removed. */
+  carePartners: Record<Id, CarePartner | null>
 }
 
-const initial: MyPDServerState = { consents: {}, orders: [], nextOrder: 1, trips: [] }
+const initial: MyPDServerState = {
+  consents: {},
+  orders: [],
+  nextOrder: 1,
+  trips: [],
+  carePartners: {},
+}
 
 export const useMyPDServer = create<MyPDServerState>()(
   persist(() => initial, {
@@ -65,6 +74,32 @@ on('trip.approved', ({ tripId }) => {
     ),
   }))
 })
+
+/** The patient's care partner: any change in the demo, else the seed. */
+export function currentCarePartner(patientId: Id): CarePartner | undefined {
+  const { carePartners } = useMyPDServer.getState()
+  if (patientId in carePartners) return carePartners[patientId] ?? undefined
+  return patients.find((p) => p.id === patientId)?.carePartner
+}
+
+/**
+ * Adds or changes the care partner (J2-B1-d). Adding one is the patient's
+ * consent to share with them, so sharing turns on. Removing one turns it off.
+ */
+export function saveCarePartner(
+  patientId: Id,
+  carePartner: CarePartner | null,
+  date: IsoDate,
+): Consent | undefined {
+  if (!patients.some((p) => p.id === patientId)) return undefined
+  useMyPDServer.setState((s) => ({
+    carePartners: { ...s.carePartners, [patientId]: carePartner },
+  }))
+  const consent = saveConsent(patientId, { shareWithCarePartner: carePartner !== null }, date)
+  // The clinic, the Vantive console and Under the hood show the care partner too.
+  emit('carePartner.changed', { patientId, carePartner, date })
+  return consent
+}
 
 /** The patient's current sharing choices: any change in the demo, else the seed. */
 export function currentConsent(patientId: Id): Consent | undefined {

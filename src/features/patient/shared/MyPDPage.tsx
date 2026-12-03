@@ -16,7 +16,7 @@ import { FOCUS, ICON } from './styles'
 
 export type MyPDTab = 'home' | 'treatments' | 'supplies' | 'care-team'
 
-/** Screens not built yet open the "coming later" page (src/routes/patient/$screen.tsx). */
+/** Treatments is not built yet, so it opens the "coming later" page (src/routes/patient/$screen.tsx). */
 const TABS: readonly { id: MyPDTab; label: string; Icon: LucideIcon }[] = [
   { id: 'home', label: 'Home', Icon: House },
   { id: 'treatments', label: 'Treatments', Icon: Moon },
@@ -97,13 +97,14 @@ function TabLink({
   children: ReactNode
 }) {
   const ariaCurrent = id === current ? ('page' as const) : undefined
-  if (id === 'home' || id === 'supplies') {
+  if (id !== 'treatments') {
+    const to = {
+      home: '/patient',
+      supplies: '/patient/supplies',
+      'care-team': '/patient/care-team',
+    } as const
     return (
-      <Link
-        to={id === 'home' ? '/patient' : '/patient/supplies'}
-        aria-current={ariaCurrent}
-        className={cn(className, FOCUS)}
-      >
+      <Link to={to[id]} aria-current={ariaCurrent} className={cn(className, FOCUS)}>
         {children}
       </Link>
     )
