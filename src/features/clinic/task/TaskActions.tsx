@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Button } from '@/ui/button'
 import type { RiskListRow } from '../risk-list/rows'
+import { DismissForm } from './DismissForm'
 import { LogCallForm } from './LogCallForm'
 
 /**
@@ -47,12 +48,7 @@ export function TaskActions({ row }: { row: RiskListRow }) {
       {mode === 'log' ? (
         <LogCallForm row={row} onCancel={() => cancel('log')} onSaved={() => {}} />
       ) : (
-        // Step 3 of #34 adds the reason field here.
-        <div className="mt-4">
-          <Button variant="secondary" onClick={() => cancel(mode)}>
-            Cancel
-          </Button>
-        </div>
+        <DismissForm row={row} onCancel={() => cancel('dismiss')} onSaved={() => {}} />
       )}
     </section>
   )

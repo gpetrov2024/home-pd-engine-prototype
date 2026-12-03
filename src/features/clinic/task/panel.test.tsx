@@ -131,4 +131,23 @@ describe('patient panel', () => {
       expect(rows.find((r) => r.patient.id === row.patient.id)?.call.state).toBe('done')
     })
   })
+
+  it('dismisses Robert as not at risk with a reason, which takes him off the list', async () => {
+    const { row, today } = await flaggedRow(/^Robert/)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    const step = screen.getByRole('region', { name: 'Suggested next step' })
+    fireEvent.click(within(step).getByRole('button', { name: 'Mark as not at risk' }))
+    const form = screen.getByRole('region', { name: 'Mark as not at risk' })
+    const save = within(form).getByRole('button', { name: 'Mark as not at risk' })
+    fireEvent.click(save)
+    const field = within(form).getByLabelText('Why isn’t this patient at risk?')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field).toHaveAccessibleDescription(/Add a short reason/)
+    fireEvent.change(field, { target: { value: 'On holiday, treating as planned' } })
+    fireEvent.click(save)
+    await waitFor(async () => {
+      const { rows } = await loadRiskList()
+      expect(rows.some((r) => r.patient.id === row.patient.id)).toBe(false)
+    })
+  })
 })
