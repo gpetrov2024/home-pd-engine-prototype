@@ -1,9 +1,9 @@
 ---
 # DESIGN TOKENS (machine-readable). Assigned to Grace. Filled in by the team after the
-# Vantive brand audit and the Figma hero screens. Colors are set; the rest is TODO.
+# Vantive brand audit and the design direction in .claude/skills/vantive-ui.
 # When this changes, update src/index.css to match.
 name: Home PD Retention Engine
-version: 0.2.0-draft
+version: 0.3.0
 colors:
   # Brand primitives, audited from vantive.com on 2026-11-28 (see section 1)
   palette-plum: '#72256b'
@@ -25,7 +25,7 @@ colors:
   input: '#6f8a7c'
   primary: '#72256b' # plum = act here. Buttons, links, focus, selection
   primary-hover: '#490a4d'
-  primary-foreground: '#ffffff'
+  primary-foreground: '#fffaeb' # cream label on plum, as vantive.com does
   ring: '#72256b'
   secondary: '#f0f7f3'
   secondary-foreground: '#142128'
@@ -97,12 +97,22 @@ colors-dark:
   destructive: '#f4a196'
   destructive-foreground: '#142128'
 typography:
-  font-family: TODO # closest free Google Font if Vantive's typeface is licensed
-  scale: TODO # e.g. 12 / 14 / 16 / 20 / 24 / 32
+  font-family: Archivo # free grotesque closest to Acumin (Vantive's licensed text face)
+  font-family-control: Inter # weight 700, buttons and links, as vantive.com does
+  scale: 13 / 14 / 16 / 17 / 20 / 28 / 32
+  weights: 400 / 500 / 600 # 700 only in buttons
 spacing:
-  base: TODO # e.g. 4px grid
-radius: TODO
-shadow: TODO
+  base: 4px
+  steps: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64
+radius:
+  control: 8px # inputs, badges, tags
+  card: 12px
+  dialog: 16px
+  button: 9999px # the pill is reserved for things you can press
+shadow:
+  button: '0 2px 4px rgb(48 10 45 / 0.33)'
+  button-hover: '0 8px 8px rgb(48 10 45 / 0.33)'
+  overlay: '0 8px 24px rgb(48 10 45 / 0.2)' # popovers, menus, dialogs. Cards stay flat
 breakpoints:
   # Every screen must fit all widths from min to wide. The other values are the
   # widths each area is designed at first.
@@ -118,9 +128,10 @@ app's code is built from. Claude Code reads it at the start of every session,
 so a design decision made in Figma only reaches the code after it has been
 written down here.
 
-Status: sections 1 and 2 (brand and color) are filled in. The other sections
-are still prompts. The team fills them in after the Figma hero screens are
-complete, and deletes each prompt as its section is written.
+Status: every section is filled in. The fuller design direction, with the
+reasons behind each rule, is the `vantive-ui` skill in
+`.claude/skills/vantive-ui/SKILL.md`. If the two disagree, fix whichever is
+wrong in the same pull request.
 
 ## 1. Brand foundation
 
@@ -266,7 +277,7 @@ control edges need 3:1.
 | `muted-foreground` on `background`        | 9.3:1  | Secondary text                             |
 | `muted-foreground` on `muted`             | 8.6:1  | Text on sage panels                        |
 | `primary` on `background`                 | 9.6:1  | Links, focus ring                          |
-| `primary-foreground` on `primary`         | 9.6:1  | Primary button                             |
+| `primary-foreground` on `primary`         | 9.2:1  | Primary button                             |
 | `primary` on `muted`                      | 8.8:1  | Links on sage panels                       |
 | `brand-foreground` on `brand`             | 8.5:1  | Forest header                              |
 | `chrome-foreground` on `chrome`           | 15.8:1 | Dark chrome text                           |
@@ -316,27 +327,89 @@ selected items use `selected-foreground`, not plum.
 
 ## 3. Typography
 
-_Prompt: Font family, size scale, weights, line heights. Which size is used for
-what (page title, section heading, body, caption, table)._
+Archivo for all text, the free grotesque closest to Vantive's Acumin. Inter Bold
+for buttons and links, as vantive.com does. Both load from Google Fonts in
+`index.html`, with system sans-serif as the fallback.
+
+| Role         | Size / line | Weight | Tailwind                          | Use                            |
+| ------------ | ----------- | ------ | --------------------------------- | ------------------------------ |
+| Display      | 32 / 38     | 600    | `text-display`                    | Patient status line only       |
+| Page title   | 28 / 34     | 600    | `text-title`                      | One `h1` per screen            |
+| Section      | 20 / 28     | 600    | `text-section`                    | `h2`                           |
+| Card title   | 17 / 24     | 600    | `text-card-title`                 | `h3`, card and panel headings  |
+| Body         | 16 / 24     | 400    | `text-base`                       | Patient body is never below 16 |
+| Table, dense | 14 / 20     | 400    | `text-sm`                         | Clinic, console, presenter     |
+| Meta         | 13 / 18     | 400    | `text-meta text-muted-foreground` | Desktop only                   |
+
+- Weights 400, 500 and 600. 700 only in buttons.
+- Display and page title use `-0.02em` tracking (built into the tokens).
+- Sentence case everywhere. No uppercase tracked labels.
+- Numbers that line up or change use `tabular-nums`.
+- Running text is 65ch wide at most. Headings use `text-balance`.
 
 ## 4. Layout and spacing
 
-_Prompt: Grid, spacing scale, page widths. Every screen must fit any width from
-320px to a large desktop without sideways scrolling. The patient app is designed
-phone-first (390px), and the clinic, Vantive and presenter screens are designed
-desktop-first (1440px). Describe how layouts adjust between those widths, for
-example which content stacks, wraps or collapses._
+- 4px grid. Steps: 4, 8, 12, 16, 24, 32, 48, 64 (Tailwind 1, 2, 3, 4, 6, 8,
+  12, 16). No one-off values.
+- Space inside a group is smaller than space between groups. Text sits at
+  least 12px in from the edge of any card, row or panel.
+- Radii: controls, inputs, badges and tags 8px (`rounded-lg`), cards 12px
+  (`rounded-xl`), dialogs 16px (`rounded-2xl`), buttons full pill
+  (`rounded-full`). Only things you can press are pills.
+- Group with space and hairline dividers. Not every block needs a bordered card.
+
+| Area                       | Designed at | Page padding            | Content width |
+| -------------------------- | ----------- | ----------------------- | ------------- |
+| Patient                    | 390px       | 20px                    | 560px max     |
+| Clinic, Vantive, presenter | 1440px      | 32px (16px below 768px) | 1376px max    |
+
+How layouts adjust between 320px and a large desktop:
+
+- **Patient:** one column at every width. Above 768px the column centers at
+  560px; nothing else changes.
+- **Tools:** the side rail collapses to a top menu button below 1024px. Two-pane
+  layouts (list and detail) stack below 1024px, list first. Tables scroll inside
+  their own container from 768px to 1024px and turn into one card per row below
+  768px, keeping the column order.
+- Text wraps, never truncates without a way to see the whole value. Flex
+  children get `min-w-0`. Nothing scrolls sideways at 320px.
 
 ## 5. Components
 
-_Prompt: For each shared component (button, input, card, table, badge, alert,
-dialog, navigation), its variants and when to use each. Note which shadcn/ui
-component it's built on._
+Shared components live in `src/ui/`. Use them; don't build your own version.
+Need a variant? Build it in your feature folder and open a "Shared component
+request" issue.
+
+| Component                                  | File                        | Use                                                                                                                                                                                                                     |
+| ------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                                   | `src/ui/button.tsx`         | Variants `primary` (one per view), `secondary`, `quiet`, `destructive`, `chrome`. Sizes `lg` (52px, patient and sign-in) and `md` (44px, tools, default). `icon` is a 44px circle. `forward` adds the trailing chevrons |
+| `RiskBadge`                                | `src/ui/risk-badge.tsx`     | A patient's risk level: icon, text label and color together                                                                                                                                                             |
+| `FiveDayClock`                             | `src/ui/five-day-clock.tsx` | Time left on a task before it escalates to the clinic manager                                                                                                                                                           |
+| `PhaseTag`                                 | `src/ui/phase-tag.tsx`      | v1, Phase 2 or Phase 3 tag. Shows only when the presenter turns phase labels on                                                                                                                                         |
+| `SimulatedTag`                             | `src/ui/simulated-tag.tsx`  | Marks a Microsoft or Vantive system, or data, as simulated                                                                                                                                                              |
+| `LoadingState`, `EmptyState`, `ErrorState` | `src/ui/states.tsx`         | The three non-normal states of any screen or panel (section 6)                                                                                                                                                          |
+
+Buttons are built on shadcn/ui `button`. Add other shadcn/ui primitives
+(input, dialog, table) to `src/ui/` through Grace, restyled to these tokens.
 
 ## 6. States
 
-_Prompt: How loading, empty, error, success and "simulated/sync delay" states
-look and read. Every screen must design all of them._
+Every screen and panel designs all of these:
+
+- **Loading:** a skeleton shaped like the real content, so nothing shifts when
+  data arrives. Mock APIs add a short `delay()` so this state is real.
+- **Empty:** says what will appear here and when ("No open tasks. New flags show
+  up here each morning").
+- **Error:** what happened, what is safe, what to do, plus a "Try again" button.
+  Never blame the user. Example: "We couldn't load treatments. Nothing was lost.
+  Try again in a moment."
+- **Success:** confirm in place, in words ("Task closed"). No toasts that vanish
+  before they're read.
+- **Simulated or sync delay:** cream `simulated` surface with the `SimulatedTag`,
+  and plain words about the delay ("Last synced from the cycler (simulated) 2
+  hours ago").
+- **Edge cases:** long names wrap, a missing care partner has its own line,
+  values out of range are labeled, 200% zoom still works.
 
 ## 7. Data display
 
@@ -344,21 +417,57 @@ Chart colors are set: risk follows section 2, and charts of a patient's own
 trends use forest `#105742` for the main line, with sage `#cddfd7` for ranges
 and gridlines. Red, amber and plum are never chart series colors.
 
-_Prompt (still open): Risk badge layout, trend chart labels, tables, the
-5-day clock, phase tags._
+- **Risk badge:** 8px radius (not a pill), the risk `-surface` fill, a 1px border
+  and text in the risk color, a 16px icon (triangle alert, circle alert, circle
+  check), then "High risk", "Medium risk" or "On track" at 14px medium. The
+  `plain` style drops the box, for rows on a tinted surface. Never color alone.
+- **5-day clock:** "Day 3 of 5" next to five 10 by 4px segments, filled up to
+  today in `foreground`. Days 4 and 5 turn amber (`risk-medium`); past day 5
+  every segment is red (`risk-high`) and the text reads "Overdue by 1 day".
+- **Phase tag:** neutral `muted` tag reading "v1", "Phase 2" or "Phase 3".
+- **Tables:** fixed columns, numbers right aligned and tabular, empty cells keep
+  their column, one card per row on a phone.
+- **Change names its comparison:** "Fluid removal down 20% vs. her first 2
+  weeks", never "down 20%". One big number per screen at most.
+- **Trend charts:** label the line directly, name the unit on the axis, mark the
+  patient's own baseline as a sage range.
 
 ## 8. Content and tone
 
-_Prompt: Voice for patients (plain language, calm, roughly 6th to 8th grade
-reading level, no blame) versus clinicians (precise, scannable). Words we always
-use and never use. Recommendations are worded as suggestions._
+Voices come from `PRODUCT.md`.
+
+- **Patients and care partners:** plain words at a 6th to 8th grade level,
+  calm, no blame. Talk to "you". Short sentences.
+- **Clinic and Vantive staff:** precise and scannable. Lead with the patient and
+  the reason, then the suggested next step.
+- Every recommendation is a suggestion: "Suggested next step". The nurse and
+  nephrologist decide.
+- Sentence case, no exclamation marks, no trailing periods on labels or buttons.
+- Units in words with a non-breaking space ("5&nbsp;L"). Dates as "Tue, Mar 3".
+- Never use "·" as a separator. Use a line break, a comma or a new column.
+- Never: seamless, unlock, elevate, empower, effortless, journey, "AI-powered".
+- Every Microsoft or Vantive system is named with "(simulated)".
 
 ## 9. Accessibility minimums
 
-_Prompt: WCAG AA contrast, 44px tap targets on patient screens, focus states,
-keyboard use, labels, never color alone._
+- WCAG AA contrast: the pairs in section 2 are the allowed ones.
+- Every control is at least 44px tall, with 8px between targets.
+- Focus: a 2px `ring` with a 2px offset on `:focus-visible` (`chrome-ring` on
+  dark chrome). Sticky headers never cover the focused control.
+- Keyboard: every flow works with Tab, Shift+Tab, Enter, Space and Escape. Every
+  control is a `<button>` or a link.
+- Every input has a visible label. Errors sit under the field and are linked with
+  `aria-describedby`.
+- Never color alone: risk, status and errors always have text.
+- Status that changes during the demo is announced once in a polite live region.
+- Never disable zoom.
 
 ## 10. Motion
 
-_Prompt: When things animate (a new flag arriving, a task closing) and how
-fast. Respect reduced-motion settings._
+- One curve: `cubic-bezier(0.23, 1, 0.32, 1)` (`ease-brand`). Press 160ms,
+  menus 200ms, sheets 320ms.
+- Animate only `transform` and `opacity`, never `transition: all`.
+- Only a change the user caused animates: a task closing slides out over 200ms;
+  a new flag fades in once. Lists and numbers don't animate when they load.
+- No pulse, glow or shimmer on anything that isn't live.
+- `prefers-reduced-motion`: keep fades and color changes, drop movement.

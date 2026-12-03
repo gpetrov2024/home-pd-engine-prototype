@@ -2,48 +2,64 @@ import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 import { Slot } from 'radix-ui'
+import { VantiveChevrons } from './brand'
 
+/**
+ * BUTTON (DESIGN.md section 5, vantive-ui skill section 3)
+ *
+ * Pill shape means pressable. One `primary` per view. 44px is the smallest
+ * size. Disabled is a muted fill, never opacity alone: put a line of text
+ * nearby saying why.
+ */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-2 font-control font-bold whitespace-nowrap transition-[background-color,border-color,box-shadow,transform] duration-160 ease-brand outline-none select-none active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        primary:
+          'border-primary bg-primary text-primary-foreground shadow-button hover:border-primary-hover hover:bg-primary-hover hover:shadow-button-hover',
+        secondary: 'border-input bg-background text-primary hover:bg-accent',
+        quiet: 'border-transparent bg-transparent text-primary hover:bg-accent',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20',
-        outline:
-          'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-selected',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'border-destructive bg-destructive text-destructive-foreground hover:brightness-90',
+        chrome:
+          'border-chrome-foreground bg-chrome-foreground text-chrome hover:border-chrome-muted hover:bg-chrome-muted focus-visible:ring-chrome-ring focus-visible:ring-offset-chrome',
       },
       size: {
-        default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-        xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
-        lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
-        icon: 'size-9',
-        'icon-xs': "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-8',
-        'icon-lg': 'size-10',
+        lg: "h-13 px-6 text-base [&_svg:not([class*='size-'])]:size-5",
+        md: "h-11 px-5 text-[0.9375rem] [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-11 border-transparent bg-accent text-foreground shadow-none hover:border-transparent hover:bg-selected hover:shadow-none [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
-      variant: 'default',
-      size: 'default',
+      variant: 'primary',
+      size: 'md',
     },
   },
 )
 
+/** Forward chevrons that step right one at a time on hover (mouse devices only). */
+function ForwardMark() {
+  return (
+    <span data-slot="forward-mark" className="inline-flex">
+      <VantiveChevrons className="h-3 w-[33px] transition-transform duration-160 ease-brand [@media(hover:hover)]:group-hover/button:translate-x-0.5" />
+    </span>
+  )
+}
+
 function Button({
   className,
-  variant = 'default',
-  size = 'default',
+  variant = 'primary',
+  size = 'md',
   asChild = false,
+  forward = false,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /** Adds the trailing chevrons. Use on actions that move the user forward. */
+    forward?: boolean
   }) {
   const Comp = asChild ? Slot.Root : 'button'
 
@@ -52,9 +68,18 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn('group/button', buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {forward && !asChild ? (
+        <>
+          {children}
+          <ForwardMark />
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 
