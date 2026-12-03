@@ -1,5 +1,7 @@
 import { delay, http, HttpResponse } from 'msw'
-import { consents, patients, supplyForecast, treatmentsByPatient } from '@/mocks/seed'
+import { patients, supplyForecast, treatmentsByPatient } from '@/mocks/seed'
+import { CARE_TEAM_PHONE } from '../shared/phone'
+import { currentConsent } from '../shared/server'
 import type { HomeSummary } from './api'
 
 /**
@@ -11,8 +13,6 @@ import type { HomeSummary } from './api'
  */
 
 const NIGHTS_SHOWN = 7
-/** Fictional number from the reserved 555-01xx range. */
-const CARE_TEAM_PHONE = '(555) 010-0100'
 
 export const handlers = [
   http.get('/api/mypd/home', async ({ request }) => {
@@ -26,7 +26,7 @@ export const handlers = [
     if (state === 'error') return new HttpResponse(null, { status: 503 })
 
     const patient = patients.find((p) => p.id === patientId)
-    const consent = consents.find((c) => c.patientId === patientId)
+    const consent = currentConsent(patientId)
     if (!patient || !consent || !asOf) return new HttpResponse(null, { status: 404 })
 
     const nights =
