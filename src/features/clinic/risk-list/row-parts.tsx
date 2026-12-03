@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { IsoDate } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { FiveDayClock } from '@/ui/five-day-clock'
@@ -5,6 +6,9 @@ import { escalatedToLabel } from './header-parts'
 import { patientContext, reasonLines, type RiskListRow } from './rows'
 
 /** One patient in the worklist (revised v3 hero screen). */
+
+/** The id of a patient's name link, so focus can go back to it when their panel closes. */
+export const patientLinkId = (patientId: string) => `patient-link-${patientId}`
 
 export interface RankedRow {
   row: RiskListRow
@@ -54,10 +58,21 @@ export function RowStatus({ row, today }: { row: RiskListRow; today: IsoDate }) 
   )
 }
 
-export function WorklistRow({ row, rank, today }: RankedRow & { today: IsoDate }) {
+export function WorklistRow({
+  row,
+  rank,
+  today,
+  selected,
+}: RankedRow & { today: IsoDate; selected: boolean }) {
   const done = row.call.state === 'done'
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-3 px-4 py-4 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:gap-x-4">
+    <li
+      className={cn(
+        // The name's link covers the whole row, so the row is one big target.
+        'relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-3 px-4 py-4 hover:bg-accent/50 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:gap-x-4',
+        selected && 'bg-accent/50 outline-2 -outline-offset-2 outline-primary',
+      )}
+    >
       <span
         className={cn('text-section font-medium tabular-nums', done && 'text-muted-foreground')}
       >
@@ -65,14 +80,21 @@ export function WorklistRow({ row, rank, today }: RankedRow & { today: IsoDate }
       </span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          {/* TODO(#33): make the name a link that opens this patient's panel. */}
           <h3
             className={cn(
               'text-card-title font-semibold break-words',
               done && 'text-muted-foreground',
             )}
           >
-            {row.patient.name}
+            <Link
+              to="/clinic/risk-list"
+              search={(prev) => ({ ...prev, patient: row.patient.id })}
+              id={patientLinkId(row.patient.id)}
+              aria-current={selected ? 'true' : undefined}
+              className="rounded-sm after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {row.patient.name}
+            </Link>
           </h3>
           <span className="text-meta whitespace-nowrap text-muted-foreground">
             {patientContext(row, today)}

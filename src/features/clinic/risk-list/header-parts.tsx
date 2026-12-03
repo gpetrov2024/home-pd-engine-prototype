@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { ArrowUpFromLine } from 'lucide-react'
 import type { IsoDate } from '@/contracts/domain'
 import { Button } from '@/ui/button'
@@ -58,8 +59,14 @@ export function EscalationBanners({ rows }: { rows: RiskListRow[] }) {
                 {when}.
               </p>
             </div>
-            {/* TODO(#33): make this a link to this patient's task. */}
-            <Button variant="quiet">Open {row.patient.name}</Button>
+            <Button variant="quiet" asChild>
+              <Link
+                to="/clinic/risk-list"
+                search={(prev) => ({ ...prev, patient: row.patient.id })}
+              >
+                Open {row.patient.name}
+              </Link>
+            </Button>
           </li>
         )
       })}

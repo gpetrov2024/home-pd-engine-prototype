@@ -126,6 +126,8 @@ export const FILTER_LABEL: Record<RiskListFilter, string> = {
 export interface RiskListSearch {
   filter?: Exclude<RiskListFilter, 'all'>
   state?: PreviewState
+  /** The patient whose panel is open (#33), e.g. "p-maria". */
+  patient?: string
 }
 
 const PREVIEW_STATES: readonly PreviewState[] = ['loading', 'empty', 'error']
@@ -135,6 +137,9 @@ export function parseRiskListSearch(search: Record<string, unknown>): RiskListSe
   if (search.filter === 'new' || search.filter === 'overdue') result.filter = search.filter
   const state = PREVIEW_STATES.find((s) => s === search.state)
   if (state) result.state = state
+  if (typeof search.patient === 'string' && search.patient.length > 0) {
+    result.patient = search.patient
+  }
   return result
 }
 

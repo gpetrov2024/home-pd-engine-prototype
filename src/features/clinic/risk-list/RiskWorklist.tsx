@@ -13,10 +13,13 @@ export function RiskWorklist({
   shown,
   today,
   emptyMessage,
+  selectedId,
 }: {
   shown: RankedRow[]
   today: IsoDate
   emptyMessage: string
+  /** The patient whose panel is open, if any. */
+  selectedId?: string
 }) {
   if (shown.length === 0) {
     return <p className="px-4 py-8 text-center text-sm text-muted-foreground">{emptyMessage}</p>
@@ -40,7 +43,13 @@ export function RiskWorklist({
             </h2>
             <ol className="divide-y">
               {group.map(({ row, rank }) => (
-                <WorklistRow key={row.task.id} row={row} rank={rank} today={today} />
+                <WorklistRow
+                  key={row.task.id}
+                  row={row}
+                  rank={rank}
+                  today={today}
+                  selected={row.patient.id === selectedId}
+                />
               ))}
             </ol>
           </section>

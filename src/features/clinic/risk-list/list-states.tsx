@@ -4,7 +4,7 @@ import type { ListSituation } from './load'
 /** Loading and empty versions of the worklist card (revised v3 hero screen). */
 
 function Bar({ className }: { className: string }) {
-  return <div className={`h-4 rounded-lg bg-muted ${className}`} />
+  return <div className={`h-4 rounded-lg bg-secondary ${className}`} />
 }
 
 /** Grey blocks in the shape of the filters and the first rows, so nothing jumps when they load. */
@@ -13,9 +13,9 @@ export function WorklistSkeleton() {
     <div className="mt-6 overflow-hidden rounded-xl border bg-card">
       <LoadingState>
         <div className="flex gap-2 px-2 pt-3">
-          <div className="h-11 w-16 rounded-full bg-muted" />
-          <div className="h-11 w-32 rounded-full bg-muted" />
-          <div className="h-11 w-24 rounded-full bg-muted" />
+          <div className="h-11 w-16 rounded-full bg-secondary" />
+          <div className="h-11 w-32 rounded-full bg-secondary" />
+          <div className="h-11 w-24 rounded-full bg-secondary" />
         </div>
         <div className="px-4 pt-4">
           <Bar className="w-24" />
