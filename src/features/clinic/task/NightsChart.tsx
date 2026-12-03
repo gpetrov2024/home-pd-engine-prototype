@@ -22,7 +22,14 @@ const STATUS_LABEL: Record<Treatment['status'], string> = {
   skipped: 'Skipped',
 }
 
-export function NightsChart({ nights }: { nights: Treatment[] }) {
+export function NightsChart({
+  nights,
+  changedOn,
+}: {
+  nights: Treatment[]
+  /** J1-X-b: the first night on a new prescription, marked with a line when it's in view. */
+  changedOn?: string | null
+}) {
   const shown = nights.slice(-SHOWN_NIGHTS)
   const first = shown[0]
   const last = shown.at(-1)
@@ -44,6 +51,8 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
     .filter(Boolean)
     .join(', ')
   const middle = shown[Math.floor(shown.length / 2)]
+  const changeShown =
+    changedOn && changedOn > first.date && changedOn <= last.date ? changedOn : null
 
   return (
     <figure>
@@ -64,12 +73,17 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
             {shown.map((night) => {
               const value = hours(night.actualMinutes)
               const low = night.status !== 'complete'
+              const newRx = night.date === changeShown
               return (
                 <div
                   key={night.id}
                   title={`${formatDate(night.date)}: ${value} h, ${STATUS_LABEL[night.status].toLowerCase()}`}
-                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+                  className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
                 >
+                  {newRx && (
+                    // The new prescription starts here. The caption says so in words.
+                    <span className="absolute inset-y-0 -left-0.5 border-l-2 border-primary" />
+                  )}
                   {low && (
                     <span className="mb-0.5 text-meta text-risk-medium tabular-nums">{value}</span>
                   )}
@@ -114,6 +128,8 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
       </table>
       <figcaption className="mt-2 text-meta text-muted-foreground">
         {summary}. Data from Sharesource (simulated).
+        {changeShown &&
+          ` The solid line marks the new prescription, from ${formatDate(changeShown)}. Nights before it aren't used for the baseline.`}
       </figcaption>
     </figure>
   )

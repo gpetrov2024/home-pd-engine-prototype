@@ -244,7 +244,7 @@ function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail 
             : undefined
         }
       >
-        <NightsChart nights={detail.nights} />
+        <NightsChart nights={detail.nights} changedOn={resetOn} />
       </PanelSection>
     </>
   )

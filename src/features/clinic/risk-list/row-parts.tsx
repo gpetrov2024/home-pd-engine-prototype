@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { IsoDate } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { FiveDayClock } from '@/ui/five-day-clock'
-import { escalatedToLabel } from './header-parts'
+import { escalatedToLabel, formatDay } from './header-parts'
 import { patientContext, reasonLines, type RiskListRow } from './rows'
 
 /** One patient in the worklist (revised v3 hero screen). */
@@ -33,10 +33,11 @@ export function ReasonLines({ row, done }: { row: RiskListRow; done: boolean }) 
         <p className="text-sm text-muted-foreground">No reasons recorded</p>
       )}
       {also && <p className="text-meta text-muted-foreground">Also: {also}</p>}
-      {baselineReset && (
+      {baselineReset && row.prescriptionChangedOn && (
         // J1-X-b: tells the nurse the baseline moved with the prescription.
         <p className="text-meta text-muted-foreground">
-          Measured against the new baseline after that change
+          Prescription changed {formatDay(row.prescriptionChangedOn)}. Measured against the new
+          baseline since then
         </p>
       )}
     </div>
