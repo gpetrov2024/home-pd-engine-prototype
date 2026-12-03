@@ -77,6 +77,20 @@ describe('trip requests', () => {
     expect(tripsFor('p-maria')).toHaveLength(1)
   })
 
+  it('shows the trip as approved once the nurse approves it', () => {
+    const { trip } = requestTrip({
+      patientId: 'p-maria',
+      label: 'Visiting my sister',
+      destination: homeAddresses['p-maria']!,
+      departOn: '2026-07-10',
+      returnOn: '2026-07-17',
+      nights: 7,
+      placedOn: today,
+    })
+    emit('trip.approved', { tripId: trip.id, patientId: 'p-maria', approvedBy: 'staff-nurse' })
+    expect(findTrip(trip.id)).toMatchObject({ status: 'approved', airlineLetterReady: true })
+  })
+
   it('clears trips on demo reset', () => {
     requestTrip({
       patientId: 'p-maria',

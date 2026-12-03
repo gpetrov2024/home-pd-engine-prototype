@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Address, Trip } from '@/contracts/domain'
-import { emit } from '@/engine/events'
+import { emit, on } from '@/engine/events'
 import { cn } from '@/lib/utils'
 import { VantiveChevrons } from '@/ui/brand'
 import { Button } from '@/ui/button'
@@ -103,6 +103,13 @@ export function TripRequest({ preview }: { preview?: TripPreview }) {
       void queryClient.invalidateQueries({ queryKey: ['mypd-trips'] })
     },
   })
+
+  // The nurse approves in the clinic while this screen may be open.
+  useEffect(
+    () =>
+      on('trip.approved', () => void queryClient.invalidateQueries({ queryKey: ['mypd-trips'] })),
+    [queryClient],
+  )
 
   const data = query.data
   const active = data?.trips.find((t) => t.status !== 'cancelled' && t.returnOn >= today)
