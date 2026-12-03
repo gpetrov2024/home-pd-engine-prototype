@@ -1,12 +1,18 @@
+import { useQuery } from '@tanstack/react-query'
 import { Dialog } from 'radix-ui'
-import { X } from 'lucide-react'
+import { UsersRound, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { IsoDate } from '@/contracts/domain'
+import { fetchPatientDetail, type PatientDetail } from '@/mocks/api'
 import { Button } from '@/ui/button'
 import { FiveDayClock } from '@/ui/five-day-clock'
 import { RiskBadge } from '@/ui/risk-badge'
+import { ErrorState, LoadingState } from '@/ui/states'
+import { formatDay } from '../risk-list/header-parts'
 import { patientLinkId } from '../risk-list/row-parts'
-import { patientContext, type RiskListRow } from '../risk-list/rows'
+import { daysBetween, isNewPatient, patientContext, type RiskListRow } from '../risk-list/rows'
+import { NightsChart } from './NightsChart'
+import { carePartnerLabel } from './text'
 
 /**
  * The patient's task (J1-B2-a, #33), from the revised v3 hero screen.
@@ -78,6 +84,11 @@ function PanelBody({
   titleId: string
   inDialog: boolean
 }) {
+  const detail = useQuery({
+    // Under the risk list's key, so the list's refresh on engine events refreshes this too.
+    queryKey: ['clinic-risk-list', 'patient', row.patient.id],
+    queryFn: () => fetchPatientDetail(row.patient.id),
+  })
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -86,13 +97,136 @@ function PanelBody({
         </PanelTitle>
         <RiskBadge level={row.score.level} />
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{patientContext(row, today)}</p>
-      <div className="mt-2">
-        <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
-      </div>
-      {/* Step 2 of #33 fills in contact, reasons, the last 14 nights and the suggested next step. */}
+      <p className="mt-1 text-sm text-muted-foreground">{panelContext(row, today)}</p>
+      {row.call.state === 'done' ? (
+        <p className="mt-2 text-sm font-medium">Done, called today</p>
+      ) : (
+        <div className="mt-2">
+          <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
+        </div>
+      )}
+
+      {detail.isPending && (
+        <div className="mt-6 border-t pt-6">
+          <LoadingState lines={8} />
+        </div>
+      )}
+      {detail.isError && (
+        <div className="mt-6">
+          <ErrorState
+            title="This patient’s details didn’t load"
+            onRetry={() => void detail.refetch()}
+          >
+            Nothing was changed. The list still shows why they were flagged.
+          </ErrorState>
+        </div>
+      )}
+      {detail.data && <PanelDetail row={row} detail={detail.data} />}
+
+      <SuggestedNextStep text={row.task.suggestedNextStep.text} />
+      <p className="mt-6 text-meta text-muted-foreground">
+        The engine suggests. You and the nephrologist decide.
+      </p>
     </div>
   )
+}
+
+function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail }) {
+  const { carePartner } = detail.row.patient
+  // The reasons as they were when the flag was raised, so they don't change under the nurse.
+  const flag = detail.row.flag ?? detail.flags.at(-1)
+  const reasons = (flag?.reasons ?? row.score.reasons).slice(0, 3)
+  const resetOn = detail.row.baselineResetOn
+  const lastNight = detail.nights.at(-1)
+  return (
+    <>
+      <PanelSection title="Contact">
+        {carePartner ? (
+          <p className="flex items-start gap-2 text-sm">
+            <UsersRound aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
+            <span>
+              {carePartnerLabel(carePartner)}
+              <span className="block text-meta text-muted-foreground">Care partner</span>
+            </span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">No care partner on file</p>
+        )}
+      </PanelSection>
+
+      <PanelSection title="Why they were flagged">
+        {reasons.length > 0 ? (
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {reasons.map((reason) => (
+              <li key={reason.code}>{reason.detail ?? reason.label}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">No reasons recorded</p>
+        )}
+        {resetOn && (
+          // J1-X-b: the baseline moved with the prescription.
+          <p className="mt-3 text-meta text-muted-foreground">
+            Baseline reset after the prescription change on {formatDay(resetOn)}. Nights since then
+            are compared with each other, not with the old prescription.
+          </p>
+        )}
+      </PanelSection>
+
+      <PanelSection
+        title="Last 14 nights"
+        meta={
+          lastNight
+            ? `Hours treated vs. ${Math.round((lastNight.plannedMinutes / 60) * 10) / 10} h prescribed`
+            : undefined
+        }
+      >
+        <NightsChart nights={detail.nights} />
+      </PanelSection>
+    </>
+  )
+}
+
+function PanelSection({
+  title,
+  meta,
+  children,
+}: {
+  title: string
+  meta?: string
+  children: ReactNode
+}) {
+  return (
+    <section className="mt-6 border-t pt-6">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 className="text-card-title font-semibold">{title}</h3>
+        {meta && <p className="text-meta text-muted-foreground">{meta}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Last in the panel, right before the action (serial position effect). Worded as a suggestion. */
+function SuggestedNextStep({ text }: { text: string }) {
+  return (
+    <section aria-labelledby="suggested-next-step" className="mt-6 rounded-xl bg-muted p-5">
+      <h3 id="suggested-next-step" className="text-card-title font-semibold">
+        Suggested next step
+      </h3>
+      <p className="mt-2">{text}</p>
+      {/* #34 adds "Log call" and "Mark as not at risk" here. */}
+    </section>
+  )
+}
+
+/** "New to home PD, day 19 of 90. APD on a cycler overnight." */
+function panelContext(row: RiskListRow, today: IsoDate): string {
+  const days = daysBetween(row.patient.pdStartDate, today)
+  const start = isNewPatient(row, today)
+    ? `New to home PD, day ${days} of 90`
+    : `${patientContext(row, today)}`
+  return `${start}. APD on a cycler overnight.`
 }
 
 /** A heading in the side panel, and the dialog's title when the panel slides in. */
