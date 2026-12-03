@@ -42,6 +42,10 @@ function prescription(key: PersonaKey, fromDay: number, opts: RxOptions = {}): P
   }
 }
 
+/**
+ * Only J. Burnham is named in docs/personas.md. Unnamed care partners use their
+ * relationship as the name, so screens can say "Your wife" instead.
+ */
 interface PersonaSetup {
   key: PersonaKey
   name: string
@@ -73,7 +77,7 @@ const setups: PersonaSetup[] = [
     name: 'Ana P.',
     ageRange: '35–44',
     pdStartDay: -243, // 8 months
-    carePartner: { name: 'Her partner', relationship: 'Partner' },
+    carePartner: { name: 'Partner', relationship: 'Partner' },
     prescription: prescription('ana', -243),
   },
   {
@@ -81,7 +85,7 @@ const setups: PersonaSetup[] = [
     name: 'Tom L.',
     ageRange: '75–84',
     pdStartDay: -730, // 2 years
-    carePartner: { name: 'His wife', relationship: 'Wife' },
+    carePartner: { name: 'Wife', relationship: 'Wife' },
     prescription: prescription('tom', -730, { targetUfMl: 950 }),
   },
   {
@@ -89,7 +93,7 @@ const setups: PersonaSetup[] = [
     name: 'Omar F.',
     ageRange: '25–34',
     pdStartDay: -27, // day 27
-    carePartner: { name: 'His brother', relationship: 'Brother' },
+    carePartner: { name: 'Brother', relationship: 'Brother' },
     prescription: prescription('omar', -27),
   },
   {
@@ -97,7 +101,7 @@ const setups: PersonaSetup[] = [
     name: 'Dev S.',
     ageRange: '45–54',
     pdStartDay: -42, // day 42
-    carePartner: { name: 'His wife', relationship: 'Wife' },
+    carePartner: { name: 'Wife', relationship: 'Wife' },
     // Prescription changed on day 35 of PD (demo day -7). See previousPrescriptions.
     prescription: prescription('dev', -7, { version: 2, fillVolumeMl: 2300 }),
   },
@@ -106,7 +110,7 @@ const setups: PersonaSetup[] = [
     name: 'Lena W.',
     ageRange: '25–34',
     pdStartDay: -8, // day 8
-    carePartner: { name: 'Her roommate', relationship: 'Roommate' },
+    carePartner: { name: 'Roommate', relationship: 'Roommate' },
     prescription: prescription('lena', -8),
   },
   {
@@ -114,7 +118,7 @@ const setups: PersonaSetup[] = [
     name: 'Jamal R.',
     ageRange: '45–54',
     pdStartDay: -63, // day 63
-    carePartner: { name: 'His sister', relationship: 'Sister' },
+    carePartner: { name: 'Sister', relationship: 'Sister' },
     prescription: prescription('jamal', -63),
   },
   {
@@ -122,7 +126,7 @@ const setups: PersonaSetup[] = [
     name: 'Ben W.',
     ageRange: '55–64',
     pdStartDay: -85, // day 85, so day 90 is demo day 5
-    carePartner: { name: 'His husband', relationship: 'Husband' },
+    carePartner: { name: 'Husband', relationship: 'Husband' },
     prescription: prescription('ben', -85),
   },
 ]
