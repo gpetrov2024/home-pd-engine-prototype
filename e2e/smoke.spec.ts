@@ -15,6 +15,9 @@ test('a patient cannot open the clinic area', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /^Patient/ }).click()
   await expect(page).toHaveURL(/\/patient/)
+  // MyPD has its own app bar, so the shared header is hidden; the demo banner stays.
+  await expect(page.getByText('Demo environment')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Switch account' })).toHaveCount(0)
   await page.goto('/clinic')
   await expect(page).toHaveURL(/\/patient/)
 })
