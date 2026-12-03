@@ -4,7 +4,8 @@ export default defineModule({
   id: 'clinic-home',
   label: 'Home',
   path: '/clinic',
-  roles: ['pd-nurse', 'clinic-manager', 'transitional-care'],
+  // Only the transitional care nurse sees this page. The others open on Today's calls.
+  roles: ['transitional-care'],
   phase: 'v1',
   owner: 'theo',
   order: 0,
