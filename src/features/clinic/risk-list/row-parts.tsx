@@ -88,6 +88,7 @@ export function WorklistRow({
             )}
           >
             <Link
+              from="/clinic/risk-list"
               to="/clinic/risk-list"
               search={(prev) => ({ ...prev, patient: row.patient.id })}
               id={patientLinkId(row.patient.id)}
