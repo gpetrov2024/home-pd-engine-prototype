@@ -2,7 +2,7 @@ import { delay, HttpResponse } from 'msw'
 import type { z } from 'zod'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { ExitReason, Id } from '@/contracts/domain'
+import type { CarePartner, ExitReason, Id } from '@/contracts/domain'
 import { on } from '@/engine/events'
 import type { PreviewState } from './api'
 
@@ -22,9 +22,11 @@ interface MockServerState {
   exits: ExitReason[]
   /** Patients who placed a reorder in MyPD (from 'reorder.confirmed'). */
   reordered: Id[]
+  /** Care partners changed in MyPD (from 'carePartner.changed'). null means removed. */
+  carePartners: Record<Id, CarePartner | null>
 }
 
-const initial: MockServerState = { failing: {}, exits: [], reordered: [] }
+const initial: MockServerState = { failing: {}, exits: [], reordered: [], carePartners: {} }
 
 export const useMockServer = create<MockServerState>()(
   persist(() => initial, {
@@ -36,6 +38,11 @@ export const useMockServer = create<MockServerState>()(
 on('demo.reset', () => useMockServer.setState(initial, true))
 on('reorder.confirmed', ({ patientId }) =>
   useMockServer.setState((s) => ({ reordered: [...new Set([...s.reordered, patientId])] })),
+)
+on('carePartner.changed', ({ patientId, carePartner }) =>
+  useMockServer.setState((s) => ({
+    carePartners: { ...s.carePartners, [patientId]: carePartner },
+  })),
 )
 
 /** Makes one system fail every request until switched back. */

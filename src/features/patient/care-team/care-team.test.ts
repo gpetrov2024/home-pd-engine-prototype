@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setEngineData } from '@/engine/data'
-import { emit } from '@/engine/events'
+import { emit, on } from '@/engine/events'
 import { seedEngineData } from '@/mocks/seed'
 import { currentCarePartner, currentConsent, saveCarePartner } from '../shared/server'
 import { carePartnerWithRelationship, checkCarePartner, NAME_MAX, savedMessage } from './content'
@@ -76,5 +76,15 @@ describe('care partner text', () => {
     const cp = { name: 'Ana', relationship: 'Friend' }
     expect(savedMessage('added', cp)).toMatch(/^Ana is your care partner now/)
     expect(savedMessage('removed', cp)).toMatch(/^Ana is no longer your care partner/)
+  })
+})
+
+describe('telling the other areas', () => {
+  it('announces a change so the clinic can show it', () => {
+    const heard: unknown[] = []
+    const off = on('carePartner.changed', (payload) => heard.push(payload))
+    saveCarePartner('p-maria', null, '2026-03-02')
+    off()
+    expect(heard).toEqual([{ patientId: 'p-maria', carePartner: null, date: '2026-03-02' }])
   })
 })

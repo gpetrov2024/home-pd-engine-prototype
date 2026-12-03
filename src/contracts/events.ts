@@ -13,6 +13,7 @@
  */
 
 import type {
+  CarePartner,
   ExitReasonCode,
   Id,
   IsoDate,
@@ -37,6 +38,12 @@ export interface EventMap {
   'prescription.changed': { patientId: Id; prescriptionId: Id; effectiveFrom: IsoDate }
   /** The engine stops scoring the patient and closes their open task, as for an exit. */
   'consent.withdrawn': { patientId: Id; date: IsoDate }
+  /**
+   * The patient added, changed or removed their care partner in MyPD (null when
+   * removed). Carries the care partner itself, unlike other events: it has no ID
+   * of its own and MyPD holds the only copy, so there is no record to refetch.
+   */
+  'carePartner.changed': { patientId: Id; carePartner: CarePartner | null; date: IsoDate }
   'reorder.confirmed': { orderId: Id; patientId: Id }
   'trip.requested': { tripId: Id; patientId: Id; orderId: Id }
   'trip.approved': { tripId: Id; patientId: Id; approvedBy: Id }

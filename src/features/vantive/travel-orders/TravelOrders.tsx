@@ -64,6 +64,7 @@ export function TravelOrders({
       on('trip.requested', refresh),
       on('trip.approved', refresh),
       on('reorder.confirmed', refresh),
+      on('carePartner.changed', refresh),
     ]
     return () => offs.forEach((off) => off())
   }, [queryClient])

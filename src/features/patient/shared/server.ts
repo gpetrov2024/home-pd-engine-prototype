@@ -13,7 +13,7 @@ import type {
   Trip,
   Address,
 } from '@/contracts/domain'
-import { on } from '@/engine/events'
+import { emit, on } from '@/engine/events'
 import {
   consents as seedConsents,
   DELIVERY_DAYS,
@@ -95,7 +95,10 @@ export function saveCarePartner(
   useMyPDServer.setState((s) => ({
     carePartners: { ...s.carePartners, [patientId]: carePartner },
   }))
-  return saveConsent(patientId, { shareWithCarePartner: carePartner !== null }, date)
+  const consent = saveConsent(patientId, { shareWithCarePartner: carePartner !== null }, date)
+  // The clinic, the Vantive console and Under the hood show the care partner too.
+  emit('carePartner.changed', { patientId, carePartner, date })
+  return consent
 }
 
 /** The patient's current sharing choices: any change in the demo, else the seed. */

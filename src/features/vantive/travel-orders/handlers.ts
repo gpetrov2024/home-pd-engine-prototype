@@ -7,11 +7,11 @@ import {
   DELIVERY_DAYS,
   mariaTripIdea,
   NURSE_ID,
-  patients,
   staff,
   SUPPLY_ITEMS,
   supplyForecast,
 } from '@/mocks/seed'
+import { findPatient } from '@/mocks/views'
 import { ORDERS_URL, type ConsoleOrder } from './api'
 import { activeBooked, findBooked, type BookedReorder } from './booked'
 import { deliveryDates, deliveryStatus } from './pinpoint'
@@ -63,7 +63,8 @@ function toConsoleOrder(
   trip: Trip | null,
   asOf: IsoDate,
 ): ConsoleOrder {
-  const patient = patients.find((p) => p.id === entry.patientId)
+  // Through the views, so a care partner changed in MyPD shows here too.
+  const patient = findPatient(entry.patientId)
   const bagsPerNight = patient?.prescription.bagsPerNight ?? 0
   const tracking = delivery(order, entry.sentOn, asOf)
   return {
@@ -121,7 +122,7 @@ function fromBooked({ order, sentOn }: BookedReorder, asOf: IsoDate): ConsoleOrd
 function sampleOrder(asOf: IsoDate): ConsoleOrder {
   const idea = mariaTripIdea
   const nights = daysBetween(idea.departOn, idea.returnOn)
-  const bags = patients.find((p) => p.id === idea.patientId)?.prescription.bagsPerNight ?? 3
+  const bags = findPatient(idea.patientId)?.prescription.bagsPerNight ?? 3
   const n = nights + 2
   const order: Order = {
     id: 'order-sample',
