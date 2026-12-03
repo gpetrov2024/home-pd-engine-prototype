@@ -42,11 +42,3 @@ export async function fetchHome(
   if (!res.ok) throw new Error(`MyPD home failed with ${res.status}`)
   return HomeSummarySchema.parse(await res.json())
 }
-
-/** Demo account ids (sign-in screen) to seeded patient ids. The care partner sees Maria G. */
-export function patientIdForAccount(accountId: string | null): Id | null {
-  if (!accountId) return null
-  if (accountId === 'j-burnham') return 'p-maria'
-  const first = accountId.split('-')[0]
-  return first ? `p-${first}` : null
-}
