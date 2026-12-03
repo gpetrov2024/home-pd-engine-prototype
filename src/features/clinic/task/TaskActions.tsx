@@ -12,7 +12,16 @@ import { LogCallForm } from './LogCallForm'
 
 type Mode = 'buttons' | 'log' | 'dismiss'
 
-export function TaskActions({ row }: { row: RiskListRow }) {
+/** What the nurse just saved, so the page can confirm it. */
+export type SavedAction = 'logged' | 'dismissed'
+
+export function TaskActions({
+  row,
+  onSaved,
+}: {
+  row: RiskListRow
+  onSaved: (action: SavedAction) => void
+}) {
   const [mode, setMode] = useState<Mode>('buttons')
   const logButton = useRef<HTMLButtonElement>(null)
   const dismissButton = useRef<HTMLButtonElement>(null)
@@ -46,9 +55,13 @@ export function TaskActions({ row }: { row: RiskListRow }) {
           : `Why ${row.patient.name} isn’t at risk right now.`}
       </p>
       {mode === 'log' ? (
-        <LogCallForm row={row} onCancel={() => cancel('log')} onSaved={() => {}} />
+        <LogCallForm row={row} onCancel={() => cancel('log')} onSaved={() => onSaved('logged')} />
       ) : (
-        <DismissForm row={row} onCancel={() => cancel('dismiss')} onSaved={() => {}} />
+        <DismissForm
+          row={row}
+          onCancel={() => cancel('dismiss')}
+          onSaved={() => onSaved('dismissed')}
+        />
       )}
     </section>
   )

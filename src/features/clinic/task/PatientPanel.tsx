@@ -12,7 +12,7 @@ import { formatDay } from '../risk-list/header-parts'
 import { patientLinkId } from '../risk-list/row-parts'
 import { daysBetween, isNewPatient, patientContext, type RiskListRow } from '../risk-list/rows'
 import { NightsChart } from './NightsChart'
-import { TaskActions } from './TaskActions'
+import { TaskActions, type SavedAction } from './TaskActions'
 import { carePartnerLabel } from './text'
 
 /**
@@ -24,11 +24,14 @@ export function PatientPanel({
   today,
   wide,
   onClose,
+  onSaved,
 }: {
   row: RiskListRow
   today: IsoDate
   wide: boolean
   onClose: () => void
+  /** Called after a call is logged or the flag is dismissed. */
+  onSaved: (action: SavedAction, row: RiskListRow) => void
 }) {
   const titleId = `patient-panel-${row.patient.id}`
   return (
@@ -38,7 +41,13 @@ export function PatientPanel({
       focusBackId={patientLinkId(row.patient.id)}
       onClose={onClose}
     >
-      <PanelBody row={row} today={today} titleId={titleId} inDialog={!wide} />
+      <PanelBody
+        row={row}
+        today={today}
+        titleId={titleId}
+        inDialog={!wide}
+        onSaved={(action) => onSaved(action, row)}
+      />
     </PanelFrame>
   )
 }
@@ -127,11 +136,13 @@ function PanelBody({
   today,
   titleId,
   inDialog,
+  onSaved,
 }: {
   row: RiskListRow
   today: IsoDate
   titleId: string
   inDialog: boolean
+  onSaved: (action: SavedAction) => void
 }) {
   const detail = useQuery({
     // Under the risk list's key, so the list's refresh on engine events refreshes this too.
@@ -174,7 +185,7 @@ function PanelBody({
 
       <SuggestedNextStep text={row.task.suggestedNextStep.text}>
         {/* Once today's call is logged the task is closed, so there's nothing left to do. */}
-        {row.call.state !== 'done' && <TaskActions key={row.task.id} row={row} />}
+        {row.call.state !== 'done' && <TaskActions key={row.task.id} row={row} onSaved={onSaved} />}
       </SuggestedNextStep>
       <p className="mt-6 text-meta text-muted-foreground">
         The engine suggests. You and the nephrologist decide.

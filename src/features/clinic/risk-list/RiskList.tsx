@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EventName } from '@/contracts/events'
 import { on } from '@/engine/events'
 import { Button } from '@/ui/button'
@@ -15,14 +15,17 @@ import { listSituation, loadRiskList, type RiskListData } from './load'
 import { NoCalls, WorklistSkeleton } from './list-states'
 import { FLAG_LIMIT } from './staff'
 import { MissingPatientPanel, PatientPanel } from '../task/PatientPanel'
+import { SavedConfirmation } from '../task/SavedConfirmation'
+import type { SavedAction } from '../task/TaskActions'
+import { savedText } from '../task/text'
 import { useMediaQuery, WIDE_SCREEN } from '../task/use-media-query'
+import type { RiskListRow } from './rows'
 
 /**
  * Today's calls (J1-B1-a ranked list with top reasons, J1-B1-b filters).
  * Owner: Theo. Built from the revised v3 hero screen in Figma and its "Screen sizes" note.
  *
  * Waiting on:
- * - #33 task view: fill in the patient panel (in progress).
  * - Call attempts in src/contracts: replace the stand-in CallStatus.
  * - Full patient view (J1-B1-c): wire "See all patients".
  */
@@ -143,6 +146,21 @@ function RiskListView({ data }: { data: RiskListData }) {
   const closePanel = () =>
     void navigate({ search: (prev) => ({ ...prev, patient: undefined }), replace: true })
 
+  const [saved, setSaved] = useState<string | null>(null)
+  const confirmation = useRef<HTMLDivElement>(null)
+  const onSaved = (action: SavedAction, row: RiskListRow) => {
+    setSaved(savedText(action, row.patient.name))
+    // A dismissed patient leaves the list, and on a phone the list is where the nurse goes
+    // next. On a wide screen a logged call stays open, showing "Done, called today".
+    if (action === 'dismissed' || !wide) closePanel()
+  }
+  useEffect(() => {
+    if (!saved) return
+    // After the panel's own focus handling, which runs a frame after it closes.
+    const id = window.setTimeout(() => confirmation.current?.focus(), 50)
+    return () => window.clearTimeout(id)
+  }, [saved])
+
   return (
     <PageShell
       subtitle={`${formatDay(today)}. Ranked by risk, then by days left on the 5-day clock`}
@@ -157,6 +175,7 @@ function RiskListView({ data }: { data: RiskListData }) {
       {situation === 'flagged' ? (
         <>
           <EscalationBanners rows={rows} />
+          <SavedConfirmation ref={confirmation} message={saved} />
 
           {/* From 1280px up the patient panel sits to the right of the list (revised v3). */}
           <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_32rem]">
@@ -188,7 +207,13 @@ function RiskListView({ data }: { data: RiskListData }) {
               </div>
             </div>
             {selectedRow ? (
-              <PatientPanel row={selectedRow} today={today} wide={wide} onClose={closePanel} />
+              <PatientPanel
+                row={selectedRow}
+                today={today}
+                wide={wide}
+                onClose={closePanel}
+                onSaved={onSaved}
+              />
             ) : (
               selectedId && <MissingPatientPanel wide={wide} onClose={closePanel} />
             )}

@@ -46,7 +46,7 @@ async function flaggedRow(name: RegExp): Promise<{ row: RiskListRow; today: stri
 describe('patient panel', () => {
   it('shows Maria’s contact, reasons, nights and the suggested next step', async () => {
     const { row, today } = await flaggedRow(/^Maria/)
-    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
     expect(screen.getByRole('heading', { level: 2, name: row.patient.name })).toBeInTheDocument()
     expect(await screen.findByText('J. Burnham, daughter')).toBeInTheDocument()
     const reasons = screen
@@ -63,7 +63,7 @@ describe('patient panel', () => {
   it('says the details didn’t load, and keeps the next step', async () => {
     const { row, today } = await flaggedRow(/^Maria/)
     server.use(http.get('/api/fabric/patients/:id', () => new HttpResponse(null, { status: 500 })))
-    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('This patient’s details didn’t load')
     expect(screen.getByRole('region', { name: 'Suggested next step' })).toBeInTheDocument()
   })
@@ -77,6 +77,7 @@ describe('patient panel', () => {
         today={today}
         wide
         onClose={() => {}}
+        onSaved={() => {}}
       />,
     )
     expect(screen.getByRole('heading', { level: 2, name: long })).toHaveClass('break-words')
@@ -97,7 +98,7 @@ describe('patient panel', () => {
 
   it('offers Log call and Mark as not at risk under the next step, and Cancel closes the form', async () => {
     const { row, today } = await flaggedRow(/^Maria/)
-    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
     const step = screen.getByRole('region', { name: 'Suggested next step' })
     fireEvent.click(within(step).getByRole('button', { name: 'Log call' }))
     expect(screen.getByRole('region', { name: 'Log call' })).toBeInTheDocument()
@@ -109,14 +110,16 @@ describe('patient panel', () => {
   it('has no actions once today’s call is logged', async () => {
     const { row, today } = await flaggedRow(/^Maria/)
     const done: RiskListRow = { ...row, call: { state: 'done', on: today } }
-    withQueries(<PatientPanel row={done} today={today} wide onClose={() => {}} />)
+    withQueries(
+      <PatientPanel row={done} today={today} wide onClose={() => {}} onSaved={() => {}} />,
+    )
     expect(screen.queryByRole('button', { name: 'Log call' })).not.toBeInTheDocument()
     expect(screen.getByText('Done, called today')).toBeInTheDocument()
   })
 
   it('logs a call, which closes Maria’s task', async () => {
     const { row, today } = await flaggedRow(/^Maria/)
-    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: 'Log call' }))
     const form = screen.getByRole('region', { name: 'Log call' })
     fireEvent.click(within(form).getByRole('button', { name: /Save and close task/ }))
@@ -134,7 +137,7 @@ describe('patient panel', () => {
 
   it('dismisses Robert as not at risk with a reason, which takes him off the list', async () => {
     const { row, today } = await flaggedRow(/^Robert/)
-    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} onSaved={() => {}} />)
     const step = screen.getByRole('region', { name: 'Suggested next step' })
     fireEvent.click(within(step).getByRole('button', { name: 'Mark as not at risk' }))
     const form = screen.getByRole('region', { name: 'Mark as not at risk' })
