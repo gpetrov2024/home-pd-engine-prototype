@@ -14,13 +14,15 @@ import { CallCount, EscalationBanners, formatDay } from './header-parts'
 import { listSituation, loadRiskList, type RiskListData } from './load'
 import { NoCalls, WorklistSkeleton } from './list-states'
 import { FLAG_LIMIT } from './staff'
+import { PatientPanel } from '../task/PatientPanel'
+import { useMediaQuery, WIDE_SCREEN } from '../task/use-media-query'
 
 /**
  * Today's calls (J1-B1-a ranked list with top reasons, J1-B1-b filters).
  * Owner: Theo. Built from the revised v3 hero screen in Figma and its "Screen sizes" note.
  *
  * Waiting on:
- * - #33 task view: add the patient panel and open it from each row and banner.
+ * - #33 task view: fill in the patient panel (in progress).
  * - Call attempts in src/contracts: replace the stand-in CallStatus.
  * - Full patient view (J1-B1-c): wire "See all patients".
  */
@@ -115,8 +117,9 @@ function PageShell({
 
 function RiskListView({ data }: { data: RiskListData }) {
   const { today, notFlagged } = data
-  const { filter = 'all' } = route.useSearch()
+  const { filter = 'all', patient } = route.useSearch()
   const navigate = route.useNavigate()
+  const wide = useMediaQuery(WIDE_SCREEN)
   const setFilter = (next: RiskListFilter) =>
     void navigate({
       search: (prev) => ({ ...prev, filter: next === 'all' ? undefined : next }),
@@ -134,6 +137,11 @@ function RiskListView({ data }: { data: RiskListData }) {
     .filter(({ row }) => matchesFilter(row, filter, today))
   const emptyMessage = `No flagged patients match “${FILTER_LABEL[filter]}” today`
   const situation = listSituation(data)
+  // On wide screens the top patient's panel is open on arrival, as in v3.
+  const selectedId = patient ?? (wide ? rows[0]?.patient.id : undefined)
+  const selectedRow = rows.find((row) => row.patient.id === selectedId)
+  const closePanel = () =>
+    void navigate({ search: (prev) => ({ ...prev, patient: undefined }), replace: true })
 
   return (
     <PageShell
@@ -150,31 +158,38 @@ function RiskListView({ data }: { data: RiskListData }) {
         <>
           <EscalationBanners rows={rows} />
 
-          {/*
-            TODO(#33): on screens 1280px and wider, Maria's patient panel sits to the right
-            of this list (revised v3). Below 1280px it opens over the list. Until #33 builds
-            it, the list takes the full width.
-          */}
-          <div className="mt-6 overflow-hidden rounded-xl border bg-card">
-            <div className="px-2 pt-3">
-              <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
-            </div>
-            <RiskWorklist shown={shown} today={today} emptyMessage={emptyMessage} />
+          {/* From 1280px up the patient panel sits to the right of the list (revised v3). */}
+          <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_32rem]">
+            <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="px-2 pt-3">
+                <RiskListFilters value={filter} counts={counts} onChange={setFilter} />
+              </div>
+              <RiskWorklist
+                shown={shown}
+                today={today}
+                emptyMessage={emptyMessage}
+                selectedId={selectedRow?.patient.id}
+              />
 
-            <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-start gap-2 pt-2 sm:pt-0">
-                <CircleCheck
-                  aria-hidden="true"
-                  strokeWidth={1.75}
-                  className="mt-0.5 size-4 shrink-0 text-risk-ok"
-                />
-                {notFlagged} {notFlagged === 1 ? 'patient' : 'patients'} on track, not flagged today
-              </p>
-              {/* TODO(J1-B1-c): make this a link to the full patient list once it exists. */}
-              <Button variant="quiet" className="self-start sm:self-auto">
-                See all patients
-              </Button>
+              <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-start gap-2 pt-2 sm:pt-0">
+                  <CircleCheck
+                    aria-hidden="true"
+                    strokeWidth={1.75}
+                    className="mt-0.5 size-4 shrink-0 text-risk-ok"
+                  />
+                  {notFlagged} {notFlagged === 1 ? 'patient' : 'patients'} on track, not flagged
+                  today
+                </p>
+                {/* TODO(J1-B1-c): make this a link to the full patient list once it exists. */}
+                <Button variant="quiet" className="self-start sm:self-auto">
+                  See all patients
+                </Button>
+              </div>
             </div>
+            {selectedRow && (
+              <PatientPanel row={selectedRow} today={today} wide={wide} onClose={closePanel} />
+            )}
           </div>
         </>
       ) : (
