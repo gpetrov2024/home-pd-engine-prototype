@@ -2,7 +2,7 @@
 
 Presenter-only view of the simulated architecture (Sharesource, Fabric, Teams, Power BI, etc.) and demo controls.
 
-**Modules planned (from the PRD and Miro board):** Architecture and data flow, connected systems status, demo controls (simulation clock, scenario triggers), KPI panel.
+**Modules:** `systems/` (#40) is the presenter view at /under-the-hood: demo controls (clock, scenarios from `src/engine/scenarios.ts`, reset, phase labels) and one box per simulated system as each night passes through.
 
 ## How to add a module without touching anyone else's files
 
