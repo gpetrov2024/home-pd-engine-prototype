@@ -99,7 +99,11 @@ export const handlers = [
       () => {
         const exit: ExitReason = { ...parsed.data, date: today().date }
         useMockServer.setState((s) => ({ exits: [...s.exits, exit] }))
-        emit('patient.exited', { patientId: exit.patientId, reason: exit.reason })
+        emit('patient.exited', {
+          patientId: exit.patientId,
+          reason: exit.reason,
+          date: exit.date,
+        })
         return exit
       },
       201,
