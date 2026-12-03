@@ -1,10 +1,10 @@
-import type { Id, Patient, SimClock, SupplyForecast, Task } from '@/contracts/domain'
+import type { Id, Patient, SimClock, StaffMember, SupplyForecast, Task } from '@/contracts/domain'
 import { daysBetween } from '@/engine/clock'
 import { setEngineData } from '@/engine/data'
 import { isNewPatient } from '@/engine/scoring'
 import { useSimulation } from '@/engine/simulation'
 import { useEngine } from '@/engine/store'
-import { previousPrescriptions, seedEngineData } from '@/mocks/seed'
+import { previousPrescriptions, seedEngineData, staff } from '@/mocks/seed'
 import type { RiskListRow, TaskView } from './api'
 import { useMockServer } from './service'
 
@@ -89,4 +89,8 @@ export function taskViews(tasks: Task[]): TaskView[] {
     .map(taskView)
     .filter((v): v is TaskView => v !== undefined)
     .sort((a, b) => a.task.dueOn.localeCompare(b.task.dueOn))
+}
+
+export function allStaff(): StaffMember[] {
+  return [...staff]
 }
