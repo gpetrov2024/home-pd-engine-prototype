@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import type { ReactNode } from 'react'
@@ -112,5 +112,23 @@ describe('patient panel', () => {
     withQueries(<PatientPanel row={done} today={today} wide onClose={() => {}} />)
     expect(screen.queryByRole('button', { name: 'Log call' })).not.toBeInTheDocument()
     expect(screen.getByText('Done, called today')).toBeInTheDocument()
+  })
+
+  it('logs a call, which closes Maria’s task', async () => {
+    const { row, today } = await flaggedRow(/^Maria/)
+    withQueries(<PatientPanel row={row} today={today} wide onClose={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Log call' }))
+    const form = screen.getByRole('region', { name: 'Log call' })
+    fireEvent.click(within(form).getByRole('button', { name: /Save and close task/ }))
+    // Missing answers are named next to their questions, and nothing is saved.
+    expect(within(form).getByText('Choose who you reached, or “No one”.')).toBeInTheDocument()
+    fireEvent.click(within(form).getByLabelText('The patient'))
+    fireEvent.click(within(form).getByLabelText('Back on track'))
+    fireEvent.click(within(form).getByLabelText('Yes'))
+    fireEvent.click(within(form).getByRole('button', { name: /Save and close task/ }))
+    await waitFor(async () => {
+      const { rows } = await loadRiskList()
+      expect(rows.find((r) => r.patient.id === row.patient.id)?.call.state).toBe('done')
+    })
   })
 })

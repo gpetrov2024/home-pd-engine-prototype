@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Button } from '@/ui/button'
 import type { RiskListRow } from '../risk-list/rows'
+import { LogCallForm } from './LogCallForm'
 
 /**
  * "Log call" and "Mark as not at risk" under the suggested next step
@@ -43,12 +44,16 @@ export function TaskActions({ row }: { row: RiskListRow }) {
           ? `What you did for ${row.patient.name} and what happened.`
           : `Why ${row.patient.name} isn’t at risk right now.`}
       </p>
-      {/* Step 2 and 3 of #34 add the form fields here. */}
-      <div className="mt-4">
-        <Button variant="secondary" onClick={() => cancel(mode)}>
-          Cancel
-        </Button>
-      </div>
+      {mode === 'log' ? (
+        <LogCallForm row={row} onCancel={() => cancel('log')} onSaved={() => {}} />
+      ) : (
+        // Step 3 of #34 adds the reason field here.
+        <div className="mt-4">
+          <Button variant="secondary" onClick={() => cancel(mode)}>
+            Cancel
+          </Button>
+        </div>
+      )}
     </section>
   )
 }
