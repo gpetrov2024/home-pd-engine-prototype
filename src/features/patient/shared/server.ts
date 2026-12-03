@@ -9,6 +9,8 @@ import type {
   Order,
   OrderLine,
   SupplyForecast,
+  Trip,
+  Address,
 } from '@/contracts/domain'
 import { on } from '@/engine/events'
 import {
@@ -23,7 +25,8 @@ import {
 /**
  * MYPD MOCK SERVER STATE (owner: Dylan). What the simulated systems remember
  * after a patient changes something: sharing choices (simulated Purview) and
- * supply orders (simulated JD Edwards).
+ * supply orders (simulated JD Edwards) and trip requests (simulated Global
+ * Travel Club).
  *
  * Only the MyPD mock API handlers read and write this. Screens go through the
  * API, like they would with a real backend. Kept in sessionStorage so it
@@ -36,9 +39,11 @@ interface MyPDServerState {
   orders: Order[]
   /** Counter for readable, repeatable ids (order-1, order-2, ...). */
   nextOrder: number
+  /** Trips requested in MyPD during the demo. */
+  trips: Trip[]
 }
 
-const initial: MyPDServerState = { consents: {}, orders: [], nextOrder: 1 }
+const initial: MyPDServerState = { consents: {}, orders: [], nextOrder: 1, trips: [] }
 
 export const useMyPDServer = create<MyPDServerState>()(
   persist(() => initial, {
@@ -155,4 +160,71 @@ export function placeReorder(
 
 export function findOrder(orderId: Id): Order | undefined {
   return useMyPDServer.getState().orders.find((o) => o.id === orderId)
+}
+
+// ---- Trips ----
+
+/** Extra nights of supplies on a trip, in case of a delay. */
+export const TRIP_SPARE_NIGHTS = 2
+
+/** Travel supplies sized from the prescription: every night away plus spares. */
+export function tripSupplies(patientId: Id, nights: number): OrderLine[] {
+  const patient = patients.find((p) => p.id === patientId)
+  const bagsPerNight = patient?.prescription.bagsPerNight ?? 3
+  const n = nights + TRIP_SPARE_NIGHTS
+  return [
+    { ...SUPPLY_ITEMS.bags, quantity: n * bagsPerNight },
+    { ...SUPPLY_ITEMS.cassettes, quantity: n },
+    { ...SUPPLY_ITEMS.drainBags, quantity: n },
+  ]
+}
+
+export function tripsFor(patientId: Id): Trip[] {
+  return useMyPDServer.getState().trips.filter((t) => t.patientId === patientId)
+}
+
+export function findTrip(tripId: Id): Trip | undefined {
+  return useMyPDServer.getState().trips.find((t) => t.id === tripId)
+}
+
+/** Saves the trip and its pre-filled travel order, delivered to the destination before arrival. */
+export function requestTrip(input: {
+  patientId: Id
+  label: string
+  destination: Address
+  departOn: IsoDate
+  returnOn: IsoDate
+  nights: number
+  placedOn: IsoDate
+}): { trip: Trip; order: Order } {
+  const { nextOrder, trips } = useMyPDServer.getState()
+  const tripId = `trip-${trips.length + 1}`
+  const order: Order = {
+    id: `order-${nextOrder}`,
+    patientId: input.patientId,
+    kind: 'travel',
+    lines: tripSupplies(input.patientId, input.nights),
+    placedOn: input.placedOn,
+    deliveryWindow: { date: input.departOn, slot: 'morning' },
+    deliverTo: input.destination,
+    status: 'placed',
+    tripId,
+  }
+  const trip: Trip = {
+    id: tripId,
+    patientId: input.patientId,
+    label: input.label,
+    destination: input.destination,
+    departOn: input.departOn,
+    returnOn: input.returnOn,
+    status: 'requested',
+    orderId: order.id,
+    airlineLetterReady: false,
+  }
+  useMyPDServer.setState((s) => ({
+    orders: [...s.orders, order],
+    nextOrder: s.nextOrder + 1,
+    trips: [...s.trips, trip],
+  }))
+  return { trip, order }
 }

@@ -320,6 +320,7 @@ function MoreLinks({ data, isCarePartner }: { data: HomeSummary; isCarePartner: 
     title: 'Planning a trip?',
     detail: 'You may be able to take treatment with you',
     Icon: Send,
+    // The trip request is the patient's own. A care partner sees the "coming later" page.
     screen: 'trip',
   })
 
@@ -328,8 +329,9 @@ function MoreLinks({ data, isCarePartner }: { data: HomeSummary; isCarePartner: 
       {rows.map(({ title, detail, Icon, screen }) => (
         <li key={screen} className="border-b border-border last:border-b-0">
           <Link
-            to="/patient/$screen"
-            params={{ screen }}
+            {...(screen === 'trip' && !isCarePartner
+              ? { to: '/patient/trip' as const }
+              : { to: '/patient/$screen' as const, params: { screen } })}
             className={cn('flex min-h-[72px] items-center gap-3.5 rounded-lg py-[18px]', FOCUS)}
           >
             <Icon {...ICON} className="size-5 shrink-0 text-foreground" />
