@@ -65,6 +65,8 @@ only simulated data.
   8th grade reading level.
 - Clinic, Vantive and presenter screens: designed desktop-first (1440px), dense but
   scannable, and still usable on a tablet or phone.
-- Accessible: semantic HTML, labels on every input, keyboard usable, risk shown with text
-  as well as color, WCAG AA contrast.
+- Accessible to WCAG 2.2 AA (see DESIGN.md §9): semantic HTML, labels on every input,
+  keyboard usable, focus never hidden behind sticky bars, risk shown with text as well as
+  color, AA contrast. No dragging without a tap alternative, help in the same place on
+  every screen, and never ask for the same information twice in one flow.
 - TypeScript strict, no `any`. Run `pnpm check` before saying the work is done.

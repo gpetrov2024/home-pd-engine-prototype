@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Treatment, TreatmentStatus } from '@/contracts/domain'
-import { carePartnerLabel, initials, nightsSummary, supplySummary, timeAtHome } from './content'
+import { carePartnerLabel, nightsSummary, supplySummary, timeAtHome } from './content'
 
 const night = (status: TreatmentStatus, i: number): Treatment => ({
   id: `t-${i}`,
@@ -74,10 +74,6 @@ describe('MyPD home text', () => {
   it('names care partners only when they have a name', () => {
     expect(carePartnerLabel({ name: 'J. Burnham', relationship: 'Daughter' })).toBe('J. Burnham')
     expect(carePartnerLabel({ name: 'Wife', relationship: 'Wife' })).toBe('Your wife')
-  })
-
-  it('makes initials for the account button', () => {
-    expect(initials('Maria G.')).toBe('MG')
   })
 })
 

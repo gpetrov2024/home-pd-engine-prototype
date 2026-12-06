@@ -47,7 +47,7 @@
   --palette-night-raised: #22363d;
   --palette-night-line: #2e4249;
   --palette-night-selected: #34505a;
-  --palette-sage-mist: #a9b8b0;
+  --palette-sage-mist: #b4c2bb;
 
   /* Surfaces and text */
   --background: #ffffff;
@@ -236,6 +236,16 @@
 }
 
 @layer base {
+  /* WCAG 2.2 Focus Not Obscured (2.4.11): a control scrolled to by Tab stays clear of
+     the sticky Demo environment banner, and on phones of MyPD's fixed tab bar. */
+  html {
+    scroll-padding-top: 3rem;
+  }
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 7rem;
+    }
+  }
   * {
     @apply border-border outline-ring/50;
   }

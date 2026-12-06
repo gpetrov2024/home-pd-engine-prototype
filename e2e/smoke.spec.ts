@@ -1,8 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 // Smoke test: one press on a demo account routes to that role's area, a patient
-// is kept out of the clinic, and the page has no serious accessibility problems. The team extends this into the full demo journey.
+// is kept out of the clinic, The team extends this into the full demo journey. Accessibility
+// checks for every screen are in a11y.spec.ts.
 
 test('sign in as a nurse lands in the clinic area', async ({ page }) => {
   await page.goto('/')
@@ -27,11 +27,4 @@ test('another patient can be chosen', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in as another patient' }).click()
   await page.getByRole('button', { name: /^Tom L\./ }).click()
   await expect(page).toHaveURL(/\/patient/)
-})
-
-test('sign-in page has no serious accessibility violations', async ({ page }) => {
-  await page.goto('/')
-  const results = await new AxeBuilder({ page }).analyze()
-  const serious = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))
-  expect(serious).toEqual([])
 })

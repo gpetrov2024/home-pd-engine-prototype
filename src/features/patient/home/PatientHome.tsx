@@ -65,6 +65,8 @@ export function PatientHome({ preview }: { preview?: PreviewState }) {
         <HomeSkeleton />
       ) : query.isError || patientId === null || !query.data ? (
         <div className="pt-6">
+          {/* The page keeps its heading when the data fails, so the screen still has a name. */}
+          <h1 className="sr-only">Home</h1>
           <ErrorState
             title="We couldn’t load your home screen"
             onRetry={() => void query.refetch()}
@@ -128,7 +130,7 @@ function HomeContent({
   )
 }
 
-/** Whose initials go on the account button: the care partner's own, or the patient's. */
+/** Whose name the account button carries: the care partner's own, or the patient's. */
 function accountName(data: HomeSummary | undefined, isCarePartner: boolean): string | undefined {
   if (!data) return undefined
   return isCarePartner ? data.patient.carePartner?.name : data.patient.name

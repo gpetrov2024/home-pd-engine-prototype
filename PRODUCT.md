@@ -389,8 +389,10 @@ everyday work words, no mission slogans and no promises.
 
 ## Accessibility & Inclusion
 
-- Screens meet WCAG AA contrast, use semantic HTML, label every input and can
-  be used with a keyboard alone.
+- Screens meet WCAG 2.2 AA. That covers the WCAG 2.1 AA level that US health
+  care providers must meet under the HHS Section 504 rule (from May 2027 for
+  organizations with 15 or more employees). Screens use semantic HTML, label
+  every input and can be used with a keyboard alone.
 - Risk is always shown with a text label as well as a color.
 - Every control is at least 44px tall, so it can be tapped on a touch screen.
 - Patient-facing text is written at roughly a 6th to 8th grade reading level.
