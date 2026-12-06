@@ -8,7 +8,8 @@ import { VantiveChevrons } from '@/ui/brand'
 import { Button } from '@/ui/button'
 import { SimulatedTag } from '@/ui/simulated-tag'
 import { EmptyState, ErrorState, LoadingState } from '@/ui/states'
-import { firstName, formatLongDate, supplySummary } from '../home/content'
+import { firstName, supplySummary } from '../home/content'
+import { SupplyRunway } from '../home/SupplyRunway'
 import { useMyPDAccount } from '../shared/account'
 import { MyPDPage } from '../shared/MyPDPage'
 import { CARD, ICON } from '../shared/styles'
@@ -82,7 +83,7 @@ export function SuppliesScreen({ preview }: { preview?: SuppliesPreview }) {
         </EmptyState>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <OnHandCard supply={data.supply} />
+          <OnHandCard supply={data.supply} today={today} />
           {placed ? (
             <OrderSent order={placed} />
           ) : data.pendingOrder ? (
@@ -102,7 +103,7 @@ export function SuppliesScreen({ preview }: { preview?: SuppliesPreview }) {
   )
 }
 
-function OnHandCard({ supply }: { supply: SupplyForecast }) {
+function OnHandCard({ supply, today }: { supply: SupplyForecast; today: string }) {
   const s = supplySummary(supply)
   const ok = s.status === 'ok'
   const StatusIcon = ok ? CircleCheck : CircleAlert
@@ -124,11 +125,9 @@ function OnHandCard({ supply }: { supply: SupplyForecast }) {
         <StatusIcon {...ICON} className="size-4 shrink-0" />
         {s.statusLabel}
       </p>
-      <p className="text-base text-muted-foreground">
-        {supply.nextDeliveryOn
-          ? `Next delivery ${formatLongDate(supply.nextDeliveryOn)}.`
-          : 'No delivery is booked yet.'}
-      </p>
+      <div className="pt-3">
+        <SupplyRunway supply={supply} today={today} />
+      </div>
       <ul className="mt-4 flex flex-col border-t border-border">
         {supply.items.map((item) => (
           <li
