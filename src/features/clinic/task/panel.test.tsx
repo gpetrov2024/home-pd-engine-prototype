@@ -11,8 +11,8 @@ import { handlers as fabric } from '@/mocks/handlers/fabric'
 import { loadRiskList } from '../risk-list/load'
 import type { RiskListRow } from '../risk-list/rows'
 import { ExitSection } from './ExitSection'
-import { NightsChart } from './NightsChart'
 import { MissingPatientPanel, PatientPanel } from './PatientPanel'
+import { TrendCharts } from './TrendCharts'
 
 const server = setupServer(...fabric, ...dynamics)
 
@@ -55,8 +55,14 @@ describe('patient panel', () => {
       .closest('section')
     if (!reasons) throw new Error('no reasons section')
     expect(within(reasons).getAllByRole('listitem').length).toBeGreaterThan(0)
-    expect(screen.getByText(/complete.*Data from Sharesource \(simulated\)/)).toBeInTheDocument()
-    expect(screen.getByRole('table', { name: /hours treated/ })).toBeInTheDocument()
+    // The 4-week trend: both charts, each with a caption that names its comparison.
+    expect(screen.getByRole('heading', { name: 'Treatment hours per night' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Fluid removed per night' })).toBeInTheDocument()
+    expect(screen.getByText(/short or skipped, vs\./)).toBeInTheDocument()
+    expect(screen.getByText('Data from Sharesource (simulated).')).toBeInTheDocument()
+    // Screen readers hear one sentence per night instead of the drawing.
+    const hours = screen.getByRole('list', { name: 'Treatment hours per night, each night' })
+    expect(within(hours).getAllByRole('listitem')[0]).toHaveTextContent(/hours|skipped/)
     const step = screen.getByRole('region', { name: 'Suggested next step' })
     expect(step).toHaveTextContent(row.task.suggestedNextStep.text)
   })
@@ -93,7 +99,24 @@ describe('patient panel', () => {
   })
 
   it('says when there are no nights yet', () => {
-    render(<NightsChart nights={[]} />)
+    render(
+      <TrendCharts
+        nights={[]}
+        prescription={{
+          id: 'rx',
+          patientId: 'p-test',
+          effectiveFrom: '2026-02-01',
+          plannedMinutes: 540,
+          cyclesPerNight: 5,
+          fillVolumeMl: 2000,
+          targetUfMl: 900,
+          bagsPerNight: 3,
+        }}
+        baselineFrom={null}
+        asOf="2026-02-28"
+        flagged={false}
+      />,
+    )
     expect(screen.getByText('No treatment data yet')).toBeInTheDocument()
   })
 

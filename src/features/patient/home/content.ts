@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, parseISO } from 'date-fns'
+import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import type { IsoDate, SupplyForecast, Treatment } from '@/contracts/domain'
 
 /**
@@ -20,7 +20,23 @@ const longDate = new Intl.DateTimeFormat('en-US', {
 const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' })
 const longDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' })
 
+const shortDate = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+const monthDay = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+
 export const formatLongDate = (date: IsoDate) => longDate.format(at(date))
+/** "Sat, Mar 21" */
+export const formatShortDate = (date: IsoDate) => shortDate.format(at(date))
+/** "Mar 21" */
+export const formatMonthDay = (date: IsoDate) => monthDay.format(at(date))
 export const formatShortDay = (date: IsoDate) => shortDay.format(at(date))
 export const formatLongDay = (date: IsoDate) => longDay.format(at(date))
 
@@ -52,6 +68,37 @@ function hoursAndMinutes(minutes: number): string {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
   return m === 0 ? plural(h, 'hour') : `${plural(h, 'hour')} ${plural(m, 'minute')}`
+}
+
+/** "9h", "6h 20m", "45m": short enough to sit on a chart. */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = Math.round(minutes % 60)
+  if (h === 0) return `${m}m`
+  return m === 0 ? `${h}h` : `${h}h ${m}m`
+}
+
+const TICK_MINUTES = 180
+
+export interface ChartScale {
+  /** Minutes at the top of the plot. */
+  max: number
+  /** Gridlines, every 3 hours from 0. */
+  ticks: number[]
+  /** The prescribed time, from the latest night. */
+  target: number
+}
+
+/**
+ * The hours chart's scale. The top sits one gridline above the longest night or the
+ * prescribed time, so a value printed above a bar never runs off the chart.
+ */
+export function chartScale(nights: Treatment[]): ChartScale {
+  const target = nights.at(-1)?.plannedMinutes ?? 0
+  const longest = Math.max(target, ...nights.map((n) => n.actualMinutes))
+  const max = (Math.floor(longest / TICK_MINUTES) + 1) * TICK_MINUTES
+  const ticks = Array.from({ length: max / TICK_MINUTES + 1 }, (_, i) => i * TICK_MINUTES)
+  return { max, ticks, target }
 }
 
 /** What a screen reader hears for one night. */
@@ -150,6 +197,35 @@ export function supplySummary(supply: SupplyForecast): SupplySummary {
     statusLabel: needsReorder ? 'Time to reorder' : 'On track',
     detail: `${delivery} ${CYCLER_NOTE}`,
     delivery,
+  }
+}
+
+export interface SupplyRunway {
+  /** Days shown on the bar, from today. Whole weeks, at least two. */
+  span: number
+  /** Days the supplies at home last. */
+  lastsDays: number
+  /** The day they would run out, as an ISO date. */
+  runsOutOn: IsoDate
+  /** Days from today to the booked delivery, if there is one. */
+  deliveryIn: number | null
+  /** Days with no supplies before the delivery comes (0 when it arrives in time). */
+  shortDays: number
+}
+
+/** Where the supplies run out and the delivery lands, for the runway bar. */
+export function supplyRunway(supply: SupplyForecast, today: IsoDate): SupplyRunway {
+  const lastsDays = Math.max(0, supply.daysLeft)
+  const deliveryIn = supply.nextDeliveryOn
+    ? Math.max(0, differenceInCalendarDays(parseISO(supply.nextDeliveryOn), parseISO(today)))
+    : null
+  const furthest = Math.max(lastsDays, deliveryIn ?? 0, 1)
+  return {
+    span: Math.max(14, Math.ceil(furthest / 7) * 7),
+    lastsDays,
+    runsOutOn: format(addDays(parseISO(today), lastsDays), 'yyyy-MM-dd'),
+    deliveryIn,
+    shortDays: deliveryIn === null ? 0 : Math.max(0, deliveryIn - lastsDays),
   }
 }
 

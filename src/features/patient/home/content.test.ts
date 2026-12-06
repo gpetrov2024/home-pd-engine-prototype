@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Treatment, TreatmentStatus } from '@/contracts/domain'
-import { carePartnerLabel, nightsSummary, supplySummary, timeAtHome } from './content'
+import {
+  carePartnerLabel,
+  chartScale,
+  formatDuration,
+  nightsSummary,
+  supplyRunway,
+  supplySummary,
+  timeAtHome,
+} from './content'
 
 const night = (status: TreatmentStatus, i: number): Treatment => ({
   id: `t-${i}`,
@@ -69,6 +77,36 @@ describe('MyPD home text', () => {
     expect(s.statusLabel).toBe('Time to reorder')
     expect(s.detail).toMatch(/^No delivery is booked yet\./)
     expect(s.delivery).toBe('No delivery is booked yet.')
+  })
+
+  it('writes chart durations short', () => {
+    expect(formatDuration(540)).toBe('9h')
+    expect(formatDuration(380)).toBe('6h 20m')
+    expect(formatDuration(45)).toBe('45m')
+  })
+
+  it('scales the hours chart with room above the prescribed time', () => {
+    const s = chartScale(week('complete', 'short'))
+    expect(s.target).toBe(540)
+    expect(s.max).toBe(720)
+    expect(s.ticks).toEqual([0, 180, 360, 540, 720])
+  })
+
+  it('lays out the supply runway in whole weeks', () => {
+    const base = { patientId: 'p', asOf: '2026-03-02', items: [], reorderSuggested: false }
+    expect(
+      supplyRunway({ ...base, daysLeft: 19, nextDeliveryOn: '2026-03-12' }, '2026-03-02'),
+    ).toEqual({
+      span: 21,
+      lastsDays: 19,
+      runsOutOn: '2026-03-21',
+      deliveryIn: 10,
+      shortDays: 0,
+    })
+    const late = supplyRunway({ ...base, daysLeft: 3, nextDeliveryOn: '2026-03-07' }, '2026-03-02')
+    expect(late.shortDays).toBe(2)
+    expect(late.span).toBe(14)
+    expect(supplyRunway({ ...base, daysLeft: 3 }, '2026-03-02').deliveryIn).toBeNull()
   })
 
   it('names care partners only when they have a name', () => {
