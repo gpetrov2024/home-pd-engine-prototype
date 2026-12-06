@@ -266,7 +266,7 @@ Each color family has one meaning everywhere in the product:
 - **No `dark:` classes in feature code.** Tokens change with the theme, so
   `bg-card` or `text-risk-high` is already right in both themes.
 
-### Contrast (WCAG AA)
+### Contrast (WCAG 2.2 AA)
 
 Checked with the WCAG 2.x formula. Body text needs 4.5:1; large text and
 control edges need 3:1.
@@ -461,10 +461,14 @@ Voices come from `PRODUCT.md`.
 
 ## 9. Accessibility minimums
 
-- WCAG AA contrast: the pairs in section 2 are the allowed ones.
+The target is WCAG 2.2 AA. It includes WCAG 2.1 AA, the level the HHS Section
+504 rule requires of US health care providers, so meeting 2.2 meets both.
+
+- AA contrast: the pairs in section 2 are the allowed ones.
 - Every control is at least 44px tall, with 8px between targets.
 - Focus: a 2px `ring` with a 2px offset on `:focus-visible` (`chrome-ring` on
-  dark chrome). Sticky headers never cover the focused control.
+  dark chrome). Sticky headers and MyPD's tab bar never cover the focused
+  control (2.4.11): `scroll-padding` in `src/index.css` keeps it clear.
 - Keyboard: every flow works with Tab, Shift+Tab, Enter, Space and Escape. Every
   control is a `<button>` or a link.
 - Every input has a visible label. Errors sit under the field and are linked with
@@ -472,6 +476,14 @@ Voices come from `PRODUCT.md`.
 - Never color alone: risk, status and errors always have text.
 - Status that changes during the demo is announced once in a polite live region.
 - Never disable zoom.
+- No action needs dragging (2.5.7). Anything that can be dragged also works with
+  a tap or a click.
+- Help sits in the same place on every screen (3.2.6): MyPD's message and call
+  buttons in the app bar, the clinic's Messages in the nav.
+- A flow never asks for the same information twice (3.3.7). Fill in what the
+  user already gave, or let them pick it.
+- Sign-in never needs a password, a code to retype or a puzzle (3.3.8). The demo
+  signs in with one press.
 
 ## 10. Motion
 

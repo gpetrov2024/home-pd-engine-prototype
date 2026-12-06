@@ -128,7 +128,7 @@ function HomeContent({
   )
 }
 
-/** Whose initials go on the account button: the care partner's own, or the patient's. */
+/** Whose name the account button carries: the care partner's own, or the patient's. */
 function accountName(data: HomeSummary | undefined, isCarePartner: boolean): string | undefined {
   if (!data) return undefined
   return isCarePartner ? data.patient.carePartner?.name : data.patient.name

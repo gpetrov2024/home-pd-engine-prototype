@@ -27,16 +27,6 @@ export const formatLongDay = (date: IsoDate) => longDay.format(at(date))
 /** "Maria G." becomes "Maria". */
 export const firstName = (name: string) => name.split(' ')[0] ?? name
 
-/** "MG" for "Maria G.", for the account button. */
-export function initials(name: string): string {
-  return name
-    .split(' ')
-    .map((part) => part.replace(/[^\p{L}]/gu, '').charAt(0))
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
-
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** "Week 3 at home", "14 months at home", "2 years at home". */

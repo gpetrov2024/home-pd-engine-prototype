@@ -6,12 +6,12 @@ import {
   Moon,
   Package,
   Phone,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { VantiveV } from '@/ui/brand'
-import { initials } from '../home/content'
 import { CARE_TEAM_PHONE, telHref } from './phone'
 import { FOCUS, ICON } from './styles'
 
@@ -42,7 +42,7 @@ export function MyPDPage({
 }: {
   /** The tab this screen belongs to, if any. */
   current?: MyPDTab
-  /** Name for the account button's initials: the signed-in patient or care partner. */
+  /** The signed-in patient or care partner, for the account button's name. */
   accountName?: string
   isCarePartner?: boolean
   /** The number the call button dials, on every screen and size. A message button sits beside it. */
@@ -118,10 +118,12 @@ function AccountButton({
 }) {
   const label = accountName ? `Your account, ${accountName}` : 'Your account'
   const className = cn(
-    'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-sm font-medium text-foreground hover:bg-accent',
+    'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-accent',
     FOCUS,
   )
-  const content = <span aria-hidden="true">{accountName ? initials(accountName) : ''}</span>
+  // An icon, not initials: initials badges are out (DESIGN.md), and visible letters that
+  // differ from the spoken name fail WCAG 2.5.3 Label in Name.
+  const content = <UserRound {...ICON} className="size-5" />
   // The patient's account opens their sharing settings. A care partner's account isn't built yet.
   return isCarePartner ? (
     <Link

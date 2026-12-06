@@ -236,6 +236,16 @@
 }
 
 @layer base {
+  /* WCAG 2.2 Focus Not Obscured (2.4.11): a control scrolled to by Tab stays clear of
+     the sticky Demo environment banner, and on phones of MyPD's fixed tab bar. */
+  html {
+    scroll-padding-top: 3rem;
+  }
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 7rem;
+    }
+  }
   * {
     @apply border-border outline-ring/50;
   }
