@@ -13,8 +13,8 @@ import { formatDay } from '../risk-list/header-parts'
 import { patientLinkId } from '../risk-list/row-parts'
 import { daysBetween, isNewPatient, patientContext, type RiskListRow } from '../risk-list/rows'
 import { ExitSection } from './ExitSection'
-import { NightsChart } from './NightsChart'
 import { TaskActions, type SavedAction } from './TaskActions'
+import { TrendCharts } from './TrendCharts'
 import { carePartnerLabel } from './text'
 
 /**
@@ -213,7 +213,6 @@ function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail 
   const flag = detail.row.flag ?? detail.flags.at(-1)
   const reasons = (flag?.reasons ?? row.score.reasons).slice(0, 3)
   const resetOn = detail.row.baselineResetOn
-  const lastNight = detail.nights.at(-1)
   return (
     <>
       <PanelSection title="Contact">
@@ -259,21 +258,21 @@ function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail 
         )}
       </PanelSection>
 
-      <PanelSection
-        title="Last 14 nights"
-        meta={
-          lastNight
-            ? `Hours treated vs. ${Math.round((lastNight.plannedMinutes / 60) * 10) / 10} h prescribed`
-            : undefined
-        }
-      >
-        <NightsChart nights={detail.nights} changedOn={resetOn} />
+      <PanelSection title={detail.nights.length >= 28 ? 'Last 4 weeks' : 'Nights so far'}>
+        <TrendCharts
+          nights={detail.nights}
+          prescription={detail.prescriptions.current}
+          baselineFrom={detail.row.score?.baselineFrom ?? row.score.baselineFrom}
+          // The nights up to the flag, so the charts match the reasons above them.
+          asOf={flag?.raisedOn ?? detail.row.score?.date ?? detail.clock.date}
+          flagged={flag !== undefined}
+        />
       </PanelSection>
     </>
   )
 }
 
-/** Grey blocks in the shape of the contact, reasons and nights sections. */
+/** Grey blocks in the shape of the contact, reasons and 4-week trend sections. */
 function PanelSkeleton() {
   return (
     <LoadingState>
@@ -287,7 +286,14 @@ function PanelSkeleton() {
       ))}
       <div className="flex flex-col gap-2 border-t pt-6">
         <div className="h-5 w-32 rounded-lg bg-secondary" />
-        <div className="h-28 w-full rounded-lg bg-secondary" />
+        {/* The two trend charts. */}
+        {[0, 1].map((i) => (
+          <div key={i} className="mt-4 flex flex-col gap-2">
+            <div className="h-4 w-48 rounded-lg bg-secondary" />
+            <div className="h-36 w-full rounded-lg bg-secondary" />
+            <div className="h-4 w-3/4 rounded-lg bg-secondary" />
+          </div>
+        ))}
       </div>
     </LoadingState>
   )
