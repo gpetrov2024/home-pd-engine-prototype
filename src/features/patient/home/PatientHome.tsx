@@ -65,6 +65,8 @@ export function PatientHome({ preview }: { preview?: PreviewState }) {
         <HomeSkeleton />
       ) : query.isError || patientId === null || !query.data ? (
         <div className="pt-6">
+          {/* The page keeps its heading when the data fails, so the screen still has a name. */}
+          <h1 className="sr-only">Home</h1>
           <ErrorState
             title="We couldn’t load your home screen"
             onRetry={() => void query.refetch()}

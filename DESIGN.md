@@ -60,7 +60,7 @@ colors-dark:
   palette-night-raised: '#22363d'
   palette-night-line: '#2e4249'
   palette-night-selected: '#34505a'
-  palette-sage-mist: '#a9b8b0'
+  palette-sage-mist: '#b4c2bb'
   background: '#142128'
   foreground: '#f0f7f3'
   card: '#1c2d33'
@@ -302,26 +302,27 @@ and menus (raised surfaces get lighter, not shadowed), sage light for text, and
 lighter tints of plum and the risk hues. Each family keeps its meaning. The
 values are in the `colors-dark` block at the top of this file.
 
-| Pair (dark)                               | Ratio  | Use                     |
-| ----------------------------------------- | ------ | ----------------------- |
-| `foreground` on `background`              | 15.1:1 | Body text               |
-| `foreground` on `card`                    | 13.1:1 | Text on cards           |
-| `muted-foreground` on `background`        | 8.0:1  | Secondary text          |
-| `muted-foreground` on `popover`           | 6.1:1  | Secondary text in menus |
-| `primary` on `background`                 | 8.1:1  | Links, focus ring       |
-| `primary` on `card`                       | 7.0:1  | Links on cards          |
-| `primary-foreground` on `primary`         | 8.1:1  | Primary button          |
-| `selected-foreground` on `selected`       | 7.9:1  | Selected item           |
-| `foreground` on `simulated`               | 14.2:1 | Demo banner             |
-| `chrome-foreground` on `chrome`           | 17.7:1 | Dark chrome text        |
-| `risk-high` on `risk-high-surface`        | 7.6:1  | High-risk badge         |
-| `risk-high` on `card`                     | 7.1:1  | High-risk text          |
-| `risk-medium` on `risk-medium-surface`    | 8.3:1  | Watch badge             |
-| `risk-ok` on `risk-ok-surface`            | 7.3:1  | On-track badge          |
-| `destructive-foreground` on `destructive` | 8.1:1  | Destructive button      |
-| `input` on `background`                   | 4.4:1  | Input borders           |
-| `input` on `card`                         | 3.8:1  | Input borders on cards  |
-| `border` on `background`                  | 1.6:1  | Dividers only           |
+| Pair (dark)                               | Ratio  | Use                               |
+| ----------------------------------------- | ------ | --------------------------------- |
+| `foreground` on `background`              | 15.1:1 | Body text                         |
+| `foreground` on `card`                    | 13.1:1 | Text on cards                     |
+| `muted-foreground` on `background`        | 8.9:1  | Secondary text                    |
+| `muted-foreground` on `popover`           | 6.8:1  | Secondary text in menus           |
+| `muted-foreground` on `selected`          | 4.7:1  | Secondary text on a selected item |
+| `primary` on `background`                 | 8.1:1  | Links, focus ring                 |
+| `primary` on `card`                       | 7.0:1  | Links on cards                    |
+| `primary-foreground` on `primary`         | 8.1:1  | Primary button                    |
+| `selected-foreground` on `selected`       | 7.9:1  | Selected item                     |
+| `foreground` on `simulated`               | 14.2:1 | Demo banner                       |
+| `chrome-foreground` on `chrome`           | 17.7:1 | Dark chrome text                  |
+| `risk-high` on `risk-high-surface`        | 7.6:1  | High-risk badge                   |
+| `risk-high` on `card`                     | 7.1:1  | High-risk text                    |
+| `risk-medium` on `risk-medium-surface`    | 8.3:1  | Watch badge                       |
+| `risk-ok` on `risk-ok-surface`            | 7.3:1  | On-track badge                    |
+| `destructive-foreground` on `destructive` | 8.1:1  | Destructive button                |
+| `input` on `background`                   | 4.4:1  | Input borders                     |
+| `input` on `card`                         | 3.8:1  | Input borders on cards            |
+| `border` on `background`                  | 1.6:1  | Dividers only                     |
 
 In dark, `primary` text on `selected` is 4.2:1, which is another reason
 selected items use `selected-foreground`, not plum.
@@ -463,6 +464,9 @@ Voices come from `PRODUCT.md`.
 
 The target is WCAG 2.2 AA. It includes WCAG 2.1 AA, the level the HHS Section
 504 rule requires of US health care providers, so meeting 2.2 meets both.
+`e2e/a11y.spec.ts` runs the axe WCAG 2.2 AA rules on every screen, as the role
+that uses it, in both themes and at phone width. A new screen gets a line there.
+The rules below are the ones axe can't check.
 
 - AA contrast: the pairs in section 2 are the allowed ones.
 - Every control is at least 44px tall, with 8px between targets.
