@@ -2,11 +2,13 @@ import { z } from 'zod'
 import type {
   Address,
   CarePartner,
+  CareMessage,
   Consent,
   Delivery,
   DeliveryWindow,
   ExitReason,
   Flag,
+  MessageThread,
   Order,
   OrderLine,
   Outcome,
@@ -64,6 +66,7 @@ export const TaskStatusSchema = z.enum(['open', 'escalated', 'closed'])
 export const OutcomeActionSchema = z.enum([
   'called',
   'left-message',
+  'texted',
   'retraining-booked',
   'prescription-review',
   'referred',
@@ -226,6 +229,32 @@ export const ConsentSchema = z.object({
   shareWithCarePartner: z.boolean(),
   updatedOn: isoDate,
 }) satisfies z.ZodType<Consent>
+
+// ---- Care messages ----
+export const ContactPreferenceSchema = z.enum(['call', 'text', 'mypd'])
+export const MessageSenderSchema = z.enum(['patient', 'care-partner', 'nurse'])
+
+/** The longest message, in characters. */
+export const MESSAGE_MAX = 1000
+
+export const CareMessageSchema = z.object({
+  id,
+  patientId: id,
+  from: MessageSenderSchema,
+  authorName: z.string().min(1),
+  body: z.string().trim().min(1).max(MESSAGE_MAX),
+  sentOn: isoDate,
+  seq: z.number().int().nonnegative(),
+  readByNurse: z.boolean(),
+}) satisfies z.ZodType<CareMessage>
+
+export const MessageThreadSchema = z.object({
+  patientId: id,
+  patientName: z.string().min(1),
+  nurseName: z.string().min(1),
+  preference: ContactPreferenceSchema,
+  messages: z.array(CareMessageSchema),
+}) satisfies z.ZodType<MessageThread>
 
 // ---- Supplies and travel ----
 export const SupplyItemSchema = z.object({

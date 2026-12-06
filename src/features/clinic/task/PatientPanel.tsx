@@ -8,6 +8,7 @@ import { Button } from '@/ui/button'
 import { FiveDayClock } from '@/ui/five-day-clock'
 import { RiskBadge } from '@/ui/risk-badge'
 import { ErrorState, LoadingState } from '@/ui/states'
+import { ClinicThread } from '../messages/ClinicThread'
 import { formatDay } from '../risk-list/header-parts'
 import { patientLinkId } from '../risk-list/row-parts'
 import { daysBetween, isNewPatient, patientContext, type RiskListRow } from '../risk-list/rows'
@@ -97,7 +98,7 @@ function PanelFrame({
     return (
       <aside
         aria-labelledby={titleId}
-        className="sticky top-6 self-start rounded-xl border bg-card p-6"
+        className="sticky top-14 self-start rounded-xl border bg-card p-6"
       >
         {children}
       </aside>
@@ -160,7 +161,7 @@ function PanelBody({
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{panelContext(row, today)}</p>
       {row.call.state === 'done' ? (
-        <p className="mt-2 text-sm font-medium">Done, called today</p>
+        <p className="mt-2 text-sm font-medium">Done, contacted today</p>
       ) : (
         <div className="mt-2">
           <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
@@ -227,6 +228,16 @@ function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail 
         ) : (
           <p className="text-sm text-muted-foreground">No care partner on file</p>
         )}
+      </PanelSection>
+
+      <PanelSection title="Messages">
+        {/* For patients who can't take a call. Opening the panel marks their messages read. */}
+        <ClinicThread
+          patientId={row.patient.id}
+          latest={3}
+          headingLevel={null}
+          onTask={row.call.state !== 'done'}
+        />
       </PanelSection>
 
       <PanelSection title="Why they were flagged">

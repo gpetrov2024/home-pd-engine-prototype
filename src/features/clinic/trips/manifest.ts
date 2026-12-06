@@ -1,3 +1,4 @@
+import { Plane } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 /**
@@ -7,6 +8,7 @@ import { defineModule } from '@/contracts/manifest'
 export default defineModule({
   id: 'clinic-trips',
   label: 'Trips',
+  icon: Plane,
   path: '/clinic/trips',
   roles: ['pd-nurse'],
   phase: 'phase2',

@@ -1,0 +1,423 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { ChevronLeft, CircleAlert, CircleCheck, Phone } from 'lucide-react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+import type { ContactPreference, MessageThread } from '@/contracts/domain'
+import { cn } from '@/lib/utils'
+import { fetchThread, saveContactPreference, sendCareMessage, type PreviewState } from '@/mocks/api'
+import { Button } from '@/ui/button'
+import { ErrorState, LoadingState } from '@/ui/states'
+import { fetchCareTeam, type CareTeam } from '../care-team/api'
+import { firstName } from '../home/content'
+import { useMyPDAccount } from '../shared/account'
+import { MyPDPage } from '../shared/MyPDPage'
+import { CARE_TEAM_PHONE, telHref } from '../shared/phone'
+import { CARD, FOCUS, ICON, LINK_TEXT } from '../shared/styles'
+import {
+  authorLabel,
+  checkMessage,
+  dayLabel,
+  MESSAGE_ERRORS,
+  MESSAGE_MAX,
+  PREFERENCE_OPTIONS,
+  preferenceLabel,
+  QUICK_STARTS,
+  SEND_FAILED,
+  type MessageError,
+} from './content'
+
+/**
+ * MYPD MESSAGES (owner: Dylan). Answers "How do I reach my nurse when I can't
+ * talk on the phone?"
+ *
+ * For patients who can't take or make a call: hearing or speech trouble, at
+ * work, or too tired to talk. The patient or their care partner writes to the
+ * care team, and the patient chooses how the team reaches them. Messages go
+ * through Azure Communication Services (simulated). Not for emergencies, and it never promises a reply time.
+ *
+ * Phone first: the thread, then the box to write in, then the contact choice.
+ * From 1024px the contact choice moves to the right of the thread.
+ */
+export function MessagesScreen({ preview }: { preview?: PreviewState }) {
+  const { patientId, isCarePartner } = useMyPDAccount()
+
+  const careTeam = useQuery({
+    queryKey: ['mypd-care-team', patientId, undefined],
+    queryFn: () => fetchCareTeam(patientId ?? ''),
+    enabled: patientId !== null,
+  })
+  const thread = useQuery({
+    queryKey: ['acs-thread', patientId, preview],
+    queryFn: () => fetchThread(patientId ?? '', preview),
+    enabled: patientId !== null,
+  })
+
+  const team = careTeam.data
+  const accountName = isCarePartner ? (team?.carePartner?.name ?? undefined) : team?.patientName
+  const loading = (thread.isPending || careTeam.isPending) && patientId !== null
+  const failed = thread.isError || careTeam.isError || patientId === null
+
+  return (
+    <MyPDPage current="care-team" accountName={accountName} isCarePartner={isCarePartner}>
+      <div className="flex flex-col gap-1.5 px-1 pt-2 pb-2">
+        <Link
+          to="/patient/care-team"
+          className={cn(
+            '-ml-1 flex min-h-11 items-center gap-1 self-start rounded-lg',
+            LINK_TEXT,
+            FOCUS,
+          )}
+        >
+          <ChevronLeft {...ICON} className="size-4" />
+          Care team
+        </Link>
+        <h1 className="text-title font-semibold text-balance text-foreground">
+          {isCarePartner && team
+            ? `Message ${firstName(team.patientName)}’s nurse`
+            : 'Message your nurse'}
+        </h1>
+        <p className="max-w-[65ch] text-base text-muted-foreground">
+          For when you can’t talk on the phone.
+          {team ? ` ${team.nurseName} or someone on the care team will reply here.` : ''}
+        </p>
+      </div>
+
+      <EmergencyNote />
+
+      {loading ? (
+        <LoadingState>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="h-80 rounded-2xl bg-card" />
+            <div className="h-64 rounded-2xl bg-card" />
+          </div>
+        </LoadingState>
+      ) : failed || !thread.data || !team ? (
+        <ErrorState
+          title="We couldn’t load your messages"
+          onRetry={() => {
+            void thread.refetch()
+            void careTeam.refetch()
+          }}
+        >
+          Nothing was sent or lost. Try again, or call your care team at {CARE_TEAM_PHONE}.
+        </ErrorState>
+      ) : isCarePartner && !team.sharingWithCarePartner ? (
+        <section className={cn(CARD, 'flex flex-col gap-2 p-6')}>
+          <h2 className="text-card-title font-semibold text-foreground">Messages are paused</h2>
+          <p className="max-w-[65ch] text-base text-foreground">
+            {firstName(team.patientName)} has paused sharing in MyPD, so you can’t message the care
+            team here. You can still call {team.careTeamPhone}.
+          </p>
+        </section>
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <Thread thread={thread.data} viewerIs={isCarePartner ? 'care-partner' : 'patient'} />
+            <Composer
+              patientId={thread.data.patientId}
+              from={isCarePartner ? 'care-partner' : 'patient'}
+              authorName={isCarePartner ? (team.carePartner?.name ?? undefined) : team.patientName}
+              preview={preview}
+            />
+          </div>
+          <ContactChoice thread={thread.data} team={team} isCarePartner={isCarePartner} />
+        </div>
+      )}
+
+      <p className="text-meta text-muted-foreground">
+        Messages go through Azure Communication Services (simulated).
+      </p>
+    </MyPDPage>
+  )
+}
+
+function EmergencyNote() {
+  return (
+    <p
+      className={cn(
+        CARD,
+        'flex items-start gap-3 border border-border p-5 text-base text-foreground',
+      )}
+    >
+      <CircleAlert {...ICON} className="mt-0.5 size-5 shrink-0 text-risk-high" />
+      <span>
+        Messages are not for emergencies. If you feel very unwell, call 911. If something about your
+        treatment can’t wait, call{' '}
+        <a
+          href={telHref(CARE_TEAM_PHONE)}
+          className={cn('rounded-sm whitespace-nowrap', LINK_TEXT, FOCUS)}
+        >
+          {CARE_TEAM_PHONE}
+        </a>
+        .
+      </span>
+    </p>
+  )
+}
+
+function Thread({
+  thread,
+  viewerIs,
+}: {
+  thread: MessageThread
+  viewerIs: 'patient' | 'care-partner'
+}) {
+  const { today } = useMyPDAccount()
+  return (
+    <section aria-labelledby="thread-title" className={cn(CARD, 'flex flex-col gap-4 p-5 sm:p-6')}>
+      <h2 id="thread-title" className="text-card-title font-semibold text-foreground">
+        Messages
+      </h2>
+      {thread.messages.length === 0 ? (
+        <p className="max-w-[65ch] text-base text-muted-foreground">
+          No messages yet. What you send and your care team’s replies will show here.
+        </p>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {thread.messages.map((m) => {
+            const mine = m.from === viewerIs
+            return (
+              <li
+                key={m.id}
+                className={cn(
+                  'flex max-w-[85%] min-w-0 flex-col gap-1 rounded-xl px-4 py-3',
+                  mine
+                    ? 'self-end bg-selected text-selected-foreground'
+                    : 'self-start border bg-background',
+                )}
+              >
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">{authorLabel(m, viewerIs)}</span>
+                  {', '}
+                  {dayLabel(m.sentOn, today)}
+                </p>
+                <p className="text-base break-words whitespace-pre-line">{m.body}</p>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+function Composer({
+  patientId,
+  from,
+  authorName,
+  preview,
+}: {
+  patientId: string
+  from: 'patient' | 'care-partner'
+  authorName?: string
+  preview?: PreviewState
+}) {
+  const queryClient = useQueryClient()
+  const [body, setBody] = useState('')
+  const [error, setError] = useState<MessageError | null>(null)
+  const [sent, setSent] = useState(false)
+  const box = useRef<HTMLTextAreaElement>(null)
+  const ids = { box: useId(), hint: useId(), error: useId() }
+
+  const send = useMutation({
+    mutationFn: (text: string) => sendCareMessage(patientId, { from, authorName, body: text }),
+    onSuccess: (thread) => {
+      queryClient.setQueryData(['acs-thread', patientId, preview], thread)
+      setBody('')
+      setSent(true)
+    },
+  })
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const problem = checkMessage(body)
+    setError(problem)
+    setSent(false)
+    if (problem) {
+      box.current?.focus()
+      return
+    }
+    send.mutate(body)
+  }
+
+  const describedBy = [ids.hint, error ? ids.error : null].filter(Boolean).join(' ')
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      aria-labelledby="compose-title"
+      className={cn(CARD, 'flex flex-col gap-4 p-5 sm:p-6')}
+    >
+      <h2 id="compose-title" className="text-card-title font-semibold text-foreground">
+        Write a message
+      </h2>
+
+      <div className="flex flex-col gap-2">
+        <p id="quick-label" className="text-base text-muted-foreground">
+          Start with one of these, or write your own:
+        </p>
+        <ul aria-labelledby="quick-label" className="flex flex-wrap gap-2">
+          {QUICK_STARTS.map((text) => (
+            <li key={text}>
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-auto min-h-11 py-2 text-left whitespace-normal"
+                onClick={() => {
+                  setBody(text)
+                  setError(null)
+                  setSent(false)
+                  box.current?.focus()
+                }}
+              >
+                {text}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor={ids.box} className="text-base font-medium text-foreground">
+          Your message
+        </label>
+        <textarea
+          id={ids.box}
+          ref={box}
+          rows={4}
+          value={body}
+          maxLength={MESSAGE_MAX}
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          onChange={(e) => setBody(e.target.value)}
+          className={cn(
+            'min-h-28 w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground',
+            FOCUS,
+            error && 'border-destructive',
+          )}
+        />
+        <p id={ids.hint} className="text-sm text-muted-foreground">
+          {body.length} of {MESSAGE_MAX} characters
+        </p>
+        {error && (
+          <p id={ids.error} className="text-base text-destructive">
+            {MESSAGE_ERRORS[error]}
+          </p>
+        )}
+      </div>
+
+      <Button
+        type="submit"
+        size="lg"
+        disabled={send.isPending}
+        className="w-full sm:w-auto sm:self-start"
+      >
+        {send.isPending ? 'Sending…' : 'Send message'}
+      </Button>
+
+      <p role="status" aria-live="polite" className="empty:hidden">
+        {send.isError ? (
+          <span className="flex items-start gap-2 text-base text-destructive">
+            <CircleAlert {...ICON} className="mt-0.5 size-5 shrink-0" />
+            {SEND_FAILED}
+          </span>
+        ) : sent ? (
+          <span className="flex items-start gap-2 text-base text-foreground">
+            <CircleCheck {...ICON} className="mt-0.5 size-5 shrink-0 text-risk-ok" />
+            Sent to your care team.
+          </span>
+        ) : null}
+      </p>
+    </form>
+  )
+}
+
+/** How the care team should reach the patient. Only the patient can change it. */
+function ContactChoice({
+  thread,
+  team,
+  isCarePartner,
+}: {
+  thread: MessageThread
+  team: CareTeam
+  isCarePartner: boolean
+}) {
+  const queryClient = useQueryClient()
+  const [saved, setSaved] = useState(false)
+  const name = useId()
+
+  const save = useMutation({
+    mutationFn: (preference: ContactPreference) =>
+      saveContactPreference(thread.patientId, preference),
+    onMutate: () => setSaved(false),
+    onSuccess: (next) => {
+      queryClient.setQueriesData({ queryKey: ['acs-thread', thread.patientId] }, next)
+      setSaved(true)
+    },
+  })
+
+  if (isCarePartner) {
+    return (
+      <section className={cn(CARD, 'flex flex-col gap-2 p-5 sm:p-6')}>
+        <h2 className="text-card-title font-semibold text-foreground">
+          How the care team reaches {firstName(team.patientName)}
+        </h2>
+        <p className="text-base text-foreground">{preferenceLabel(thread.preference)}</p>
+        <p className="text-base text-muted-foreground">
+          Only {firstName(team.patientName)} can change this.
+        </p>
+      </section>
+    )
+  }
+
+  const current = save.isPending ? save.variables : thread.preference
+
+  return (
+    <section className={cn(CARD, 'flex flex-col gap-3 p-5 sm:p-6')}>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-card-title font-semibold text-foreground">
+          How should your care team reach you?
+        </legend>
+        {PREFERENCE_OPTIONS.map((option) => (
+          <label
+            key={option.value}
+            className={cn(
+              'flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring',
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={current === option.value}
+              disabled={save.isPending}
+              onChange={() => save.mutate(option.value)}
+              className="mt-1 size-5 shrink-0 accent-primary"
+            />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-base font-medium text-foreground">
+                {option.value === 'call' ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Phone {...ICON} className="size-4" />
+                    {option.label}
+                  </span>
+                ) : (
+                  option.label
+                )}
+              </span>
+              <span className="text-sm text-muted-foreground">{option.hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p role="status" aria-live="polite" className="text-base empty:hidden">
+        {save.isError
+          ? 'We couldn’t save your choice, so nothing changed. Please try again.'
+          : saved
+            ? `Saved. Your care team will see “${preferenceLabel(thread.preference)}”.`
+            : null}
+      </p>
+    </section>
+  )
+}

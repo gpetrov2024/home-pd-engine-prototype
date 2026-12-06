@@ -1,8 +1,10 @@
+import { PhoneCall } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 export default defineModule({
   id: 'clinic-risk-list',
   label: 'Today’s calls',
+  icon: PhoneCall,
   path: '/clinic/risk-list',
   roles: ['pd-nurse', 'clinic-manager'],
   phase: 'v1',

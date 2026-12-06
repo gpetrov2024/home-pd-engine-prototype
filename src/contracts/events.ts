@@ -14,9 +14,11 @@
 
 import type {
   CarePartner,
+  ContactPreference,
   ExitReasonCode,
   Id,
   IsoDate,
+  MessageSender,
   OrderStatus,
   OutcomeAction,
   RiskLevel,
@@ -44,6 +46,16 @@ export interface EventMap {
    * of its own and MyPD holds the only copy, so there is no record to refetch.
    */
   'carePartner.changed': { patientId: Id; carePartner: CarePartner | null; date: IsoDate }
+  /**
+   * A care message was sent through the simulated Azure Communication Services.
+   * Sent by MyPD (patient or care partner) or the clinic (nurse). Never closes a
+   * task or stops the 5-day clock: only a logged outcome does.
+   */
+  'message.sent': { messageId: Id; patientId: Id; from: MessageSender }
+  /** The nurse opened a patient's unread messages. */
+  'message.read': { patientId: Id }
+  /** The patient chose how the care team should reach them. */
+  'contactPreference.changed': { patientId: Id; preference: ContactPreference }
   'reorder.confirmed': { orderId: Id; patientId: Id }
   'trip.requested': { tripId: Id; patientId: Id; orderId: Id }
   'trip.approved': { tripId: Id; patientId: Id; approvedBy: Id }

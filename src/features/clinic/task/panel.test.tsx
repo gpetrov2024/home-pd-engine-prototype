@@ -115,7 +115,7 @@ describe('patient panel', () => {
       <PatientPanel row={done} today={today} wide onClose={() => {}} onSaved={() => {}} />,
     )
     expect(screen.queryByRole('button', { name: 'Log call' })).not.toBeInTheDocument()
-    expect(screen.getByText('Done, called today')).toBeInTheDocument()
+    expect(screen.getByText('Done, contacted today')).toBeInTheDocument()
   })
 
   it('logs a call, which closes Maria’s task', async () => {

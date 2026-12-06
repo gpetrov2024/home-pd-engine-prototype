@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CircleCheck, CircleMinus, Phone } from 'lucide-react'
+import { CircleCheck, CircleMinus, MessageCircle, Phone } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import type { CarePartner } from '@/contracts/domain'
@@ -209,16 +209,28 @@ function NurseCard({ data, isCarePartner }: { data: CareTeamData; isCarePartner:
       </div>
       <p className="max-w-[65ch] text-base text-foreground">
         {isCarePartner
-          ? `Call with questions about ${firstName(data.patientName)}’s treatment, supplies or how they’re feeling.`
-          : 'Call with questions about treatment, supplies or how you’re feeling.'}
+          ? `Call or send a message with questions about ${firstName(data.patientName)}’s treatment, supplies or how they’re feeling.`
+          : 'Call or send a message with questions about treatment, supplies or how you’re feeling.'}
       </p>
-      <a
-        href={telHref(data.careTeamPhone)}
-        className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full sm:w-auto')}
-      >
-        <Phone {...ICON} className="size-5" />
-        Call {data.careTeamPhone}
-      </a>
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+        <a
+          href={telHref(data.careTeamPhone)}
+          className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full sm:w-auto')}
+        >
+          <Phone {...ICON} className="size-5" />
+          Call {data.careTeamPhone}
+        </a>
+        <Link
+          to="/patient/messages"
+          className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full sm:w-auto')}
+        >
+          <MessageCircle {...ICON} className="size-5" />
+          Message
+        </Link>
+      </div>
+      <p className="text-base text-muted-foreground">
+        Can’t talk on the phone? Send a message instead.
+      </p>
       <p className="text-base text-muted-foreground">In an emergency, call 911.</p>
     </section>
   )

@@ -1,8 +1,10 @@
+import { UserPlus } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 export default defineModule({
   id: 'clinic-new-patients',
   label: 'New patients',
+  icon: UserPlus,
   path: '/clinic/new-patients',
   roles: ['pd-nurse'],
   phase: 'v1',
