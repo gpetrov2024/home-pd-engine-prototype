@@ -1,15 +1,29 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useParams } from '@tanstack/react-router'
+import { accountName } from '@/app/accounts'
+import { useSession } from '@/app/session'
 import { buttonVariants } from '@/ui/button'
+import { useMyPDAccount } from '../shared/account'
+import { MyPDPage, type MyPDTab } from '../shared/MyPDPage'
 
 /**
  * Where MyPD links go until their screen is built (owner: Dylan). A real
  * screen at the same path replaces this automatically, because a named route
  * wins over src/routes/patient/$screen.tsx.
+ *
+ * Inside the MyPD frame, so the call and message buttons are here too.
  */
 export function ComingLater() {
+  const { screen } = useParams({ strict: false })
+  const { isCarePartner } = useMyPDAccount()
+  const accountId = useSession((s) => s.accountId)
+  const current: MyPDTab | undefined = screen === 'treatments' ? 'treatments' : undefined
   return (
-    <div className="min-h-dvh bg-muted px-4 pt-12 md:px-8 dark:bg-background">
-      <section className="mx-auto flex max-w-[65ch] flex-col items-start gap-4 rounded-2xl bg-card p-6">
+    <MyPDPage
+      current={current}
+      accountName={accountName(accountId) ?? undefined}
+      isCarePartner={isCarePartner}
+    >
+      <section className="flex max-w-[65ch] flex-col items-start gap-4 rounded-2xl bg-card p-6">
         <h1 className="text-title font-semibold text-balance text-foreground">
           This part of MyPD isn’t in the demo yet
         </h1>
@@ -21,6 +35,6 @@ export function ComingLater() {
           Back to home
         </Link>
       </section>
-    </div>
+    </MyPDPage>
   )
 }

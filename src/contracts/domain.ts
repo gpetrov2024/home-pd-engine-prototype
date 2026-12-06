@@ -177,6 +177,8 @@ export interface Task {
 export type OutcomeAction =
   | 'called'
   | 'left-message'
+  /** Reached the patient by MyPD message or text, for patients who can't take a call. */
+  | 'texted'
   | 'retraining-booked'
   | 'prescription-review'
   | 'referred'
@@ -224,6 +226,44 @@ export interface Consent {
   /** Lets the care partner see the patient's MyPD screens. */
   shareWithCarePartner: boolean
   updatedOn: IsoDate
+}
+
+// ---- Care messages (simulated Azure Communication Services, Teams and Dynamics 365) ----
+
+/**
+ * How the patient wants the care team to reach them. "text" sends a text that
+ * only says a message is waiting in MyPD, never the message itself, because a
+ * text isn't private.
+ */
+export type ContactPreference = 'call' | 'text' | 'mypd'
+
+export type MessageSender = 'patient' | 'care-partner' | 'nurse'
+
+/**
+ * One message between a patient (or their care partner) and the care team.
+ * Written only by a person: the product never writes a reply. Messages never
+ * feed the risk model.
+ */
+export interface CareMessage {
+  id: Id
+  patientId: Id
+  from: MessageSender
+  /** e.g. "Maria G." or "J. Alvarez". */
+  authorName: string
+  body: string
+  sentOn: IsoDate
+  /** Order within the day, since the demo clock has no time of day. Higher is newer. */
+  seq: number
+  /** For messages to the care team: the nurse has opened them. Always true for the nurse's own. */
+  readByNurse: boolean
+}
+
+export interface MessageThread {
+  patientId: Id
+  patientName: string
+  nurseName: string
+  preference: ContactPreference
+  messages: CareMessage[]
 }
 
 // ---- Supplies and travel (simulated JD Edwards, Pinpoint, Global Travel Club) ----

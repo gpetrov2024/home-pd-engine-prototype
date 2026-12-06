@@ -13,7 +13,7 @@ import type { PreviewState } from './api'
  * states show, an error when asked, and a schema check on the way out.
  */
 
-export type SystemId = 'sharesource' | 'fabric' | 'dynamics' | 'teams' | 'powerbi'
+export type SystemId = 'sharesource' | 'fabric' | 'dynamics' | 'teams' | 'powerbi' | 'acs'
 
 interface MockServerState {
   /** Systems the presenter has switched to failing (Under the hood, #40). */

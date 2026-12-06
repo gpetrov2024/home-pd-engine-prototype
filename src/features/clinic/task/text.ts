@@ -13,7 +13,7 @@ export function carePartnerLabel({ name, relationship }: CarePartner): string {
 export function savedText(action: 'logged' | 'dismissed' | 'exited', name: string): string {
   // Demo names end in an initial ("Maria G."), so don't add a second period.
   const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`)
-  if (action === 'logged') return `${sentence(`Call logged for ${name}`)} The task is closed.`
+  if (action === 'logged') return `${sentence(`Contact logged for ${name}`)} The task is closed.`
   if (action === 'exited') {
     return `${sentence(`Exit recorded for ${name}`)} They’re off your lists and no longer scored.`
   }

@@ -18,6 +18,7 @@ export type SystemKey =
   | 'purview'
   | 'dynamics'
   | 'teams'
+  | 'acs'
   | 'powerbi'
   | 'field-service'
   | 'nurse'
@@ -140,6 +141,15 @@ export const SYSTEMS: SystemDef[] = [
     phase: 'v1',
     about:
       'Sends the nurse one morning notice listing new flags, so nothing new is missed. Here, no message leaves the demo.',
+  },
+  {
+    key: 'acs',
+    column: 'microsoft-workflow',
+    name: 'Azure Communication Services (simulated)',
+    role: 'Messages and texts with the care team',
+    phase: 'v1',
+    about:
+      'Carries messages between MyPD and the nurse when a patient can’t take a call. A text only says a message is waiting, never what it says. Messages never feed the risk model. Here, messages stay in this demo and no text is sent.',
   },
   {
     key: 'powerbi',

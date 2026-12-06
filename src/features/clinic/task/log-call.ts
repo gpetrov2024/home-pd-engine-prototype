@@ -19,6 +19,8 @@ export interface LogCallValues {
 export const ACTION_OPTIONS: Option<LoggedAction>[] = [
   { value: 'called', label: 'Called' },
   { value: 'left-message', label: 'Left a message' },
+  // For patients who can't take a call: a MyPD message or a text that points to one.
+  { value: 'texted', label: 'Messaged or texted' },
   { value: 'retraining-booked', label: 'Booked retraining' },
   { value: 'prescription-review', label: 'Started a prescription review' },
   { value: 'referred', label: 'Referred' },

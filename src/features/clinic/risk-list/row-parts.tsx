@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { MessageCircle } from 'lucide-react'
 import type { IsoDate } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { FiveDayClock } from '@/ui/five-day-clock'
@@ -16,9 +17,9 @@ export interface RankedRow {
   rank: number
 }
 
-/** Where today's call stands, in words: "Not started", "Called today". */
+/** Where today's call stands, in words: "Not started", "Contacted today". */
 export function callStatusText(row: RiskListRow): string {
-  if (row.call.state === 'done') return 'Called today'
+  if (row.call.state === 'done') return 'Contacted today'
   if (row.task.status === 'escalated') return `With ${escalatedToLabel(row)}`
   return 'Not started'
 }
@@ -64,7 +65,13 @@ export function WorklistRow({
   rank,
   today,
   selected,
-}: RankedRow & { today: IsoDate; selected: boolean }) {
+  unread = 0,
+}: RankedRow & {
+  today: IsoDate
+  selected: boolean
+  /** Unread care messages from this patient or their care partner. */
+  unread?: number
+}) {
   const done = row.call.state === 'done'
   return (
     <li
@@ -103,6 +110,12 @@ export function WorklistRow({
           </span>
         </div>
         <ReasonLines row={row} done={done} />
+        {unread > 0 && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium">
+            <MessageCircle aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+            {unread === 1 ? '1 new message' : `${unread} new messages`}
+          </p>
+        )}
       </div>
       <div className="col-start-2 sm:col-start-3">
         <RowStatus row={row} today={today} />

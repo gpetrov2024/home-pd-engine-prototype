@@ -14,12 +14,15 @@ export function RiskWorklist({
   today,
   emptyMessage,
   selectedId,
+  unread = {},
 }: {
   shown: RankedRow[]
   today: IsoDate
   emptyMessage: string
   /** The patient whose panel is open, if any. */
   selectedId?: string
+  /** Unread care messages by patient id, for the mark on each row. */
+  unread?: Record<string, number>
 }) {
   if (shown.length === 0) {
     return <p className="px-4 py-8 text-center text-sm text-muted-foreground">{emptyMessage}</p>
@@ -49,6 +52,7 @@ export function RiskWorklist({
                   rank={rank}
                   today={today}
                   selected={row.patient.id === selectedId}
+                  unread={unread[row.patient.id] ?? 0}
                 />
               ))}
             </ol>

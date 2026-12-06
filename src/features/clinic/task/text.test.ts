@@ -15,11 +15,11 @@ describe('care partner label', () => {
 
 describe('saved message', () => {
   it('ends with one period after a name with an initial', () => {
-    expect(savedText('logged', 'Maria G.')).toBe('Call logged for Maria G. The task is closed.')
+    expect(savedText('logged', 'Maria G.')).toBe('Contact logged for Maria G. The task is closed.')
   })
 
   it('adds the period after a name without one', () => {
-    expect(savedText('logged', 'Maria')).toBe('Call logged for Maria. The task is closed.')
+    expect(savedText('logged', 'Maria')).toBe('Contact logged for Maria. The task is closed.')
   })
 
   it('says the dismissed patient is off the list', () => {

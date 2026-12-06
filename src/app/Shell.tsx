@@ -7,6 +7,7 @@ import { getRole } from '@/contracts/roles'
 import { emit } from '@/engine/events'
 import { VantiveV } from '@/ui/brand'
 import { Button } from '@/ui/button'
+import { UnreadMessagesCount } from './nav-badges'
 import { accountName } from './accounts'
 import { modulesFor } from './registry'
 import { useSession } from './session'
@@ -187,6 +188,7 @@ function ModuleNav({ modules, layout }: { modules: ModuleManifest[]; layout: 'ra
                         </span>
                       )}
                     </span>
+                    {m.id === 'clinic-messages' && <UnreadMessagesCount />}
                   </Link>
                 </li>
               )

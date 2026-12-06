@@ -1,9 +1,13 @@
 import { z } from 'zod'
 import type { Id } from '@/contracts/domain'
+import type { ContactPreference, MessageSender } from '@/contracts/domain'
 import {
+  CareMessageSchema,
+  ContactPreferenceSchema,
   ExitReasonCodeSchema,
   ExitReasonSchema,
   FlagSchema,
+  MessageThreadSchema,
   OutcomeActionSchema,
   OutcomeResultSchema,
   OutcomeSchema,
@@ -158,6 +162,27 @@ export type ExitRequest = z.infer<typeof ExitRequestSchema>
 
 // ---- URLs ----
 
+// ---- Care messages (simulated Azure Communication Services) ----
+
+/** The nurse's inbox: threads with at least one message, unread first. */
+export const MessageInboxSchema = z.object({
+  threads: z.array(
+    z.object({
+      patientId: z.string().min(1),
+      patientName: z.string().min(1),
+      preference: ContactPreferenceSchema,
+      unread: z.number().int().nonnegative(),
+      last: CareMessageSchema,
+    }),
+  ),
+})
+export type MessageInbox = z.infer<typeof MessageInboxSchema>
+
+/** Unread messages to the care team, by patient id. For the "New message" mark on list rows. */
+export const UnreadCountsSchema = z.object({
+  unread: z.record(z.string(), z.number().int().nonnegative()),
+})
+
 function url(path: string, params: Record<string, string | undefined>, preview?: PreviewState) {
   const search = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) if (v !== undefined) search.set(k, v)
@@ -191,6 +216,10 @@ export const clinicApi = {
   notices: (preview?: PreviewState) => url('/api/teams/notices', {}, preview),
   kpis: (preview?: PreviewState) => url('/api/powerbi/kpis', {}, preview),
   outcomes: () => '/api/fabric/outcomes',
+  inbox: (nurseId?: Id, preview?: PreviewState) => url('/api/acs/threads', { nurseId }, preview),
+  unread: () => '/api/acs/unread',
+  thread: (patientId: Id, preview?: PreviewState) =>
+    url(`/api/acs/threads/${patientId}`, {}, preview),
   exits: () => '/api/fabric/exits',
 }
 
@@ -251,3 +280,35 @@ export const logOutcome = (body: OutcomeRequest) =>
 
 /** Codes why a patient left home PD. Scoring stops for them. */
 export const recordExit = (body: ExitRequest) => postJson(clinicApi.exits(), body, ExitReasonSchema)
+
+// ---- Care messages (simulated Azure Communication Services) ----
+// MyPD and the clinic both use these. Each returns the whole thread after the change.
+
+export const fetchInbox = (nurseId?: Id, preview?: PreviewState) =>
+  getJson(clinicApi.inbox(nurseId, preview), MessageInboxSchema)
+
+export const fetchUnread = async () =>
+  (await getJson(clinicApi.unread(), UnreadCountsSchema)).unread
+
+export const fetchThread = (patientId: Id, preview?: PreviewState) =>
+  getJson(clinicApi.thread(patientId, preview), MessageThreadSchema)
+
+export const sendCareMessage = (
+  patientId: Id,
+  body: { from: MessageSender; authorName?: string; body: string },
+) => postJson(`/api/acs/threads/${patientId}/messages`, body, MessageThreadSchema)
+
+/** The nurse opened the thread. */
+export const markThreadRead = (patientId: Id) =>
+  postJson(`/api/acs/threads/${patientId}/read`, {}, MessageThreadSchema)
+
+export async function saveContactPreference(patientId: Id, preference: ContactPreference) {
+  const path = `/api/acs/threads/${patientId}/preference`
+  const res = await fetch(path, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ preference }),
+  })
+  if (!res.ok) throw new MockApiError(res.status, `PUT ${path} failed (${res.status})`)
+  return MessageThreadSchema.parse(await res.json())
+}

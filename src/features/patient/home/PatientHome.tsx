@@ -1,6 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, CircleAlert, CircleCheck, Phone, Send, UserRoundCheck } from 'lucide-react'
+import {
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  MessageCircle,
+  Phone,
+  Send,
+  UserRoundCheck,
+} from 'lucide-react'
 import type { Patient, SupplyForecast, Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { VantiveChevrons } from '@/ui/brand'
@@ -223,6 +231,17 @@ function TodayCard({
           <p className="text-base text-muted-foreground">
             3 short questions about your nights. Your nurse sees your answers.
           </p>
+          <Link
+            to="/patient/messages"
+            className={cn(
+              'flex min-h-11 items-center gap-2 self-start rounded-lg',
+              LINK_TEXT,
+              FOCUS,
+            )}
+          >
+            <MessageCircle {...ICON} className="size-4" />
+            Can’t take a call? Message your nurse
+          </Link>
         </div>
       )}
     </section>
@@ -382,6 +401,13 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
           </span>
         </span>
       </a>
+      <Link
+        to="/patient/messages"
+        className={cn('flex min-h-11 items-center gap-2 self-start rounded-lg', LINK_TEXT, FOCUS)}
+      >
+        <MessageCircle {...ICON} className="size-4 shrink-0" />
+        Send a message
+      </Link>
       <Link
         to="/patient/care-team"
         className={cn(

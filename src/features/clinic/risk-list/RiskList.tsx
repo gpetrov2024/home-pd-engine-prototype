@@ -4,6 +4,7 @@ import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EventName } from '@/contracts/events'
 import { on } from '@/engine/events'
+import { fetchUnread } from '@/mocks/api'
 import { Button } from '@/ui/button'
 import { ErrorState } from '@/ui/states'
 import { RiskListFilters } from './RiskListFilters'
@@ -46,6 +47,10 @@ const REFRESH_ON: EventName[] = [
   'consent.withdrawn',
   // Shown in the patient panel.
   'carePartner.changed',
+  // The "new message" mark on rows, and the panel's messages.
+  'message.sent',
+  'message.read',
+  'contactPreference.changed',
   'demo.reset',
 ]
 
@@ -58,6 +63,9 @@ export function RiskList() {
     // A preview shows its state straight away instead of retrying.
     retry: preview ? false : undefined,
   })
+  // Unread care messages, for the mark on each row. Under the list's key so the
+  // message events above refresh it. A failure just hides the marks.
+  const unread = useQuery({ queryKey: [QUERY_KEY, 'unread'], queryFn: fetchUnread })
 
   useEffect(() => {
     const refresh = () => void queryClient.invalidateQueries({ queryKey: [QUERY_KEY] })
@@ -86,7 +94,7 @@ export function RiskList() {
       </PageShell>
     )
   }
-  return <RiskListView data={query.data} />
+  return <RiskListView data={query.data} unread={unread.data} />
 }
 
 /** The title and footnote, the same in every state so the page doesn't jump. */
@@ -121,7 +129,14 @@ function PageShell({
   )
 }
 
-function RiskListView({ data }: { data: RiskListData }) {
+function RiskListView({
+  data,
+  unread,
+}: {
+  data: RiskListData
+  /** Unread care messages by patient id. */
+  unread?: Record<string, number>
+}) {
   const { today, notFlagged } = data
   const { filter = 'all', patient } = route.useSearch()
   const navigate = route.useNavigate()
@@ -154,7 +169,7 @@ function RiskListView({ data }: { data: RiskListData }) {
   const onSaved = (action: SavedAction, row: RiskListRow) => {
     setSaved(savedText(action, row.patient.name))
     // A dismissed or exited patient leaves the list, and on a phone the list is where the
-    // nurse goes next. On a wide screen a logged call stays open, showing "Done, called today".
+    // nurse goes next. On a wide screen a logged call stays open, showing "Done, contacted today".
     if (action !== 'logged' || !wide) closePanel()
   }
   useEffect(() => {
@@ -191,6 +206,7 @@ function RiskListView({ data }: { data: RiskListData }) {
                 today={today}
                 emptyMessage={emptyMessage}
                 selectedId={selectedRow?.patient.id}
+                unread={unread}
               />
 
               <div className="flex flex-col gap-x-8 gap-y-2 border-t px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">

@@ -73,7 +73,7 @@ describe('risk list odd cases', () => {
     if (!omar || !ana || !tom) throw new Error('rows not found')
     expect(within(omar).getByText('Not started')).toBeInTheDocument()
     expect(within(ana).getByText('Done')).toBeInTheDocument()
-    expect(within(ana).getByText('Called today')).toBeInTheDocument()
+    expect(within(ana).getByText('Contacted today')).toBeInTheDocument()
     expect(within(tom).getByText('Overdue by 1 day')).toBeInTheDocument()
     expect(within(tom).getByText('With L. Li, clinic manager')).toBeInTheDocument()
   })
