@@ -39,7 +39,16 @@ describe('MyPD home text', () => {
     expect(nightsSummary(week('complete', 'complete'), true)).toEqual({
       missed: 0,
       text: 'All 2 of your treatments went the full time.',
+      headline: 'All 2 of your treatments went the full time.',
+      body: '',
     })
+  })
+
+  it('splits the summary into what happened and what comes next for the status card', () => {
+    const s = nightsSummary(week('complete', 'short', 'complete', 'short'), true)
+    expect(s.headline).toBe('2 of your last 4 treatments ended early.')
+    expect(s.body).toMatch(/^That can happen .* Your nurse may call/)
+    expect(s.text).toBe(`${s.headline} ${s.body}`)
   })
 
   it('describes time at home in plain terms', () => {
@@ -59,6 +68,7 @@ describe('MyPD home text', () => {
     expect(s.headline).toBe('About 1 day left')
     expect(s.statusLabel).toBe('Time to reorder')
     expect(s.detail).toMatch(/^No delivery is booked yet\./)
+    expect(s.delivery).toBe('No delivery is booked yet.')
   })
 
   it('names care partners only when they have a name', () => {

@@ -1,3 +1,4 @@
+import { Workflow } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 /**
@@ -9,6 +10,7 @@ import { defineModule } from '@/contracts/manifest'
 export default defineModule({
   id: 'under-the-hood-systems',
   label: 'How it works',
+  icon: Workflow,
   path: '/under-the-hood',
   roles: ['presenter'],
   phase: 'v1',

@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { ACCOUNT_GROUPS as GROUPS } from '@/app/accounts'
 import { useSession } from '@/app/session'
 import { getRole, type Role } from '@/contracts/roles'
 import { VantiveChevrons, VantiveV } from '@/ui/brand'
@@ -13,48 +14,6 @@ import { Button } from '@/ui/button'
  * desktop". Every row is a demo account; one press signs in. No password.
  */
 export const Route = createFileRoute('/')({ component: SignIn })
-
-interface DemoAccount {
-  role: Role
-  id: string
-  /** Second line of the row: who this person is. */
-  detail: string
-}
-
-// shortcut: demo accounts listed here from docs/personas.md, move to a mock service when Davin adds one
-const GROUPS: readonly { label: string; accounts: readonly DemoAccount[] }[] = [
-  {
-    label: 'Patients and families',
-    accounts: [
-      { role: 'patient', id: 'maria-g', detail: 'Maria G., new to home PD' },
-      { role: 'care-partner', id: 'j-burnham', detail: 'J. Burnham, Maria G.’s daughter' },
-    ],
-  },
-  {
-    label: 'Clinic',
-    accounts: [
-      { role: 'pd-nurse', id: 'j-alvarez', detail: 'J. Alvarez, Riverside Home Program' },
-      { role: 'clinic-manager', id: 'l-li', detail: 'L. Li, Riverside Home Program' },
-      { role: 'transitional-care', id: 'j-kim', detail: 'J. Kim, hospital to home' },
-    ],
-  },
-  {
-    label: 'Vantive',
-    accounts: [
-      {
-        role: 'vantive-supply-travel',
-        id: 't-tharitimanont',
-        detail: 'T. Tharitimanont, supply and travel team',
-      },
-    ],
-  },
-  {
-    label: 'Demo',
-    accounts: [
-      { role: 'presenter', id: 'presenter', detail: 'Opens every area and runs the demo clock' },
-    ],
-  },
-]
 
 /** The other patient personas, behind "Sign in as another patient". */
 const OTHER_PATIENTS: readonly { id: string; name: string; detail: string }[] = [

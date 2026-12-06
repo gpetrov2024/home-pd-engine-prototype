@@ -97,7 +97,7 @@ function PanelFrame({
     return (
       <aside
         aria-labelledby={titleId}
-        className="sticky top-6 self-start rounded-xl border bg-card p-6"
+        className="sticky top-14 self-start rounded-xl border bg-card p-6"
       >
         {children}
       </aside>

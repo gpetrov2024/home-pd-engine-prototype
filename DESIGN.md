@@ -220,8 +220,9 @@ sage and dark ink). Patient screens follow the same rules with more white
 space.
 
 There are two themes, light and dark, and every screen supports both. Users
-choose System, Light or Dark in the header (System follows the device
-setting). The dark theme is designed separately, not an inverted light theme:
+choose System, Light or Dark in the "Settings and account" menu at the foot
+of the rail, or behind the settings button in the top bar (System follows the
+device setting). MyPD has its own app bar and follows the device setting. The dark theme is designed separately, not an inverted light theme:
 see "Dark theme" below.
 
 Each color family has one meaning everywhere in the product:
@@ -367,10 +368,20 @@ How layouts adjust between 320px and a large desktop:
 
 - **Patient:** one column at every width. Above 768px the column centers at
   560px; nothing else changes.
-- **Tools:** the side rail collapses to a top menu button below 1024px. Two-pane
+- **Tools:** the side rail collapses to a top bar below 1024px. Two-pane
   layouts (list and detail) stack below 1024px, list first. Tables scroll inside
   their own container from 768px to 1024px and turn into one card per row below
   768px, keeping the column order.
+- **The tool frame** (`src/app/Shell.tsx`, clinic, Vantive and presenter): a
+  240px left rail from 1024px. From the top: the V and "Home PD / Retention
+  Engine", who is signed in (name, then role; no photo or initials badge), the
+  modules with a 20px lucide icon each (set by `icon` in the module's
+  manifest), and "Settings and account" at the foot. The selected module uses
+  `selected`, hover uses `accent`, and nav items are 8px radius, never pills.
+  The presenter sees every area, so their modules are grouped under Clinic,
+  MyPD, Demo and Vantive headings. The demo banner is sticky and 32px tall
+  above the rail. Below 1024px the same parts sit in a top bar: the V, then the
+  person and a 44px settings button, then the modules in a row that wraps.
 - Text wraps, never truncates without a way to see the whole value. Flex
   children get `min-w-0`. Nothing scrolls sideways at 320px.
 

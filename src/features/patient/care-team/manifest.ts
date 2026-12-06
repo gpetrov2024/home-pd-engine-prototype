@@ -1,3 +1,4 @@
+import { MessageSquare } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 /**
@@ -9,6 +10,7 @@ import { defineModule } from '@/contracts/manifest'
 export default defineModule({
   id: 'patient-care-team',
   label: 'Care team',
+  icon: MessageSquare,
   path: '/patient/care-team',
   roles: ['patient', 'care-partner'],
   phase: 'phase2',

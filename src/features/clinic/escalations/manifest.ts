@@ -1,8 +1,10 @@
+import { AlarmClock } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 export default defineModule({
   id: 'clinic-escalations',
   label: 'Escalations',
+  icon: AlarmClock,
   path: '/clinic/escalations',
   roles: ['clinic-manager'],
   phase: 'v1',

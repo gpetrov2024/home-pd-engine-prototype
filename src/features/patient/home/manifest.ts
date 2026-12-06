@@ -1,3 +1,4 @@
+import { House } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 /**
@@ -8,6 +9,7 @@ import { defineModule } from '@/contracts/manifest'
 export default defineModule({
   id: 'patient-home',
   label: 'Home',
+  icon: House,
   path: '/patient',
   roles: ['patient', 'care-partner'],
   phase: 'phase2',

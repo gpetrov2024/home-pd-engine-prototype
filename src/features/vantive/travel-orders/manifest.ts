@@ -1,3 +1,4 @@
+import { Inbox } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 /**
@@ -9,6 +10,7 @@ import { defineModule } from '@/contracts/manifest'
 export default defineModule({
   id: 'vantive-travel-orders',
   label: 'Incoming orders',
+  icon: Inbox,
   path: '/vantive/travel-orders',
   roles: ['vantive-supply-travel'],
   phase: 'phase2',

@@ -1,3 +1,4 @@
+import { ShieldCheck } from 'lucide-react'
 import { defineModule } from '@/contracts/manifest'
 
 /**
@@ -8,6 +9,7 @@ import { defineModule } from '@/contracts/manifest'
 export default defineModule({
   id: 'patient-consent',
   label: 'Sharing',
+  icon: ShieldCheck,
   path: '/patient/sharing',
   roles: ['patient'],
   phase: 'v1',

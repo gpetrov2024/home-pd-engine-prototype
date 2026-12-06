@@ -77,7 +77,12 @@ export function nightDescription(night: Treatment): string {
 export interface NightsSummary {
   /** Nights that ended early or were skipped. */
   missed: number
+  /** The whole sentence, as one line of text. */
   text: string
+  /** Its first part: what happened. Used as the heading of the home screen's status card. */
+  headline: string
+  /** The rest: why it can happen and what comes next. Empty when nothing was missed. */
+  body: string
 }
 
 /**
@@ -98,13 +103,11 @@ export function nightsSummary(
   const total = nights.length
 
   if (missed === 0) {
-    return {
-      missed,
-      text:
-        total === 1
-          ? `${Your} treatment went the full time.`
-          : `All ${total} of ${your} treatments went the full time.`,
-    }
+    const text =
+      total === 1
+        ? `${Your} treatment went the full time.`
+        : `All ${total} of ${your} treatments went the full time.`
+    return { missed, text, headline: text, body: '' }
   }
 
   // "Your last 3 treatments ended early" when the most recent nights are the ones.
@@ -129,7 +132,7 @@ export function nightsSummary(
   const next = forCarePartner
     ? 'The nurse may call to see how it’s going.'
     : 'Your nurse may call to see how it’s going.'
-  return { missed, text: `${what} ${why} ${next}` }
+  return { missed, text: `${what} ${why} ${next}`, headline: what, body: `${why} ${next}` }
 }
 
 export interface SupplySummary {
@@ -137,6 +140,8 @@ export interface SupplySummary {
   status: 'ok' | 'reorder'
   statusLabel: string
   detail: string
+  /** The delivery sentence alone, for the short supplies tile. */
+  delivery: string
 }
 
 const CYCLER_NOTE =
@@ -154,6 +159,7 @@ export function supplySummary(supply: SupplyForecast): SupplySummary {
     status: needsReorder ? 'reorder' : 'ok',
     statusLabel: needsReorder ? 'Time to reorder' : 'On track',
     detail: `${delivery} ${CYCLER_NOTE}`,
+    delivery,
   }
 }
 

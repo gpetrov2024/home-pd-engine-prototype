@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { House, MessageSquare, Moon, Package, type LucideIcon } from 'lucide-react'
+import { House, MessageSquare, Moon, Package, Phone, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { VantiveV } from '@/ui/brand'
 import { initials } from '../home/content'
+import { CARE_TEAM_PHONE, telHref } from './phone'
 import { FOCUS, ICON } from './styles'
 
 /**
@@ -28,6 +29,7 @@ export function MyPDPage({
   current,
   accountName,
   isCarePartner = false,
+  careTeamPhone = CARE_TEAM_PHONE,
   children,
 }: {
   /** The tab this screen belongs to, if any. */
@@ -35,6 +37,8 @@ export function MyPDPage({
   /** Name for the account button's initials: the signed-in patient or care partner. */
   accountName?: string
   isCarePartner?: boolean
+  /** The number the call button dials, on every screen and size. */
+  careTeamPhone?: string
   children: ReactNode
 }) {
   return (
@@ -46,12 +50,32 @@ export function MyPDPage({
             <span className="text-card-title font-semibold text-primary">MyPD</span>
           </Link>
           <TopTabs current={current} />
-          <AccountButton accountName={accountName} isCarePartner={isCarePartner} />
+          <div className="flex items-center gap-2">
+            <CallButton phone={careTeamPhone} isCarePartner={isCarePartner} />
+            <AccountButton accountName={accountName} isCarePartner={isCarePartner} />
+          </div>
         </header>
         {children}
       </div>
       <BottomTabs current={current} />
     </div>
+  )
+}
+
+/** One press to the care team, from the top of the screen, as the stroke-care apps do. */
+function CallButton({ phone, isCarePartner }: { phone: string; isCarePartner: boolean }) {
+  const who = isCarePartner ? 'Call the care team' : 'Call your care team'
+  return (
+    <a
+      href={telHref(phone)}
+      aria-label={`${who}, ${phone}`}
+      className={cn(
+        'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary hover:bg-accent',
+        FOCUS,
+      )}
+    >
+      <Phone {...ICON} className="size-5" />
+    </a>
   )
 }
 

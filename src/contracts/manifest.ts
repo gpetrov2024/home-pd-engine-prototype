@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import type { Role } from './roles'
 
 /**
@@ -18,6 +19,8 @@ export interface ModuleManifest {
   id: string
   /** Navigation label. */
   label: string
+  /** Lucide icon shown next to the label in the app shell's navigation. */
+  icon?: LucideIcon
   /** Route path for the module's main screen, e.g. "/clinic/risk-list". */
   path: string
   /** Which signed-in roles see this module in their navigation. */
