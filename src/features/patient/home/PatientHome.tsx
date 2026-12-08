@@ -22,14 +22,14 @@ import {
   carePartnerLabel,
   firstName,
   formatLongDate,
-  formatShortDay,
   isNewPatient,
-  nightDescription,
-  nightLabel,
   nightsSummary,
   supplySummary,
   timeAtHome,
 } from './content'
+import { NightsChart } from './NightsChart'
+import { SupplyRunway } from './SupplyRunway'
+import { WeekRing } from './WeekRing'
 
 /**
  * MYPD HOME (owner: Dylan), from the Figma hero screen "Patient home v2".
@@ -116,7 +116,7 @@ function HomeContent({
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
           <div className="order-2 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-1">
-            <SuppliesCard supply={data.supply} />
+            <SuppliesCard supply={data.supply} today={today} />
             <CareTeamCard data={data} isCarePartner={isCarePartner} />
           </div>
           <TripLink isCarePartner={isCarePartner} className="order-4" />
@@ -201,24 +201,27 @@ function TodayCard({
         className,
       )}
     >
-      <div className="flex flex-col gap-2">
-        <p
-          className={cn(
-            'flex items-center gap-2 text-base font-medium',
-            attention ? 'text-risk-medium' : 'text-risk-ok',
-          )}
-        >
-          <StatusIcon {...ICON} className="size-5 shrink-0" />
-          {attention ? 'Worth a look' : 'On track'}
-        </p>
-        <h2
-          id="today-title"
-          className="text-section font-semibold text-balance break-words text-foreground"
-        >
-          {summary.headline}
-        </h2>
-        {summary.body && <p className="max-w-[65ch] text-base text-foreground">{summary.body}</p>}
+      <div className="flex items-center gap-5">
+        <WeekRing nights={nights} />
+        <div className="flex min-w-0 flex-col gap-2">
+          <p
+            className={cn(
+              'flex items-center gap-2 text-base font-medium',
+              attention ? 'text-risk-medium' : 'text-risk-ok',
+            )}
+          >
+            <StatusIcon {...ICON} className="size-5 shrink-0" />
+            {attention ? 'Worth a look' : 'On track'}
+          </p>
+          <h2
+            id="today-title"
+            className="text-section font-semibold text-balance break-words text-foreground"
+          >
+            {summary.headline}
+          </h2>
+        </div>
       </div>
+      {summary.body && <p className="max-w-[65ch] text-base text-foreground">{summary.body}</p>}
 
       {showCheckIn && (
         <div className="flex flex-col gap-3">
@@ -273,49 +276,13 @@ function NightsCard({
       <h2 id="nights-title" className="text-card-title font-semibold text-foreground">
         {title}
       </h2>
-      <ol className="grid grid-cols-7">
-        {nights.map((night) => (
-          <NightBar key={night.id} night={night} />
-        ))}
-      </ol>
+      <p className="-mt-3 text-base text-muted-foreground">Hours of treatment each night</p>
+      <NightsChart nights={nights} />
     </section>
   )
 }
 
-/** One night: a bar filled to the share of the planned time, with a label if it ended early. */
-function NightBar({ night }: { night: Treatment }) {
-  const label = nightLabel(night)
-  const share = night.plannedMinutes > 0 ? night.actualMinutes / night.plannedMinutes : 0
-  const full = night.status === 'complete'
-  return (
-    <li className="flex min-w-0 flex-col items-center gap-2">
-      <span className="sr-only">{nightDescription(night)}</span>
-      <div
-        aria-hidden="true"
-        className={cn(
-          'relative h-28 w-[18px] overflow-hidden rounded-full',
-          full ? 'bg-muted' : 'bg-risk-medium-surface',
-        )}
-      >
-        <div
-          className={cn(
-            'absolute inset-x-0 bottom-0 rounded-full',
-            full ? 'bg-input/60' : 'bg-risk-medium',
-          )}
-          style={{ height: `${Math.min(1, share) * 100}%` }}
-        />
-      </div>
-      <span aria-hidden="true" className="text-sm text-muted-foreground">
-        {formatShortDay(night.date)}
-      </span>
-      <span aria-hidden="true" className="min-h-5 text-sm font-medium text-risk-medium">
-        {label}
-      </span>
-    </li>
-  )
-}
-
-function SuppliesCard({ supply }: { supply: SupplyForecast | null }) {
+function SuppliesCard({ supply, today }: { supply: SupplyForecast | null; today: string }) {
   return (
     <section
       aria-labelledby="supplies-title"
@@ -325,7 +292,7 @@ function SuppliesCard({ supply }: { supply: SupplyForecast | null }) {
         Supplies
       </h2>
       {supply ? (
-        <SupplyDetail supply={supply} />
+        <SupplyDetail supply={supply} today={today} />
       ) : (
         <p className="pb-3 text-base text-foreground">
           Your supply estimate will show here after your first delivery.
@@ -335,13 +302,13 @@ function SuppliesCard({ supply }: { supply: SupplyForecast | null }) {
   )
 }
 
-function SupplyDetail({ supply }: { supply: SupplyForecast }) {
+function SupplyDetail({ supply, today }: { supply: SupplyForecast; today: string }) {
   const s = supplySummary(supply)
   const ok = s.status === 'ok'
   const StatusIcon = ok ? CircleCheck : CircleAlert
   return (
     <>
-      <p className="text-section font-semibold text-balance text-foreground tabular-nums lg:text-display">
+      <p className="text-section font-semibold text-balance text-foreground tabular-nums">
         {s.headline}
       </p>
       <p
@@ -354,6 +321,9 @@ function SupplyDetail({ supply }: { supply: SupplyForecast }) {
         {s.statusLabel}
       </p>
       <p className="text-base text-muted-foreground">{s.delivery}</p>
+      <div className="pt-1 pb-1">
+        <SupplyRunway supply={supply} today={today} compact />
+      </div>
       <Link
         to="/patient/supplies"
         className={cn(
@@ -458,7 +428,12 @@ function HomeSkeleton() {
           <div className="h-5 w-1/2 rounded-lg bg-card" />
         </div>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-          <div className="h-60 rounded-2xl bg-card" />
+          <div className="flex flex-col gap-4">
+            <div className="flex h-60 items-start gap-5 rounded-2xl bg-card p-6">
+              <div className="size-28 shrink-0 rounded-full border-[10px] border-muted" />
+            </div>
+            <div className="h-80 rounded-2xl bg-card" />
+          </div>
           <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-1">
             <div className="h-44 rounded-2xl bg-card" />
             <div className="h-44 rounded-2xl bg-card" />
