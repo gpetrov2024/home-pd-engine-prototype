@@ -6,6 +6,7 @@ import { useSession } from '@/app/session'
 import { getRole, type Role } from '@/contracts/roles'
 import { VantiveChevrons, VantiveV } from '@/ui/brand'
 import { Button } from '@/ui/button'
+import { Portrait } from '@/ui/portrait'
 
 /**
  * SIGN-IN (assigned to Grace, platform)
@@ -91,6 +92,7 @@ function SignIn() {
               <AccountList
                 rows={OTHER_PATIENTS.map((p) => ({
                   key: p.id,
+                  person: p.name,
                   title: p.name,
                   detail: p.detail,
                   onSelect: () => enter('patient', p.id),
@@ -112,6 +114,7 @@ function SignIn() {
                 <AccountList
                   rows={group.accounts.map((a) => ({
                     key: a.id,
+                    person: a.name,
                     title: getRole(a.role).label,
                     detail: a.detail,
                     onSelect: () => enter(a.role, a.id),
@@ -182,7 +185,14 @@ function ChevronPattern() {
 function AccountList({
   rows,
 }: {
-  rows: readonly { key: string; title: string; detail: string; onSelect: () => void }[]
+  rows: readonly {
+    key: string
+    /** The persona's display name, for their photo. */
+    person: string
+    title: string
+    detail: string
+    onSelect: () => void
+  }[]
 }) {
   return (
     <ul className="overflow-hidden rounded-xl border">
@@ -191,8 +201,9 @@ function AccountList({
           <button
             type="button"
             onClick={row.onSelect}
-            className="flex min-h-14 w-full items-center gap-3 py-2.5 pr-3 pl-4 text-left transition-colors duration-160 ease-brand outline-none hover:bg-accent focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="flex min-h-16 w-full items-center gap-3 py-2.5 pr-3 pl-3 text-left transition-colors duration-160 ease-brand outline-none hover:bg-accent focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
+            <Portrait name={row.person} />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
               <span className="font-medium">{row.title}</span>
               <span className="text-sm text-muted-foreground">{row.detail}</span>

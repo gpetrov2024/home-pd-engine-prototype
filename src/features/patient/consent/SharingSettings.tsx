@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, CircleMinus, Phone } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { accountName } from '@/app/accounts'
+import { useSession } from '@/app/session'
 import { emit } from '@/engine/events'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/button'
 import { SimulatedTag } from '@/ui/simulated-tag'
 import { ErrorState, LoadingState } from '@/ui/states'
-import { carePartnerLabel, formatLongDate } from '../home/content'
+import { carePartnerLabel, firstName, formatLongDate } from '../home/content'
 import { useMyPDAccount } from '../shared/account'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
 import { MyPDPage } from '../shared/MyPDPage'
@@ -31,7 +33,8 @@ import {
 type Asking = 'engine' | 'care-partner' | null
 
 export function SharingSettings({ preview }: { preview?: SharingPreview }) {
-  const { patientId, today } = useMyPDAccount()
+  const { patientId, today, isCarePartner } = useMyPDAccount()
+  const accountId = useSession((s) => s.accountId)
   const queryClient = useQueryClient()
   const [asking, setAsking] = useState<Asking>(null)
   /** The calm message after a change, read out once by screen readers. */
@@ -63,7 +66,10 @@ export function SharingSettings({ preview }: { preview?: SharingPreview }) {
 
   const data = query.data
   return (
-    <MyPDPage accountName={data?.patientName}>
+    <MyPDPage
+      accountName={isCarePartner ? (accountName(accountId) ?? undefined) : data?.patientName}
+      isCarePartner={isCarePartner}
+    >
       <div className="flex flex-col gap-1.5 px-1 pt-6 pb-2">
         <h1
           id="sharing-title"
@@ -73,7 +79,9 @@ export function SharingSettings({ preview }: { preview?: SharingPreview }) {
           Sharing
         </h1>
         <p className="max-w-[65ch] text-base text-muted-foreground">
-          You choose who sees your treatment data. You can change this at any time.
+          {isCarePartner && data
+            ? `${firstName(data.patientName)} chooses who sees ${firstName(data.patientName)}’s treatment data. Only ${firstName(data.patientName)} can change it.`
+            : 'You choose who sees your treatment data. You can change this at any time.'}
         </p>
       </div>
 
@@ -106,6 +114,8 @@ export function SharingSettings({ preview }: { preview?: SharingPreview }) {
           Nothing has changed. Your settings are the same as before. Try again, or call your care
           team at (555) 010-0100.
         </ErrorState>
+      ) : isCarePartner ? (
+        <CarePartnerView data={data} />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <EngineCard data={data} onStop={() => ask('engine')} />
@@ -118,7 +128,7 @@ export function SharingSettings({ preview }: { preview?: SharingPreview }) {
         </div>
       )}
 
-      {data && (
+      {data && !isCarePartner && (
         <>
           <ConfirmDialog
             open={asking === 'engine'}
@@ -189,6 +199,45 @@ function Status({ on, children }: { on: boolean; children: ReactNode }) {
       <Icon {...ICON} className="size-4 shrink-0" />
       {children}
     </p>
+  )
+}
+
+/**
+ * A care partner reads what the patient shares, and can't change it: consent is
+ * the patient's own. No stop or start controls here.
+ */
+function CarePartnerView({ data }: { data: Sharing }) {
+  const name = firstName(data.patientName)
+  return (
+    <section
+      aria-labelledby="shared-with-you-title"
+      className={cn(CARD, 'flex max-w-[65ch] min-w-0 flex-col items-start gap-4 p-6')}
+    >
+      <h2 id="shared-with-you-title" className="text-card-title font-semibold text-foreground">
+        What {name} shares
+      </h2>
+      <div className="flex flex-col gap-1">
+        <p className="text-base text-foreground">With you</p>
+        <Status on={data.consent.shareWithCarePartner}>
+          {data.consent.shareWithCarePartner ? 'Sharing' : 'Not sharing'}
+        </Status>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-base text-foreground">With the care team’s check</p>
+        <Status on={data.consent.shareWithEngine}>
+          {data.consent.shareWithEngine ? 'Sharing' : 'Not sharing'}
+        </Status>
+      </div>
+      <SimulatedTag>Simulated in this demo</SimulatedTag>
+      <a
+        href={telHref(data.careTeamPhone)}
+        className={cn('flex min-h-11 flex-wrap items-center gap-x-2 rounded-lg', FOCUS)}
+      >
+        <Phone {...ICON} className="size-4 text-primary" />
+        <span className={LINK_TEXT}>Questions? Call the care team</span>
+        <span className="text-base text-muted-foreground tabular-nums">{data.careTeamPhone}</span>
+      </a>
+    </section>
   )
 }
 

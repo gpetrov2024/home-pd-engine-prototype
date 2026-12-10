@@ -105,6 +105,8 @@ function HomeContent({
             nights={data.nights}
             newPatient={newPatient}
             isCarePartner={isCarePartner}
+            patientFirstName={firstName(patient.name)}
+            careTeamPhone={data.careTeamPhone}
             className="order-1"
           />
           <NightsCard
@@ -119,7 +121,8 @@ function HomeContent({
             <SuppliesCard supply={data.supply} today={today} />
             <CareTeamCard data={data} isCarePartner={isCarePartner} />
           </div>
-          <TripLink isCarePartner={isCarePartner} className="order-4" />
+          {/* The trip request is the patient's own, so a care partner doesn't get the row. */}
+          {!isCarePartner && <TripLink className="order-4" />}
         </div>
       </div>
       <p className="text-meta text-muted-foreground">
@@ -168,11 +171,15 @@ function TodayCard({
   nights,
   newPatient,
   isCarePartner,
+  patientFirstName,
+  careTeamPhone,
   className,
 }: {
   nights: Treatment[]
   newPatient: boolean
   isCarePartner: boolean
+  patientFirstName: string
+  careTeamPhone: string
   className?: string
 }) {
   if (nights.length === 0) {
@@ -187,10 +194,9 @@ function TodayCard({
     )
   }
 
-  const summary = nightsSummary(nights, newPatient, isCarePartner)
+  const summary = nightsSummary(nights, newPatient, isCarePartner ? patientFirstName : undefined)
   const attention = summary.missed > 0
   const StatusIcon = attention ? CircleAlert : CircleCheck
-  const showCheckIn = attention && !isCarePartner
 
   return (
     <section
@@ -223,30 +229,34 @@ function TodayCard({
       </div>
       {summary.body && <p className="max-w-[65ch] text-base text-foreground">{summary.body}</p>}
 
-      {showCheckIn && (
+      {attention && !isCarePartner && (
         <div className="flex flex-col gap-3">
           <Link
-            to="/patient/$screen"
-            params={{ screen: 'check-in' }}
+            to="/patient/messages"
             className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'w-full')}
           >
-            Start your check-in
+            Message your nurse
             <VantiveChevrons />
           </Link>
           <p className="text-base text-muted-foreground">
-            3 short questions about your nights. Your nurse sees your answers.
+            Can’t take a call? Tell your nurse how your nights are going, and they write back here.
           </p>
-          <Link
-            to="/patient/messages"
-            className={cn(
-              'flex min-h-11 items-center gap-2 self-start rounded-lg',
-              LINK_TEXT,
-              FOCUS,
-            )}
+        </div>
+      )}
+
+      {attention && isCarePartner && (
+        <div className="flex flex-col gap-3">
+          <p className="max-w-[65ch] text-base text-foreground">
+            You can help by asking {patientFirstName} how the nights are going. If you’re worried,
+            call the care team.
+          </p>
+          <a
+            href={`tel:${careTeamPhone.replace(/\D/g, '')}`}
+            className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full')}
           >
-            <MessageCircle {...ICON} className="size-4" />
-            Can’t take a call? Message your nurse
-          </Link>
+            <Phone {...ICON} className="size-5" />
+            Call the care team
+          </a>
         </div>
       )}
     </section>
@@ -395,13 +405,10 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
   )
 }
 
-function TripLink({ isCarePartner, className }: { isCarePartner: boolean; className?: string }) {
+function TripLink({ className }: { className?: string }) {
   return (
     <Link
-      // The trip request is the patient's own. A care partner sees the "coming later" page.
-      {...(isCarePartner
-        ? { to: '/patient/$screen' as const, params: { screen: 'trip' } }
-        : { to: '/patient/trip' as const })}
+      to="/patient/trip"
       className={cn(
         'flex min-h-[72px] items-center gap-3.5 rounded-2xl bg-card py-[18px] pr-4 pl-5',
         FOCUS,

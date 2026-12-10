@@ -76,6 +76,9 @@
   --selected-foreground: var(--palette-forest-dark);
 
   /* Identity: forest (header, presenter chrome, logo lockups) */
+  /* Charts of a patient's own trends (DESIGN.md §7): forest series, sage ranges. */
+  --chart-series: var(--palette-forest);
+  --chart-range: var(--palette-sage);
   --brand: var(--palette-forest);
   --brand-foreground: #ffffff;
   --chrome: var(--palette-forest-dark);
@@ -136,6 +139,9 @@
   --selected: var(--palette-night-selected);
   --selected-foreground: var(--palette-sage-light);
 
+  /* Forest disappears on night surfaces, so the series turns sage. */
+  --chart-series: var(--palette-sage);
+  --chart-range: var(--palette-night-selected);
   --brand: var(--palette-forest);
   --brand-foreground: #ffffff;
   --chrome: var(--palette-night);
@@ -219,6 +225,8 @@
   --color-selected: var(--selected);
   --color-selected-foreground: var(--selected-foreground);
   --color-brand: var(--brand);
+  --color-chart-series: var(--chart-series);
+  --color-chart-range: var(--chart-range);
   --color-brand-foreground: var(--brand-foreground);
   --color-chrome: var(--chrome);
   --color-chrome-foreground: var(--chrome-foreground);

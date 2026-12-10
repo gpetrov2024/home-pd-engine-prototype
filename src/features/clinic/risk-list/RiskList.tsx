@@ -11,7 +11,7 @@ import { RiskListFilters } from './RiskListFilters'
 import { RiskWorklist } from './RiskWorklist'
 import type { RankedRow } from './row-parts'
 import { FILTER_LABEL, matchesFilter, rankRows, type RiskListFilter } from './rows'
-import { CallCount, EscalationBanners, formatDay } from './header-parts'
+import { CallCount, DecisionNote, EscalationBanners, formatDay } from './header-parts'
 import { listSituation, loadRiskList, type RiskListData } from './load'
 import { NoCalls, WorklistSkeleton } from './list-states'
 import { FLAG_LIMIT } from './staff'
@@ -121,10 +121,7 @@ function PageShell({
         {aside}
       </div>
       {children}
-      <p className="mt-6 text-meta text-muted-foreground">
-        Risk comes from remote monitoring data (simulated). The engine suggests. You and the
-        nephrologist decide.
-      </p>
+      <DecisionNote />
     </section>
   )
 }

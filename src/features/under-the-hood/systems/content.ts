@@ -100,11 +100,11 @@ export const SYSTEMS: SystemDef[] = [
   {
     key: 'fabric',
     column: 'microsoft-data',
-    name: 'Fabric mirror (simulated)',
+    name: 'Fabric (simulated)',
     role: 'Read-only copy of the data',
     phase: 'v1',
     about:
-      'Keeps a read-only copy of the cycler data for the engine, and stores what the nurse logs. Here, the demo’s mock data services play this part.',
+      'Keeps a read-only copy (a mirror) of the cycler data for the engine, and stores what the nurse logs. In the demo, simulated data services play this part.',
   },
   {
     key: 'azure-ml',
@@ -231,16 +231,27 @@ export const content = {
   phaseLabels: 'Show phase labels',
   controlsLabel: 'Demo controls',
   mapTitle: 'How one night moves through the systems',
-  mapIntro: 'Numbered steps match the list beside the map. Dashed boxes come after the v1 pilot.',
+  mapIntro:
+    'Six steps, in order, from the cycler at home to the nurse who decides. The numbers match “What just happened”.',
+  pathLabel: 'The six steps of one night',
+  allSystems: (n: number) => `All systems in the demo (${n} more)`,
+  allSystemsIntro:
+    'The other systems the scenarios use, and those that come after the v1 pilot (dashed).',
+  stepControls: 'Step through the night',
+  previousStep: 'Previous step',
+  nextStep: 'Next step',
+  showAllSteps: 'Show the whole night',
+  replay: 'Replay',
+  stepKeysHint: 'Arrow keys or a presentation clicker also move through the steps.',
   workingNow: 'Working now',
   feedbackTitle: 'When the nurse logs a call, the outcome goes back to Fabric (simulated).',
   feedbackBody: 'The model learns from it later, using de-identified data only.',
   stepsTitle: 'What just happened',
-  stepsEmptyTitle: 'Nothing has run yet',
+  stepsEmptyTitle: 'The first night has already run',
   stepsEmptyBody:
-    'Move forward one night, or run a scenario, to watch the data pass through each system.',
+    'The demo opens the morning after it, so the nurse’s list is ready. Move forward one night, or run a scenario, to walk the next one through each system.',
   aboutPrefix: 'About',
-  chooseSystem: 'Choose any system on the map to read about it',
+  chooseSystem: 'Choose any system on the map to read about it.',
   loadingLabel: 'Loading the systems map',
   errorTitle: 'We couldn’t load the systems map',
   errorBody:

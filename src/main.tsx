@@ -3,7 +3,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import '@/engine/simulation'
+import { seedFirstNight } from '@/engine/simulation'
 import { routeTree } from './routeTree.gen'
 
 // Assigned to Grace (platform). Analysts should not need to edit this file.
@@ -24,6 +24,7 @@ async function start() {
   // Start the mock APIs before the app renders, so every request is simulated.
   const { worker } = await import('./mocks/browser')
   await worker.start({ quiet: true })
+  seedFirstNight()
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

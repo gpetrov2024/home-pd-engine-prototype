@@ -174,7 +174,7 @@ export function scorePatient(input: ScoreInput): RiskScore {
           points: RULES['uf-down'].points,
           reason: {
             code: 'uf-down',
-            label: `Fluid removal down ${dropPct}%`,
+            label: `Fluid removal down ${dropPct}% vs. the weeks before`,
             detail: `Fluid removal down ${dropPct}% compared with the weeks before`,
           },
         })

@@ -124,15 +124,18 @@ export interface NightsSummary {
 
 /**
  * The sentence under the bars. Never blames: it explains and says what happens next.
- * A care partner reads it about the patient ("the last 7 treatments").
+ * A care partner reads it about the patient by first name ("Maria’s last 3
+ * treatments ended early"), as PRODUCT.md's patient voice asks.
  */
 export function nightsSummary(
   nights: Treatment[],
   newPatient: boolean,
-  forCarePartner = false,
+  /** The patient's first name, when a care partner is reading. */
+  carePartnerOf?: string,
 ): NightsSummary {
-  const your = forCarePartner ? 'the' : 'your'
-  const Your = forCarePartner ? 'The' : 'Your'
+  const forCarePartner = carePartnerOf !== undefined
+  const your = forCarePartner ? `${carePartnerOf}’s` : 'your'
+  const Your = forCarePartner ? `${carePartnerOf}’s` : 'Your'
 
   const early = nights.filter((n) => n.status === 'short').length
   const skipped = nights.filter((n) => n.status === 'skipped').length
@@ -166,9 +169,7 @@ export function nightsSummary(
     : forCarePartner
       ? 'That can happen in the first weeks at home.'
       : 'That can happen while you’re getting used to things.'
-  const next = forCarePartner
-    ? 'The nurse may call to see how it’s going.'
-    : 'Your nurse may call to see how it’s going.'
+  const next = `${Your} nurse may call to see how it’s going.`
   return { missed, text: `${what} ${why} ${next}`, headline: what, body: `${why} ${next}` }
 }
 

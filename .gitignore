@@ -31,3 +31,8 @@ src/routeTree.gen.ts
 # Playwright
 playwright-report
 test-results
+
+# Secrets (never commit)
+.env
+.env.*
+!.env.example

@@ -183,12 +183,16 @@ function PanelBody({
           </ErrorState>
         </div>
       )}
-      {detail.data && <PanelDetail row={row} detail={detail.data} />}
+      {/* Evidence, then the suggestion and its actions, then how to reach them: the
+          nurse reads why, decides, and acts without scrolling past the message thread. */}
+      {detail.data && <PanelEvidence row={row} detail={detail.data} />}
 
       <SuggestedNextStep text={row.task.suggestedNextStep.text}>
         {/* Once today's call is logged the task is closed, so there's nothing left to do. */}
         {row.call.state !== 'done' && <TaskActions key={row.task.id} row={row} onSaved={onSaved} />}
       </SuggestedNextStep>
+
+      {detail.data && <PanelContact row={row} detail={detail.data} />}
       {detail.data && (
         // J2-X-a: quiet and last, since it's rare and can't be undone from here.
         // TODO(J1-B1-c): for now this is only reachable for a flagged patient on Today's
@@ -207,39 +211,19 @@ function PanelBody({
   )
 }
 
-function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail }) {
-  const { carePartner } = detail.row.patient
-  // The reasons as they were when the flag was raised, so they don't change under the nurse.
+/** Why they were flagged, with the trend charts that back it right under it. */
+function PanelEvidence({ row, detail }: { row: RiskListRow; detail: PatientDetail }) {
+  // The reasons as they were when the flag was raised, so they don't change under the
+  // nurse. The row on Today's calls uses the same ones.
   const flag = detail.row.flag ?? detail.flags.at(-1)
   const reasons = (flag?.reasons ?? row.score.reasons).slice(0, 3)
   const resetOn = detail.row.baselineResetOn
   return (
     <>
-      <PanelSection title="Contact">
-        {carePartner ? (
-          <p className="flex items-start gap-2 text-sm">
-            <UsersRound aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
-            <span>
-              {carePartnerLabel(carePartner)}
-              <span className="block text-meta text-muted-foreground">Care partner</span>
-            </span>
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">No care partner on file</p>
-        )}
-      </PanelSection>
-
-      <PanelSection title="Messages">
-        {/* For patients who can't take a call. Opening the panel marks their messages read. */}
-        <ClinicThread
-          patientId={row.patient.id}
-          latest={3}
-          headingLevel={null}
-          onTask={row.call.state !== 'done'}
-        />
-      </PanelSection>
-
-      <PanelSection title="Why they were flagged">
+      <PanelSection
+        title="Why they were flagged"
+        meta={flag ? `Flagged ${formatDay(flag.raisedOn)}` : undefined}
+      >
         {reasons.length > 0 ? (
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {reasons.map((reason) => (
@@ -266,6 +250,38 @@ function PanelDetail({ row, detail }: { row: RiskListRow; detail: PatientDetail 
           // The nights up to the flag, so the charts match the reasons above them.
           asOf={flag?.raisedOn ?? detail.row.score?.date ?? detail.clock.date}
           flagged={flag !== undefined}
+        />
+      </PanelSection>
+    </>
+  )
+}
+
+/** Who to reach and the message thread, after the decision. */
+function PanelContact({ row, detail }: { row: RiskListRow; detail: PatientDetail }) {
+  const { carePartner } = detail.row.patient
+  return (
+    <>
+      <PanelSection title="Contact">
+        {carePartner ? (
+          <p className="flex items-start gap-2 text-sm">
+            <UsersRound aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
+            <span>
+              {carePartnerLabel(carePartner)}
+              <span className="block text-meta text-muted-foreground">Care partner</span>
+            </span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">No care partner on file</p>
+        )}
+      </PanelSection>
+
+      <PanelSection title="Messages">
+        {/* For patients who can't take a call. Opening the panel marks their messages read. */}
+        <ClinicThread
+          patientId={row.patient.id}
+          latest={3}
+          headingLevel={null}
+          onTask={row.call.state !== 'done'}
         />
       </PanelSection>
     </>
@@ -319,7 +335,7 @@ function PanelSection({
   )
 }
 
-/** Last in the panel, right before the actions (serial position effect). Worded as a suggestion. */
+/** Right after the evidence, with the actions inside it. Worded as a suggestion. */
 function SuggestedNextStep({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <section aria-labelledby="suggested-next-step" className="mt-6 rounded-xl bg-secondary p-5">
@@ -332,13 +348,17 @@ function SuggestedNextStep({ text, children }: { text: string; children?: ReactN
   )
 }
 
-/** "New to home PD, day 19 of 90. APD on a cycler overnight." */
+const THERAPY: Record<RiskListRow['patient']['therapy'], string> = {
+  APD: 'APD on a cycler overnight',
+}
+
+/** "New to home PD, day 19 of 90. APD on a cycler overnight.", from the patient's record. */
 function panelContext(row: RiskListRow, today: IsoDate): string {
   const days = daysBetween(row.patient.pdStartDate, today)
   const start = isNewPatient(row, today)
     ? `New to home PD, day ${days} of 90`
     : `${patientContext(row, today)}`
-  return `${start}. APD on a cycler overnight.`
+  return `${start}. ${THERAPY[row.patient.therapy]}.`
 }
 
 /** A heading in the side panel, and the dialog's title when the panel slides in. */

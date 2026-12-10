@@ -1,9 +1,8 @@
-import { Link } from '@tanstack/react-router'
 import { ArrowUpFromLine } from 'lucide-react'
 import type { IsoDate } from '@/contracts/domain'
-import { Button } from '@/ui/button'
+import { useSession } from '@/app/session'
 import { callProgress, type RiskListRow } from './rows'
-import { STAFF } from './staff'
+import { NURSE_ID, STAFF } from './staff'
 
 /** Pieces of the "Today's calls" header (revised v3 hero screen). */
 
@@ -27,50 +26,60 @@ export function formatDay(day: IsoDate): string {
 /** "1 of 7 calls done today", what is left, and how many of the weekly flags these are. */
 export function CallCount({ rows, flagLimit }: { rows: RiskListRow[]; flagLimit: number }) {
   const { headline, detail } = callProgress(rows)
+  const role = useSession((s) => s.role)
+  // The list is one nurse's caseload. Anyone else reads it as theirs, not "yours".
+  const whose = role === 'pd-nurse' ? 'your' : `${STAFF[NURSE_ID]?.name ?? 'the nurse'}’s`
   return (
     <div className="md:text-right">
       <p className="font-medium">{headline}</p>
       {detail && <p className="text-meta text-muted-foreground">{detail}</p>}
       <p className="text-meta text-muted-foreground">
-        {rows.length} of your {flagLimit} flags this week
+        {rows.length} of {whose} {flagLimit} flags this week. The engine raises no more than{' '}
+        {flagLimit} a week, so the list stays callable.
       </p>
     </div>
   )
 }
 
-/** One line for each task that passed day 5 and went to the clinic manager (J1-B2-b). */
+/** Who decides, worded for the person reading. */
+export function DecisionNote() {
+  const role = useSession((s) => s.role)
+  return (
+    <p className="mt-6 text-meta text-muted-foreground">
+      Risk comes from remote monitoring data (simulated). The engine suggests.{' '}
+      {role === 'pd-nurse'
+        ? 'You and the nephrologist decide.'
+        : 'The nurse and the nephrologist decide.'}
+    </p>
+  )
+}
+
+/**
+ * Tasks that passed day 5 and went to the clinic manager (J1-B2-b), as one line.
+ * Each row also says "With L. Li", so a banner per task would only repeat it.
+ * Neutral styling: the cream `simulated` colors mean "this is simulated", not "escalated".
+ */
 export function EscalationBanners({ rows }: { rows: RiskListRow[] }) {
   const escalated = rows.filter((row) => row.task.status === 'escalated')
-  if (escalated.length === 0) return null
+  const first = escalated[0]
+  if (!first) return null
+  const who = escalatedToLabel(first)
+  const names = escalated.map((row) => row.patient.name)
+  const listed =
+    names.length <= 3
+      ? names.join(', ').replace(/, ([^,]*)$/, ' and $1')
+      : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`
   return (
-    <ul aria-label="Tasks sent to the clinic manager" className="mt-6 space-y-2">
-      {escalated.map((row) => {
-        const who = escalatedToLabel(row)
-        const when = row.task.escalatedOn ? `, on ${formatDay(row.task.escalatedOn)}` : ''
-        return (
-          <li
-            key={row.task.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-simulated-border bg-simulated py-2 pr-2 pl-4 text-sm text-simulated-foreground"
-          >
-            <div className="flex min-w-60 flex-1 items-start gap-3">
-              <ArrowUpFromLine aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
-              <p className="min-w-0">
-                {row.patient.name} is past day 5. The task went to {who}
-                {when}.
-              </p>
-            </div>
-            <Button variant="quiet" asChild>
-              <Link
-                from="/clinic/risk-list"
-                to="/clinic/risk-list"
-                search={(prev) => ({ ...prev, patient: row.patient.id })}
-              >
-                Open {row.patient.name}
-              </Link>
-            </Button>
-          </li>
-        )
-      })}
-    </ul>
+    <p
+      role="note"
+      className="mt-6 flex items-start gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-foreground"
+    >
+      <ArrowUpFromLine aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-5 shrink-0" />
+      <span className="min-w-0">
+        {escalated.length === 1
+          ? `${listed} is past day 5, so the task went to ${who}.`
+          : `${escalated.length} tasks are past day 5 and went to ${who}: ${listed}.`}
+      </span>
+    </p>
   )
 }

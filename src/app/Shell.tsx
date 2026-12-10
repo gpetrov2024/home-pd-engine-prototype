@@ -1,12 +1,13 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { LogOut, Settings } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import type { ModuleManifest } from '@/contracts/manifest'
 import { getRole } from '@/contracts/roles'
-import { emit } from '@/engine/events'
+import { resetDemo, useSimulation } from '@/engine/simulation'
 import { VantiveV } from '@/ui/brand'
 import { Button } from '@/ui/button'
+import { PhaseTag } from '@/ui/phase-tag'
 import { UnreadMessagesCount } from './nav-badges'
 import { accountName } from './accounts'
 import { modulesFor } from './registry'
@@ -99,7 +100,8 @@ function HomeMark({ home }: { home: string }) {
   )
 }
 
-/** Who is signed in. Names come from docs/personas.md; no photos or initials badges. */
+/** Who is signed in. Names come from docs/personas.md. The tools show the name only, no photo
+ * or initials badge (persona photos are for sign-in and MyPD, DESIGN.md §5). */
 function Identity({ name, roleLabel }: { name: string | null; roleLabel: string }) {
   return (
     <div className="border-y px-2 py-3">
@@ -182,9 +184,13 @@ function ModuleNav({ modules, layout }: { modules: ModuleManifest[]; layout: 'ra
                     <span className="min-w-0">
                       {m.label}
                       {showPhases && (
-                        <span className="ml-2 rounded-sm border px-1 text-meta text-muted-foreground">
-                          {m.phase}
-                          {m.complianceReview ? ', compliance review' : ''}
+                        <span className="ml-2 inline-flex items-center gap-1">
+                          <PhaseTag phase={m.phase} />
+                          {m.complianceReview && (
+                            <span className="text-meta text-muted-foreground">
+                              compliance review
+                            </span>
+                          )}
                         </span>
                       )}
                     </span>
@@ -254,6 +260,13 @@ function SettingsMenu({ compact = false }: { compact?: boolean }) {
 
 function PresenterControls({ layout }: { layout: 'rail' | 'bar' }) {
   const { showPhases, releaseView, setShowPhases, setReleaseView } = useSession()
+  const advanceOneNight = useSimulation((s) => s.advanceOneNight)
+  const [confirmingReset, setConfirmingReset] = useState(false)
+  // Under the hood has its own clock, phase switch and reset with a confirm, so
+  // the rail keeps only the release view there: one control for each job.
+  const onUnderTheHood = useRouterState({
+    select: (s) => s.location.pathname.startsWith('/under-the-hood'),
+  })
   const rail = layout === 'rail'
 
   return (
@@ -267,15 +280,6 @@ function PresenterControls({ layout }: { layout: 'rail' | 'bar' }) {
       }
     >
       {rail && <p className="font-medium">Presenter</p>}
-      <label className="inline-flex min-h-11 items-center gap-2">
-        <input
-          type="checkbox"
-          className="size-5 accent-primary"
-          checked={showPhases}
-          onChange={(e) => setShowPhases(e.target.checked)}
-        />
-        Show release phases
-      </label>
       <select
         aria-label="Release view"
         value={releaseView}
@@ -285,9 +289,49 @@ function PresenterControls({ layout }: { layout: 'rail' | 'bar' }) {
         <option value="full">Full vision</option>
         <option value="v1">v1 pilot only</option>
       </select>
-      <Button variant="secondary" onClick={() => emit('demo.reset', {})}>
-        Reset demo
-      </Button>
+      {!onUnderTheHood && (
+        <>
+          <label className="inline-flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-5 accent-primary"
+              checked={showPhases}
+              onChange={(e) => setShowPhases(e.target.checked)}
+            />
+            Show phase labels
+          </label>
+          <Button variant="secondary" forward onClick={advanceOneNight}>
+            Move forward one night
+          </Button>
+          {confirmingReset ? (
+            <div
+              role="group"
+              aria-label="Confirm reset"
+              className={rail ? 'flex flex-col gap-2' : 'flex flex-wrap items-center gap-2'}
+            >
+              <p>Go back to the first day? Everything done in the demo is cleared.</p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    resetDemo()
+                    setConfirmingReset(false)
+                  }}
+                >
+                  Reset demo
+                </Button>
+                <Button variant="quiet" onClick={() => setConfirmingReset(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button variant="quiet" onClick={() => setConfirmingReset(true)}>
+              Reset demo
+            </Button>
+          )}
+        </>
+      )}
     </div>
   )
 }

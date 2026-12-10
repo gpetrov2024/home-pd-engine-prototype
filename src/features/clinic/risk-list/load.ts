@@ -44,7 +44,9 @@ export async function loadRiskList(preview?: PreviewState): Promise<RiskListData
     if (!row.task || !row.score) continue
     rows.push({
       patient: row.patient,
-      score: row.score,
+      // The reasons as they were when the flag was raised, the same ones the patient
+      // panel shows, so the row and the panel never disagree.
+      score: { ...row.score, reasons: row.flag?.reasons ?? row.score.reasons },
       task: row.task,
       call: { state: 'not-started' },
       prescriptionChangedOn: row.baselineResetOn ?? undefined,

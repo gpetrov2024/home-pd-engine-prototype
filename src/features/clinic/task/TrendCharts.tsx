@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import type { IsoDate, Prescription, Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
+import { ChartPlot, ChartTooltip, SeriesSwatch } from '@/ui/chart-tooltip'
 import {
   axisTicks,
   fluidCaption,
@@ -20,7 +21,9 @@ import {
  * the prescription and a band over the patient's baseline, so the nurse can
  * see why the engine flagged them. Short and skipped nights are counted in
  * the captions, so the difference never rests on color alone. Screen readers
- * get one sentence per night instead of the drawing.
+ * get one sentence per night instead of the drawing. Pointing at a night, or
+ * the arrow keys, shows its hours and fluid in a tooltip, with the night
+ * highlighted on both charts.
  */
 export function TrendCharts({
   nights,
@@ -37,6 +40,7 @@ export function TrendCharts({
   /** True when `asOf` is the night the flag was raised. Marks it on the charts. */
   flagged: boolean
 }) {
+  const [cursor, setCursor] = useState<{ index: number; chart: ChartId } | null>(null)
   if (nights.length === 0) {
     return <p className="text-sm text-muted-foreground">No treatment data yet</p>
   }
@@ -53,6 +57,47 @@ export function TrendCharts({
   )
   const fluidAxis = axisTicks(Math.max(prescription.targetUfMl, ...nights.map((n) => n.ufMl)), 500)
 
+  const tooltip = (i: number) => {
+    const night = nights[i]
+    if (!night) return null
+    const skipped = night.status === 'skipped'
+    return (
+      <ChartTooltip
+        title={formatTooltipDate(night.date)}
+        rows={[
+          {
+            label: STATUS_LABEL[night.status],
+            value: skipped
+              ? 'No treatment'
+              : `${toHours(night.actualMinutes)} of ${toHours(night.plannedMinutes)} h`,
+            swatch: <SeriesSwatch status={night.status} />,
+          },
+          {
+            label: 'Fluid removed',
+            value: skipped
+              ? 'None'
+              : `${formatMl(night.ufMl)} of ${formatMl(prescription.targetUfMl)}`,
+          },
+        ]}
+        note={
+          i === window.flagIndex
+            ? 'Flag raised on this night'
+            : inBaseline(i)
+              ? 'Baseline night'
+              : window.recent.some((n) => n.id === night.id)
+                ? 'One of the 7 nights compared'
+                : undefined
+        }
+      />
+    )
+  }
+  const plot = (chart: ChartId) => ({
+    active: cursor?.index ?? null,
+    showTooltip: cursor?.chart === chart,
+    onActive: (index: number | null) => setCursor(index === null ? null : { index, chart }),
+    tooltip,
+  })
+
   return (
     <div className="flex flex-col gap-6">
       <ChartKey />
@@ -68,6 +113,7 @@ export function TrendCharts({
         target={prescription.plannedMinutes}
         value={(n) => n.actualMinutes}
         sentence={(n, i) => hoursSentence(n, inBaseline(i)) + note(i)}
+        {...plot('hours')}
       />
       <TrendChart
         title="Fluid removed per night"
@@ -81,11 +127,29 @@ export function TrendCharts({
         target={prescription.targetUfMl}
         value={(n) => n.ufMl}
         sentence={(n, i) => fluidSentence(n, prescription.targetUfMl, inBaseline(i)) + note(i)}
+        {...plot('fluid')}
       />
       <p className="text-meta text-muted-foreground">Data from Sharesource (simulated).</p>
     </div>
   )
 }
+
+type ChartId = 'hours' | 'fluid'
+
+const STATUS_LABEL: Record<Treatment['status'], string> = {
+  complete: 'Full time',
+  short: 'Ended early',
+  skipped: 'Skipped',
+}
+
+const TOOLTIP_DATE = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+/** "Thu, Feb 26". */
+const formatTooltipDate = (day: IsoDate) => TOOLTIP_DATE.format(new Date(day))
 
 function TrendChart({
   title,
@@ -99,6 +163,10 @@ function TrendChart({
   target,
   value,
   sentence,
+  active,
+  showTooltip,
+  onActive,
+  tooltip,
 }: {
   title: string
   /** What the dashed line is, e.g. "Prescribed 9 h". */
@@ -112,6 +180,10 @@ function TrendChart({
   target: number
   value: (night: Treatment) => number
   sentence: (night: Treatment, index: number) => string
+  active: number | null
+  showTooltip: boolean
+  onActive: (index: number | null) => void
+  tooltip: (index: number) => ReactNode
 }) {
   const at = (v: number) => `${(v / max) * 100}%`
   // One slot per night, the same in both charts, so a night lines up across them.
@@ -147,10 +219,10 @@ function TrendChart({
         ))}
       </ol>
 
-      <div aria-hidden="true" className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2">
+      <div className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2">
         {/* The band's label sits above the plot, so tall columns never cover it. */}
         <span />
-        <div className="relative h-5">
+        <div aria-hidden="true" className="relative h-5">
           {band && (
             <span
               className="absolute bottom-0 border-l-2 border-input pl-1 text-meta whitespace-nowrap text-muted-foreground"
@@ -174,7 +246,7 @@ function TrendChart({
           )}
         </div>
         {/* Y axis and plot share one height, so ticks and gridlines line up. */}
-        <div className="relative h-28">
+        <div aria-hidden="true" className="relative h-28">
           {ticks.map((t) => (
             <span
               key={t}
@@ -185,8 +257,20 @@ function TrendChart({
             </span>
           ))}
         </div>
-        <div className="relative h-28">
-          {band && <div className="absolute inset-y-0 bg-selected/70" style={band} />}
+        <ChartPlot
+          className="h-28"
+          count={nights.length}
+          active={active}
+          onActive={onActive}
+          showTooltip={showTooltip}
+          label={title}
+          describe={(i) => {
+            const night = nights[i]
+            return night ? sentence(night, i) : ''
+          }}
+          tooltip={tooltip}
+        >
+          {band && <div className="absolute inset-y-0 bg-chart-range/70" style={band} />}
           {ticks.map((t) => (
             <div
               key={t}
@@ -210,11 +294,14 @@ function TrendChart({
               <Column key={night.id} night={night} height={at(value(night))} />
             ))}
           </div>
-        </div>
+        </ChartPlot>
 
         <span />
         {first && middle && last && (
-          <div className="flex justify-between pt-1 text-meta text-muted-foreground">
+          <div
+            aria-hidden="true"
+            className="flex justify-between pt-1 text-meta text-muted-foreground"
+          >
             <span>{formatNightDate(first.date)}</span>
             {nights.length > 2 && <span>{formatNightDate(middle.date)}</span>}
             {nights.length > 1 && <span>{formatNightDate(last.date)}</span>}
@@ -232,7 +319,7 @@ function Column({ night, height }: { night: Treatment; height: string }) {
     // A skipped night keeps its slot, with a stub on the baseline.
     return (
       <div className="flex min-w-0 items-end justify-center px-px">
-        <span className="h-1 w-full max-w-3 rounded-full bg-input" />
+        <span className="h-1 w-full max-w-3 rounded-[2px] bg-input" />
       </div>
     )
   }
@@ -241,7 +328,9 @@ function Column({ night, height }: { night: Treatment; height: string }) {
       <span
         className={cn(
           'w-full max-w-6 rounded-t-[4px]',
-          night.status === 'complete' ? 'bg-primary' : 'bg-risk-medium',
+          night.status === 'complete'
+            ? 'bg-chart-series'
+            : 'border-2 border-b-0 border-chart-series bg-chart-range',
         )}
         style={{ height }}
       />
@@ -251,9 +340,14 @@ function Column({ night, height }: { night: Treatment; height: string }) {
 
 function ChartKey() {
   const items: { swatch: ReactNode; label: string }[] = [
-    { swatch: <span className="size-2.5 rounded-[2px] bg-primary" />, label: 'Full time' },
-    { swatch: <span className="size-2.5 rounded-[2px] bg-risk-medium" />, label: 'Ended early' },
-    { swatch: <span className="h-1 w-2.5 rounded-full bg-input" />, label: 'Skipped' },
+    { swatch: <span className="size-2.5 rounded-[2px] bg-chart-series" />, label: 'Full time' },
+    {
+      swatch: (
+        <span className="size-2.5 rounded-[2px] border-2 border-chart-series bg-chart-range" />
+      ),
+      label: 'Ended early',
+    },
+    { swatch: <span className="h-1 w-2.5 rounded-[2px] bg-input" />, label: 'Skipped' },
   ]
   return (
     <ul

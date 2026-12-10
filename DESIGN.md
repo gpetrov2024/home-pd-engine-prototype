@@ -375,7 +375,7 @@ How layouts adjust between 320px and a large desktop:
   768px, keeping the column order.
 - **The tool frame** (`src/app/Shell.tsx`, clinic, Vantive and presenter): a
   240px left rail from 1024px. From the top: the V and "Home PD / Retention
-  Engine", who is signed in (name, then role; no photo or initials badge), the
+  Engine", who is signed in (name, then role; no photo or initials badge here), the
   modules with a 20px lucide icon each (set by `icon` in the module's
   manifest), and "Settings and account" at the foot. The selected module uses
   `selected`, hover uses `accent`, and nav items are 8px radius, never pills.
@@ -400,6 +400,16 @@ request" issue.
 | `PhaseTag`                                 | `src/ui/phase-tag.tsx`      | v1, Phase 2 or Phase 3 tag. Shows only when the presenter turns phase labels on                                                                                                                                         |
 | `SimulatedTag`                             | `src/ui/simulated-tag.tsx`  | Marks a Microsoft or Vantive system, or data, as simulated                                                                                                                                                              |
 | `LoadingState`, `EmptyState`, `ErrorState` | `src/ui/states.tsx`         | The three non-normal states of any screen or panel (section 6)                                                                                                                                                          |
+| `Portrait`                                 | `src/ui/portrait.tsx`       | A demo persona's round photo, beside their written name. Falls back to a person icon. Where it goes and the rules: below the table                                                                                      |
+
+**Persona photos.** Realistic photos of made-up people (AI-generated, never a
+real patient, staff member or stock model), one per persona in
+`src/assets/portraits/`, named from the display name (`maria-g.jpg`). They
+appear on the sign-in rows, the MyPD account button and the Care team cards
+(nurse and care partner), and nowhere in the clinic, Vantive or presenter
+tools, where the name alone is enough. A photo never stands alone: the name is
+written beside it or in the control's label, so the image has empty alt text.
+Never initials badges. The demo banner already marks everyone as simulated.
 
 Buttons are built on shadcn/ui `button`. Add other shadcn/ui primitives
 (input, dialog, table) to `src/ui/` through Grace, restyled to these tokens.
@@ -427,7 +437,25 @@ Every screen and panel designs all of these:
 
 Chart colors are set: risk follows section 2, and charts of a patient's own
 trends use forest `#105742` for the main line, with sage `#cddfd7` for ranges
-and gridlines. Red, amber and plum are never chart series colors.
+and gridlines (tokens `chart-series` and `chart-range`; in dark mode the series
+turns sage so it stays visible). Red, amber and plum are never chart series
+colors: plum reads as "press here" and amber reads as a risk level.
+
+- **Nights that fell short:** an outlined bar or a lighter sage segment, with a
+  text label ("Early") in `muted-foreground`. Never amber: it is the patient's
+  own data, not a verdict.
+- **Warnings inside a chart:** amber may mark a real warning that is not a
+  series, such as the days without supplies on the supply runway, always with
+  a text line saying it.
+- **Swatches and markers** are 2px-radius squares, not pills (pills are for
+  things you can press).
+- **Tooltips:** every column chart uses `ChartPlot` from `src/ui/chart-tooltip.tsx`.
+  Pointing at a column, tapping it, or focusing the chart and pressing the arrow
+  keys highlights the column and shows a `popover` card: the date as the title,
+  then label and value rows with the key swatch, and an optional note
+  ("Baseline night"). The chart is one tab stop; Escape hides the tooltip.
+  Charts that share an axis highlight the same column together. A tooltip adds
+  detail; the caption and on-chart labels still carry the point without it.
 
 - **Risk badge:** 8px radius (not a pill), the risk `-surface` fill, a 1px border
   and text in the risk color, a 16px icon (triangle alert, circle alert, circle

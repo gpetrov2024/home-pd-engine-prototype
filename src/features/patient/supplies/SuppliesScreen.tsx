@@ -8,7 +8,7 @@ import { VantiveChevrons } from '@/ui/brand'
 import { Button } from '@/ui/button'
 import { SimulatedTag } from '@/ui/simulated-tag'
 import { EmptyState, ErrorState, LoadingState } from '@/ui/states'
-import { firstName, supplySummary } from '../home/content'
+import { firstName, formatShortDate, supplySummary } from '../home/content'
 import { SupplyRunway } from '../home/SupplyRunway'
 import { useMyPDAccount } from '../shared/account'
 import { MyPDPage } from '../shared/MyPDPage'
@@ -158,8 +158,31 @@ function ReorderCard({
   pending: boolean
   failed: boolean
 }) {
-  const [chosen, setChosen] = useState(data.windows[0])
+  // No time is picked for her: one press must never order supplies by accident.
+  const [chosen, setChosen] = useState<DeliveryWindow | undefined>(undefined)
   const due = supply.reorderSuggested && !supply.nextDeliveryOn
+  // A delivery is already booked, so the order stays folded away until she asks for it.
+  const [open, setOpen] = useState(due)
+
+  if (!open && supply.nextDeliveryOn) {
+    return (
+      <section
+        aria-labelledby="reorder-title"
+        className={cn(CARD, 'flex min-w-0 flex-col items-start gap-3 p-6')}
+      >
+        <h2 id="reorder-title" className="text-card-title font-semibold text-foreground">
+          Your next delivery is booked
+        </h2>
+        <p className="max-w-[65ch] text-base text-foreground">
+          It arrives {formatShortDate(supply.nextDeliveryOn)}. You don’t need to do anything.
+        </p>
+        <Button variant="secondary" size="lg" onClick={() => setOpen(true)}>
+          Need supplies sooner?
+        </Button>
+      </section>
+    )
+  }
+
   return (
     <section
       aria-labelledby="reorder-title"
@@ -167,12 +190,12 @@ function ReorderCard({
     >
       <div className="flex flex-col gap-1">
         <h2 id="reorder-title" className="text-card-title font-semibold text-foreground">
-          {due ? 'Time to reorder' : 'Your next order is ready'}
+          {due ? 'Time to reorder' : 'Order extra supplies'}
         </h2>
         <p className="max-w-[65ch] text-base text-muted-foreground">
           {due
-            ? 'We sized it from your prescription. Check the delivery time and send it.'
-            : 'We sized it from your prescription. Need supplies sooner? You can send it now.'}
+            ? 'Suggested order, sized from your prescription. Check it, pick a delivery time and send it.'
+            : 'This is an extra order on top of your booked delivery. Suggested amounts are sized from your prescription. Check them before you send.'}
         </p>
       </div>
 
@@ -230,7 +253,7 @@ function ReorderCard({
         disabled={pending || chosen === undefined}
         onClick={() => chosen && onConfirm(chosen)}
       >
-        {pending ? 'Sending…' : 'Confirm reorder'}
+        {pending ? 'Sending…' : due ? 'Send order' : 'Send extra order'}
         {!pending && <VantiveChevrons />}
       </Button>
       <div className="-mt-2 flex flex-wrap items-center gap-2 text-meta text-muted-foreground">

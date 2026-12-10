@@ -396,8 +396,8 @@ function ManagerContent({
       </div>
 
       <p className="text-meta text-muted-foreground">
-        Risk comes from remote monitoring data (simulated). The engine suggests. The care team and
-        the nephrologist decide.
+        Risk comes from remote monitoring data (simulated). The engine suggests. The nurse and the
+        nephrologist decide.
       </p>
     </>
   )

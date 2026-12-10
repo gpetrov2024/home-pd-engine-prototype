@@ -116,10 +116,10 @@ describe('MyPD home text', () => {
 })
 
 describe('MyPD home text for a care partner', () => {
-  it('talks about the patient, not "your" treatments', () => {
-    const s = nightsSummary(week('complete', 'short', 'complete'), true, true)
+  it('talks about the patient by first name, not "your" treatments', () => {
+    const s = nightsSummary(week('complete', 'short', 'complete'), true, 'Maria')
     expect(s.text).toBe(
-      '1 of the last 3 treatments ended early. That can happen in the first weeks at home. The nurse may call to see how it’s going.',
+      '1 of Maria’s last 3 treatments ended early. That can happen in the first weeks at home. Maria’s nurse may call to see how it’s going.',
     )
   })
 })

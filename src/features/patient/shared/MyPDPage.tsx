@@ -2,16 +2,16 @@ import { Link } from '@tanstack/react-router'
 import {
   House,
   MessageCircle,
-  MessageSquare,
-  Moon,
   Package,
   Phone,
   UserRound,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { VantiveV } from '@/ui/brand'
+import { Portrait } from '@/ui/portrait'
 import { CARE_TEAM_PHONE, telHref } from './phone'
 import { FOCUS, ICON } from './styles'
 
@@ -23,15 +23,23 @@ import { FOCUS, ICON } from './styles'
  * Tablet and up: the tabs sit in the app bar. Content is at most 1040px wide.
  */
 
-export type MyPDTab = 'home' | 'treatments' | 'supplies' | 'care-team'
+export type MyPDTab = 'home' | 'supplies' | 'care-team'
 
-/** Treatments is not built yet, so it opens the "coming later" page (src/routes/patient/$screen.tsx). */
+/**
+ * Only built screens get a tab, so no tab opens a dead end. The nights chart on
+ * Home covers treatments until a Treatments screen traces to the PRD.
+ */
 const TABS: readonly { id: MyPDTab; label: string; Icon: LucideIcon }[] = [
   { id: 'home', label: 'Home', Icon: House },
-  { id: 'treatments', label: 'Treatments', Icon: Moon },
   { id: 'supplies', label: 'Supplies', Icon: Package },
-  { id: 'care-team', label: 'Care team', Icon: MessageSquare },
+  { id: 'care-team', label: 'Care team', Icon: UsersRound },
 ]
+
+const TAB_PATH = {
+  home: '/patient',
+  supplies: '/patient/supplies',
+  'care-team': '/patient/care-team',
+} as const
 
 export function MyPDPage({
   current,
@@ -121,9 +129,13 @@ function AccountButton({
     'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-accent',
     FOCUS,
   )
-  // An icon, not initials: initials badges are out (DESIGN.md), and visible letters that
-  // differ from the spoken name fail WCAG 2.5.3 Label in Name.
-  const content = <UserRound {...ICON} className="size-5" />
+  // Their photo when there is one (simulated person), else a person icon. Never initials:
+  // visible letters that differ from the spoken name fail WCAG 2.5.3 Label in Name.
+  const content = accountName ? (
+    <Portrait name={accountName} className="size-full border-0" />
+  ) : (
+    <UserRound {...ICON} className="size-5" />
+  )
   // The patient's account opens their sharing settings. A care partner's account isn't built yet.
   return isCarePartner ? (
     <Link
@@ -153,25 +165,8 @@ function TabLink({
   children: ReactNode
 }) {
   const ariaCurrent = id === current ? ('page' as const) : undefined
-  if (id !== 'treatments') {
-    const to = {
-      home: '/patient',
-      supplies: '/patient/supplies',
-      'care-team': '/patient/care-team',
-    } as const
-    return (
-      <Link to={to[id]} aria-current={ariaCurrent} className={cn(className, FOCUS)}>
-        {children}
-      </Link>
-    )
-  }
   return (
-    <Link
-      to="/patient/$screen"
-      params={{ screen: id }}
-      aria-current={ariaCurrent}
-      className={cn(className, FOCUS)}
-    >
+    <Link to={TAB_PATH[id]} aria-current={ariaCurrent} className={cn(className, FOCUS)}>
       {children}
     </Link>
   )

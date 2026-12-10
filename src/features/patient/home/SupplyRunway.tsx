@@ -8,7 +8,7 @@ const iso = (today: IsoDate, days: number) => format(addDays(parseISO(today), da
 /**
  * Supplies as a runway (owner: Dylan): how long what's at home lasts, and where the
  * next delivery lands on the same line. If the delivery comes after the supplies run
- * out, the gap is amber and the key says how many days. The drawing is hidden from
+ * out, the gap is amber: a warning, not a data series (DESIGN.md §7) and the key says how many days. The drawing is hidden from
  * screen readers; the key (or, when compact, the card's own text) says it in words.
  */
 export function SupplyRunway({
@@ -32,7 +32,7 @@ export function SupplyRunway({
           <div className="absolute inset-0 rounded-full bg-border" />
           {r.lastsDays > 0 && (
             <div
-              className="absolute inset-y-0 left-0 rounded-full bg-primary"
+              className="absolute inset-y-0 left-0 rounded-full bg-chart-series"
               style={{ width: at(Math.min(r.lastsDays, r.span)) }}
             />
           )}
@@ -78,7 +78,10 @@ export function SupplyRunway({
       {!compact && (
         <ul className="flex flex-col gap-1.5 text-base text-foreground">
           <li className="flex items-start gap-2">
-            <span aria-hidden="true" className="mt-1.5 h-3 w-4 shrink-0 rounded-full bg-primary" />
+            <span
+              aria-hidden="true"
+              className="mt-1.5 h-3 w-4 shrink-0 rounded-[2px] bg-chart-series"
+            />
             <span>
               {r.lastsDays === 0
                 ? 'You may be out of supplies now'
@@ -99,7 +102,7 @@ export function SupplyRunway({
             <li className="flex items-start gap-2">
               <span
                 aria-hidden="true"
-                className="mt-1.5 h-3 w-4 shrink-0 rounded-full bg-risk-medium"
+                className="mt-1.5 h-3 w-4 shrink-0 rounded-[2px] bg-risk-medium"
               />
               <span>
                 {r.shortDays === 1 ? '1 day' : `${r.shortDays} days`} without supplies before the

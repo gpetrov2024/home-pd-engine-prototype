@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } fr
 import type { CarePartner } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { Button, buttonVariants } from '@/ui/button'
+import { Portrait } from '@/ui/portrait'
 import { ErrorState, LoadingState } from '@/ui/states'
 import { carePartnerLabel, firstName } from '../home/content'
 import { useMyPDAccount } from '../shared/account'
@@ -28,6 +29,7 @@ import {
   type CarePartnerErrors,
   type SavedChange,
 } from './content'
+
 /**
  * MYPD CARE TEAM (owner: Dylan). Answers "Who helps me with my treatment?"
  *
@@ -203,9 +205,12 @@ function NurseCard({ data, isCarePartner }: { data: CareTeamData; isCarePartner:
       <h2 id="nurse-title" className="text-card-title font-semibold text-foreground">
         {isCarePartner ? `${firstName(data.patientName)}’s nurse` : 'Your nurse'}
       </h2>
-      <div className="flex flex-col gap-1">
-        <p className="text-section font-semibold break-words text-foreground">{data.nurseName}</p>
-        <p className="text-base text-muted-foreground">PD nurse, {data.clinicName}</p>
+      <div className="flex items-center gap-4">
+        <Portrait name={data.nurseName} size="lg" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-section font-semibold break-words text-foreground">{data.nurseName}</p>
+          <p className="text-base text-muted-foreground">PD nurse, {data.clinicName}</p>
+        </div>
       </div>
       <p className="max-w-[65ch] text-base text-foreground">
         {isCarePartner
@@ -276,9 +281,12 @@ function CarePartnerDetails({
 }) {
   return (
     <>
-      <p className="text-section font-semibold break-words text-foreground">
-        {carePartnerWithRelationship(carePartner)}
-      </p>
+      <div className="flex items-center gap-4">
+        <Portrait name={carePartner.name} size="lg" />
+        <p className="min-w-0 text-section font-semibold break-words text-foreground">
+          {carePartnerWithRelationship(carePartner)}
+        </p>
+      </div>
       {sharing ? (
         <>
           <p className="text-base text-foreground">They can:</p>

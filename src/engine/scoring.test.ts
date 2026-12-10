@@ -28,7 +28,7 @@ describe('scoring rules', () => {
       'drain-alarms',
     ])
     expect(score.reasons[0]?.label).toBe('3 short treatments in 7 days')
-    expect(score.reasons[1]?.label).toMatch(/^Fluid removal down \d+%$/)
+    expect(score.reasons[1]?.label).toMatch(/^Fluid removal down \d+% vs. the weeks before$/)
   })
 
   it('gives a steady patient no reasons and "ok"', () => {

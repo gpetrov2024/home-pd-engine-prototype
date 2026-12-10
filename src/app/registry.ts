@@ -38,3 +38,16 @@ export function findDuplicates(list: ModuleManifest[] = modules): string[] {
   }
   return dupes
 }
+
+/**
+ * The module that owns a path is the one with the longest matching path, so
+ * /clinic/escalations belongs to Escalations, not to the clinic home at /clinic.
+ * Paths no module claims (such as MyPD's "coming later" pages) stay open.
+ */
+export function canOpenPath(role: Role, pathname: string): boolean {
+  if (role === 'presenter') return true
+  const owner = modules
+    .filter((m) => pathname === m.path || pathname.startsWith(`${m.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0]
+  return !owner || owner.roles.includes(role)
+}

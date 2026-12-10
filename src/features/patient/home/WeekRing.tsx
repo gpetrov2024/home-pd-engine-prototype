@@ -10,8 +10,8 @@ const GAP = 4
 
 /**
  * The week at a glance (owner: Dylan): one segment per night, oldest first,
- * clockwise from the top. Full nights are the brand color, nights that ended early
- * amber, skipped nights only the track. The centre counts the full nights, the one
+ * clockwise from the top. Full nights are forest, nights that ended early
+ * a lighter sage, skipped nights only the track. The centre counts the full nights, the one
  * big number on the screen. Decorative to a screen reader: the status heading
  * beside it says the same thing in words.
  */
@@ -38,9 +38,9 @@ export function WeekRing({ nights, className }: { nights: Treatment[]; className
             strokeDashoffset={-(i * slot + GAP / 2)}
             className={cn(
               night.status === 'complete'
-                ? 'stroke-primary'
+                ? 'stroke-chart-series'
                 : night.status === 'short'
-                  ? 'stroke-risk-medium'
+                  ? 'stroke-chart-range'
                   : 'stroke-border',
             )}
           />

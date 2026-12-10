@@ -6,7 +6,7 @@ export default defineModule({
   label: 'New patients',
   icon: UserPlus,
   path: '/clinic/new-patients',
-  roles: ['pd-nurse'],
+  roles: ['pd-nurse', 'transitional-care'],
   phase: 'v1',
   owner: 'theo',
   // J2-B2-b: the day 0 to 90 view. It also shows early flags from J2-B2-a (engine, Davin).
