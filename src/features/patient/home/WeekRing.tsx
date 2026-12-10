@@ -46,7 +46,8 @@ export function WeekRing({ nights, className }: { nights: Treatment[]; className
           />
         ))}
       </svg>
-      <span className="flex flex-col items-center">
+      {/* Optical centre: the number's empty cap space makes the pair look low, so lift it 2px. */}
+      <span className="flex -translate-y-0.5 flex-col items-center">
         <span className="text-display leading-none font-semibold text-foreground">{full}</span>
         <span className="mt-1 text-sm text-muted-foreground">of {nights.length} full</span>
       </span>

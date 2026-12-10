@@ -21,9 +21,10 @@ function LoadingState({ lines = 3, children }: { lines?: number; children?: Reac
 /** Says what will appear here and when. */
 function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div data-slot="empty-state" className="rounded-lg border border-border bg-card p-6">
+    // Optical centre: a touch more space below than above, since the cap height sits high.
+    <div data-slot="empty-state" className="rounded-xl border border-border bg-card px-6 pt-6 pb-7">
       <h2 className="text-card-title font-semibold">{title}</h2>
-      {children && <p className="mt-1 text-sm text-muted-foreground">{children}</p>}
+      {children && <p className="measure mt-1 text-sm text-muted-foreground">{children}</p>}
     </div>
   )
 }

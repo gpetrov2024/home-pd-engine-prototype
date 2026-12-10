@@ -35,7 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh">
       <div
         role="note"
-        className={`flex flex-wrap gap-x-2 border-b border-simulated-border bg-simulated px-5 py-1.5 text-meta text-simulated-foreground ${sharedFrame ? 'lg:sticky lg:top-0 lg:z-40 lg:h-8 lg:items-center lg:py-0' : ''}`}
+        className={`flex flex-wrap gap-x-2 border-b border-simulated-border bg-simulated px-5 pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 text-meta text-simulated-foreground ${sharedFrame ? 'lg:sticky lg:top-0 lg:z-40 lg:h-8 lg:items-center lg:py-0' : ''}`}
       >
         <span className="font-medium">Demo environment</span>
         <span className="sm:hidden">All data is simulated</span>
@@ -234,7 +234,7 @@ function SettingsMenu({ compact = false }: { compact?: boolean }) {
           align={compact ? 'end' : 'start'}
           sideOffset={8}
           collisionPadding={8}
-          className="z-50 flex w-72 max-w-[calc(100vw-16px)] flex-col gap-4 rounded-2xl border bg-popover p-4 text-sm text-popover-foreground shadow-overlay outline-none"
+          className="z-50 flex w-72 max-w-[calc(100vw-16px)] origin-(--radix-popover-content-transform-origin) flex-col gap-4 rounded-2xl border bg-popover p-4 text-sm text-popover-foreground shadow-overlay outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {compact && role && (
             <div className="sm:hidden">

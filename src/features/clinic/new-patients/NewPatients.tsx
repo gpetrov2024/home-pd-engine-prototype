@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Breadcrumb } from '@/ui/breadcrumb'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEffect, type ReactNode } from 'react'
 import type { EventName } from '@/contracts/events'
@@ -129,6 +130,10 @@ function PageShell({
 }) {
   return (
     <section className="mx-auto max-w-344 px-4 py-6 md:px-8">
+      <Breadcrumb
+        className="mb-3"
+        items={[{ label: 'Clinic', to: '/clinic' }, { label: 'New patients' }]}
+      />
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-title font-semibold text-balance">New patients</h1>

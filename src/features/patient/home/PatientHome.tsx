@@ -13,6 +13,7 @@ import type { Patient, SupplyForecast, Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { VantiveChevrons } from '@/ui/brand'
 import { buttonVariants } from '@/ui/button'
+import { Disclosure } from '@/ui/motion'
 import { ErrorState, LoadingState } from '@/ui/states'
 import { useMyPDAccount } from '../shared/account'
 import { MyPDPage } from '../shared/MyPDPage'
@@ -117,7 +118,8 @@ function HomeContent({
           />
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
-          <div className="order-2 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-1">
+          {/* One column on a phone: two tiles at 390px squeezed every line to three words. */}
+          <div className="order-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <SuppliesCard supply={data.supply} today={today} />
             <CareTeamCard data={data} isCarePartner={isCarePartner} />
           </div>
@@ -149,8 +151,9 @@ function Greeting({
   isCarePartner: boolean
 }) {
   return (
-    <div className="relative flex flex-col gap-1.5 px-1 pt-10 pb-2">
-      <VantiveChevrons className="absolute top-3.5 right-1 h-3.5 w-[38.5px] text-primary opacity-40" />
+    <div className="relative flex flex-col gap-1.5 px-1 pt-4 pb-2">
+      {/* Sits on the greeting's first line instead of above it, so it no longer pushes it down. */}
+      <VantiveChevrons className="absolute top-7 right-1 h-3.5 w-[38.5px] text-primary opacity-40" />
       <h1 className="pr-12 text-display font-semibold break-words text-balance text-foreground">
         {isCarePartner ? 'Good morning' : `Good morning, ${firstName(patient.name)}`}
       </h1>
@@ -238,9 +241,16 @@ function TodayCard({
             Message your nurse
             <VantiveChevrons />
           </Link>
-          <p className="text-base text-muted-foreground">
-            Can’t take a call? Tell your nurse how your nights are going, and they write back here.
-          </p>
+          {/* Progressive disclosure: the main line and the button first, the how-to on request. */}
+          <Disclosure
+            summary={<span className="text-base">Can’t take a call?</span>}
+            triggerClassName="text-foreground"
+          >
+            <p className="measure text-base text-muted-foreground">
+              Tell your nurse how your nights are going in a message. They write back here, so you
+              don’t need to pick up the phone.
+            </p>
+          </Disclosure>
         </div>
       )}
 
@@ -430,7 +440,7 @@ function HomeSkeleton() {
   return (
     <LoadingState>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 px-1 pt-10 pb-2">
+        <div className="flex flex-col gap-2 px-1 pt-4 pb-2">
           <div className="h-9 w-3/4 rounded-lg bg-card" />
           <div className="h-5 w-1/2 rounded-lg bg-card" />
         </div>
@@ -441,7 +451,7 @@ function HomeSkeleton() {
             </div>
             <div className="h-80 rounded-2xl bg-card" />
           </div>
-          <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-1">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <div className="h-44 rounded-2xl bg-card" />
             <div className="h-44 rounded-2xl bg-card" />
           </div>

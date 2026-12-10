@@ -134,18 +134,22 @@ Line length: 65ch at most for running text.
 - **Change always names its comparison:** "Fluid removal down 20% vs. her
   first 2 weeks", never "down 20%".
 - **One big number per screen at most.** Everything else is a line of text.
+  The clinic dashboard is the one exception: a single strip of counts (DESIGN.md §7).
 - No sparklines in every row, no stat-card grids, no charts that only decorate.
+  The dashboard queue's 7-night squares are the patient's own data and the only per-row chart.
 
 ## 7. Motion
 
 - One curve: `cubic-bezier(0.23, 1, 0.32, 1)`. Press 160ms, menus 200ms,
   sheets and drawers 320 to 400ms. Never `ease-in`, never `transition: all`,
   never from `scale(0)`.
-- Animate only `transform` and `opacity`.
+- Animate only `transform` and `opacity`, apart from the three named
+  exceptions in DESIGN.md §10 (icon blur crossfade, mask reveal, disclosure height).
 - Tables, lists and numbers don't animate when they load or refresh. Only a
   change the user caused animates (a task closing slides out over 200ms).
 - A new flag arriving during the demo: the row fades in and its rank number
-  settles, once. No pulse, glow or shimmer on anything that isn't live.
+  settles, once. No pulse, glow or shimmer on anything that isn't live, except
+  the one success pulse on a confirmed save (DESIGN.md §10).
 - `prefers-reduced-motion`: keep fades and color changes, drop movement.
 
 ## 8. Copy on screen

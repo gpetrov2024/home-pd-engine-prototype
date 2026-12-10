@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ChevronLeft, CircleAlert, CircleCheck, Phone } from 'lucide-react'
+import { Check, ChevronLeft, CircleAlert, CircleCheck, Phone, Send } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent } from 'react'
 import type { ContactPreference, MessageThread } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { fetchThread, saveContactPreference, sendCareMessage, type PreviewState } from '@/mocks/api'
 import { Button } from '@/ui/button'
+import { IconSwap, SuccessPulse } from '@/ui/motion'
+import { useRubberBand } from '@/ui/use-interaction'
 import { ErrorState, LoadingState } from '@/ui/states'
 import { fetchCareTeam, type CareTeam } from '../care-team/api'
 import { firstName } from '../home/content'
@@ -38,6 +40,9 @@ import {
  * Phone first: the thread, then the box to write in, then the contact choice.
  * From 1024px the contact choice moves to the right of the thread.
  */
+/** Id prefix for a message shown before the server has confirmed it (optimistic). */
+const PENDING = 'pending-'
+
 export function MessagesScreen({ preview }: { preview?: PreviewState }) {
   const { patientId, isCarePartner } = useMyPDAccount()
 
@@ -176,20 +181,22 @@ function Thread({
         <ol className="flex flex-col gap-3">
           {thread.messages.map((m) => {
             const mine = m.from === viewerIs
+            const sending = m.id.startsWith(PENDING)
             return (
               <li
                 key={m.id}
                 className={cn(
-                  'flex max-w-[85%] min-w-0 flex-col gap-1 rounded-xl px-4 py-3',
+                  'flex max-w-[85%] min-w-0 origin-bottom-right flex-col gap-1 rounded-xl px-4 py-3',
                   mine
                     ? 'self-end bg-selected text-selected-foreground'
                     : 'self-start border bg-background',
+                  sending && 'animate-rise',
                 )}
               >
                 <p className="text-sm text-muted-foreground">
                   <span className="font-medium text-foreground">{authorLabel(m, viewerIs)}</span>
                   {', '}
-                  {dayLabel(m.sentOn, today)}
+                  {sending ? 'sending…' : dayLabel(m.sentOn, today)}
                 </p>
                 <p className="text-base break-words whitespace-pre-line">{m.body}</p>
               </li>
@@ -213,17 +220,51 @@ function Composer({
   preview?: PreviewState
 }) {
   const queryClient = useQueryClient()
+  const { today } = useMyPDAccount()
+  const quick = useRubberBand<HTMLDivElement>()
   const [body, setBody] = useState('')
   const [error, setError] = useState<MessageError | null>(null)
   const [sent, setSent] = useState(false)
   const box = useRef<HTMLTextAreaElement>(null)
   const ids = { box: useId(), hint: useId(), error: useId() }
 
+  const key = ['acs-thread', patientId, preview]
+  // Optimistic update: the message shows in the thread the moment it's sent, marked
+  // "sending…", and the box clears. If the send fails, it comes out of the thread and
+  // the words go back in the box, so nothing typed is lost.
   const send = useMutation({
     mutationFn: (text: string) => sendCareMessage(patientId, { from, authorName, body: text }),
-    onSuccess: (thread) => {
-      queryClient.setQueryData(['acs-thread', patientId, preview], thread)
+    onMutate: async (text: string) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<MessageThread>(key)
+      if (before) {
+        const seq = Math.max(0, ...before.messages.map((m) => m.seq)) + 1
+        queryClient.setQueryData<MessageThread>(key, {
+          ...before,
+          messages: [
+            ...before.messages,
+            {
+              id: `${PENDING}${seq}`,
+              patientId,
+              from,
+              authorName: authorName ?? 'You',
+              body: text,
+              sentOn: today,
+              seq,
+              readByNurse: false,
+            },
+          ],
+        })
+      }
       setBody('')
+      return { before, text }
+    },
+    onError: (_error, _text, context) => {
+      if (context?.before) queryClient.setQueryData(key, context.before)
+      if (context) setBody(context.text)
+    },
+    onSuccess: (thread) => {
+      queryClient.setQueryData(key, thread)
       setSent(true)
     },
   })
@@ -257,25 +298,32 @@ function Composer({
         <p id="quick-label" className="text-base text-muted-foreground">
           Start with one of these, or write your own:
         </p>
-        <ul aria-labelledby="quick-label" className="flex flex-wrap gap-2">
-          {QUICK_STARTS.map((text) => (
-            <li key={text}>
-              <Button
-                type="button"
-                variant="secondary"
-                className="h-auto min-h-11 py-2 text-left whitespace-normal"
-                onClick={() => {
-                  setBody(text)
-                  setError(null)
-                  setSent(false)
-                  box.current?.focus()
-                }}
-              >
-                {text}
-              </Button>
-            </li>
-          ))}
-        </ul>
+        {/* On a phone the starters sit in one row that scrolls sideways (and stretches past
+            its ends) instead of a tall stack; from 640px they wrap. */}
+        <div
+          ref={quick}
+          className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0"
+        >
+          <ul aria-labelledby="quick-label" className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+            {QUICK_STARTS.map((text) => (
+              <li key={text} className="shrink-0 sm:shrink">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="h-auto min-h-11 py-2 text-left sm:whitespace-normal"
+                  onClick={() => {
+                    setBody(text)
+                    setError(null)
+                    setSent(false)
+                    box.current?.focus()
+                  }}
+                >
+                  {text}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -290,7 +338,10 @@ function Composer({
           maxLength={MESSAGE_MAX}
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(e) => {
+            setBody(e.target.value)
+            setSent(false)
+          }}
           className={cn(
             'min-h-28 w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground',
             FOCUS,
@@ -313,6 +364,14 @@ function Composer({
         disabled={send.isPending}
         className="w-full sm:w-auto sm:self-start"
       >
+        {/* The paper plane turns into a check once the care team's server has the message. */}
+        <IconSwap swapKey={sent && !send.isPending ? 'sent' : 'send'}>
+          {sent && !send.isPending ? (
+            <Check aria-hidden="true" strokeWidth={2} className="size-5" />
+          ) : (
+            <Send aria-hidden="true" strokeWidth={1.75} className="size-5" />
+          )}
+        </IconSwap>
         {send.isPending ? 'Sending…' : 'Send message'}
       </Button>
 
@@ -324,7 +383,9 @@ function Composer({
           </span>
         ) : sent ? (
           <span className="flex items-start gap-2 text-base text-foreground">
-            <CircleCheck {...ICON} className="mt-0.5 size-5 shrink-0 text-risk-ok" />
+            <SuccessPulse pulseKey={send.submittedAt} className="mt-0.5">
+              <CircleCheck {...ICON} className="size-5 text-risk-ok" />
+            </SuccessPulse>
             Sent to your care team.
           </span>
         ) : null}

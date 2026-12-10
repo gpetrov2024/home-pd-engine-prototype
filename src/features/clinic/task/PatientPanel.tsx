@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import type { IsoDate } from '@/contracts/domain'
 import { fetchPatientDetail, type PatientDetail } from '@/mocks/api'
 import { Button } from '@/ui/button'
+import { patientTransitionName } from '@/ui/motion-utils'
 import { FiveDayClock } from '@/ui/five-day-clock'
 import { RiskBadge } from '@/ui/risk-badge'
 import { ErrorState, LoadingState } from '@/ui/states'
@@ -152,16 +153,20 @@ function PanelBody({
     queryFn: () => fetchPatientDetail(row.patient.id),
   })
   return (
-    <div>
+    // Stage the focus: while a form is open in the panel, the evidence and contact
+    // sections step back so the form leads. Pointing at or tabbing into them brings them back.
+    <div className="[&:has([data-focus-stage])_[data-stage-dim]]:opacity-85">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <PanelTitle id={titleId} inDialog={inDialog}>
+        <PanelTitle id={titleId} inDialog={inDialog} patientId={row.patient.id}>
           {row.patient.name}
         </PanelTitle>
         <RiskBadge level={row.score.level} />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{panelContext(row, today)}</p>
       {row.call.state === 'done' ? (
-        <p className="mt-2 text-sm font-medium">Done, contacted today</p>
+        <p className="mt-2 text-sm font-medium">
+          {row.call.saving ? 'Done, saving…' : 'Done, contacted today'}
+        </p>
       ) : (
         <div className="mt-2">
           <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
@@ -189,7 +194,10 @@ function PanelBody({
 
       <SuggestedNextStep text={row.task.suggestedNextStep.text}>
         {/* Once today's call is logged the task is closed, so there's nothing left to do. */}
-        {row.call.state !== 'done' && <TaskActions key={row.task.id} row={row} onSaved={onSaved} />}
+        {/* While an optimistic save is in flight the form stays, so an error can show in it. */}
+        {(row.call.state !== 'done' || row.call.saving) && (
+          <TaskActions key={row.task.id} row={row} onSaved={onSaved} />
+        )}
       </SuggestedNextStep>
 
       {detail.data && <PanelContact row={row} detail={detail.data} />}
@@ -325,7 +333,10 @@ function PanelSection({
   children: ReactNode
 }) {
   return (
-    <section className="mt-6 border-t pt-6">
+    <section
+      data-stage-dim
+      className="mt-6 border-t pt-6 transition-opacity duration-320 ease-brand focus-within:opacity-100! hover:opacity-100!"
+    >
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="text-card-title font-semibold">{title}</h3>
         {meta && <p className="text-meta text-muted-foreground">{meta}</p>}
@@ -365,15 +376,22 @@ function panelContext(row: RiskListRow, today: IsoDate): string {
 function PanelTitle({
   id,
   inDialog,
+  patientId,
   children,
 }: {
   id: string
   inDialog: boolean
+  /** Shares a view-transition-name with the same name on the clinic home, so it morphs here. */
+  patientId?: string
   children: ReactNode
 }) {
   // In the dialog, Radix gives the title its own id and labels the dialog with it.
   const heading = (
-    <h2 {...(inDialog ? {} : { id })} className="text-title font-semibold break-words text-balance">
+    <h2
+      {...(inDialog ? {} : { id })}
+      style={patientId ? { viewTransitionName: patientTransitionName(patientId) } : undefined}
+      className="w-fit text-title font-semibold break-words text-balance"
+    >
       {children}
     </h2>
   )

@@ -28,33 +28,33 @@
   color-scheme: light;
 
   /* Brand primitives (vantive.com palette) */
-  --palette-plum: #72256b;
-  --palette-plum-dark: #490a4d;
-  --palette-forest: #105742;
-  --palette-forest-dark: #142128;
-  --palette-fern-dark: #3a6142;
-  --palette-sage: #cddfd7;
-  --palette-sage-light: #f0f7f3;
-  --palette-sage-ink: #6f8a7c;
-  --palette-cream: #fffaeb;
-  --palette-gray: #49454f;
+  --palette-plum: oklch(40.87% 0.1387 331.59) /* #72256b */;
+  --palette-plum-dark: oklch(29.53% 0.1235 325.39) /* #490a4d */;
+  --palette-forest: oklch(40.88% 0.0762 167.98) /* #105742 */;
+  --palette-forest-dark: oklch(23.91% 0.0225 232.47) /* #142128 */;
+  --palette-fern-dark: oklch(45.42% 0.0673 149.63) /* #3a6142 */;
+  --palette-sage: oklch(88.79% 0.0221 167.41) /* #cddfd7 */;
+  --palette-sage-light: oklch(96.98% 0.0091 161.35) /* #f0f7f3 */;
+  --palette-sage-ink: oklch(60.82% 0.0374 162.5) /* #6f8a7c */;
+  --palette-cream: oklch(98.49% 0.0204 91.58) /* #fffaeb */;
+  --palette-gray: oklch(39.81% 0.0174 303.72) /* #49454f */;
 
   /* Dark-theme primitives, derived from the brand hues */
-  --palette-plum-light: #d8a6d0;
-  --palette-plum-lighter: #e8c4e2;
-  --palette-night: #0c1519;
-  --palette-night-surface: #1c2d33;
-  --palette-night-raised: #22363d;
-  --palette-night-line: #2e4249;
-  --palette-night-selected: #34505a;
-  --palette-sage-mist: #b4c2bb;
+  --palette-plum-light: oklch(78.41% 0.0808 331.89) /* #d8a6d0 */;
+  --palette-plum-lighter: oklch(86.01% 0.0567 331.68) /* #e8c4e2 */;
+  --palette-night: oklch(18.88% 0.0156 227.29) /* #0c1519 */;
+  --palette-night-surface: oklch(28.49% 0.025 222.02) /* #1c2d33 */;
+  --palette-night-raised: oklch(31.9% 0.0285 221.88) /* #22363d */;
+  --palette-night-line: oklch(36.51% 0.028 221.56) /* #2e4249 */;
+  --palette-night-selected: oklch(41.31% 0.0375 222.36) /* #34505a */;
+  --palette-sage-mist: oklch(80.12% 0.0182 164.53) /* #b4c2bb */;
 
   /* Surfaces and text */
-  --background: #ffffff;
+  --background: oklch(100% 0 0) /* #ffffff */;
   --foreground: var(--palette-forest-dark);
-  --card: #ffffff;
+  --card: oklch(100% 0 0) /* #ffffff */;
   --card-foreground: var(--palette-forest-dark);
-  --popover: #ffffff;
+  --popover: oklch(100% 0 0) /* #ffffff */;
   --popover-foreground: var(--palette-forest-dark);
   --muted: var(--palette-sage-light);
   --muted-foreground: var(--palette-gray);
@@ -80,7 +80,7 @@
   --chart-series: var(--palette-forest);
   --chart-range: var(--palette-sage);
   --brand: var(--palette-forest);
-  --brand-foreground: #ffffff;
+  --brand-foreground: oklch(100% 0 0) /* #ffffff */;
   --chrome: var(--palette-forest-dark);
   --chrome-foreground: var(--palette-cream);
   --chrome-muted: var(--palette-sage);
@@ -89,19 +89,19 @@
   /* Simulated data and the demo banner: cream */
   --simulated: var(--palette-cream);
   --simulated-foreground: var(--palette-forest-dark);
-  --simulated-border: #e8d9a8;
+  --simulated-border: oklch(88.55% 0.066 93.07) /* #e8d9a8 */;
 
   /* Risk. Text/icon color + tinted surface. Always paired with a text label. */
-  --risk-high: #a8322a;
-  --risk-high-surface: #fbebe8;
-  --risk-medium: #7a5200;
-  --risk-medium-surface: #fcf1d9;
+  --risk-high: oklch(49.42% 0.1555 28.06) /* #a8322a */;
+  --risk-high-surface: oklch(95.19% 0.0179 30.27) /* #fbebe8 */;
+  --risk-medium: oklch(47.07% 0.0987 76.33) /* #7a5200 */;
+  --risk-medium-surface: oklch(96.05% 0.0337 86.31) /* #fcf1d9 */;
   --risk-ok: var(--palette-fern-dark);
   --risk-ok-surface: var(--palette-sage-light);
 
   /* Irreversible actions share the urgent red */
   --destructive: var(--risk-high);
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: oklch(100% 0 0) /* #ffffff */;
 
   /* Browser surfaces */
   --selection: var(--palette-sage);
@@ -143,22 +143,22 @@
   --chart-series: var(--palette-sage);
   --chart-range: var(--palette-night-selected);
   --brand: var(--palette-forest);
-  --brand-foreground: #ffffff;
+  --brand-foreground: oklch(100% 0 0) /* #ffffff */;
   --chrome: var(--palette-night);
   --chrome-foreground: var(--palette-cream);
   --chrome-muted: var(--palette-sage);
   --chrome-ring: var(--palette-cream);
 
-  --simulated: #2b2818;
+  --simulated: oklch(27.52% 0.0277 98.86) /* #2b2818 */;
   --simulated-foreground: var(--palette-cream);
-  --simulated-border: #6b5f3a;
+  --simulated-border: oklch(48.77% 0.0558 92.11) /* #6b5f3a */;
 
-  --risk-high: #f4a196;
-  --risk-high-surface: #3a1d1b;
-  --risk-medium: #e8c070;
-  --risk-medium-surface: #33290f;
-  --risk-ok: #9fc9a6;
-  --risk-ok-surface: #1f3326;
+  --risk-high: oklch(78.83% 0.1009 27.83) /* #f4a196 */;
+  --risk-high-surface: oklch(27.01% 0.0459 24.73) /* #3a1d1b */;
+  --risk-medium: oklch(82.61% 0.1089 83.49) /* #e8c070 */;
+  --risk-medium-surface: oklch(28.57% 0.043 88.43) /* #33290f */;
+  --risk-ok: oklch(79.61% 0.0663 149.61) /* #9fc9a6 */;
+  --risk-ok-surface: oklch(29.95% 0.0351 155.2) /* #1f3326 */;
 
   --destructive: var(--risk-high);
   --destructive-foreground: var(--palette-forest-dark);
@@ -177,8 +177,11 @@
   /* Type (DESIGN.md section 3). Archivo for text, Inter Bold for controls. */
   --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-control: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Every line height is a multiple of the 4px baseline (--baseline). Small text tracks
+     out a little and large text tracks in, so letter spacing looks even at every size. */
   --text-meta: 0.8125rem;
-  --text-meta--line-height: 1.125rem;
+  --text-meta--line-height: 1.25rem;
+  --text-meta--letter-spacing: 0.01em;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
   --text-base: 1rem;
@@ -188,19 +191,60 @@
   --text-section: 1.25rem;
   --text-section--line-height: 1.75rem;
   --text-title: 1.75rem;
-  --text-title--line-height: 2.125rem;
+  --text-title--line-height: 2.25rem;
   --text-title--letter-spacing: -0.02em;
   --text-display: 2rem;
-  --text-display--line-height: 2.375rem;
+  --text-display--line-height: 2.5rem;
   --text-display--letter-spacing: -0.02em;
 
   /* Shadows are plum-black, only on buttons and overlays. Cards stay flat. */
-  --shadow-button: 0 2px 4px rgb(48 10 45 / 0.33);
-  --shadow-button-hover: 0 8px 8px rgb(48 10 45 / 0.33);
-  --shadow-overlay: 0 8px 24px rgb(48 10 45 / 0.2);
+  --shadow-button: 0 2px 4px oklch(20.4% 0.08 330 / 0.33);
+  --shadow-button-hover: 0 8px 8px oklch(20.4% 0.08 330 / 0.33);
+  --shadow-overlay: 0 8px 24px oklch(20.4% 0.08 330 / 0.2);
 
-  /* Motion (DESIGN.md section 10) */
+  /* Motion (DESIGN.md section 10). One family of curves:
+     out for things arriving, in-out for things moving on screen,
+     and a slight overshoot for a confirmed success only. */
   --ease-brand: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-brand-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-brand-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-success-pulse: success-pulse 640ms var(--ease-brand) 1;
+  --animate-mask-reveal: mask-reveal 320ms var(--ease-brand) both;
+  --animate-rise: rise 320ms var(--ease-brand) both;
+
+  @keyframes success-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklch, var(--risk-ok) 45%, transparent);
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(1.12);
+    }
+    100% {
+      box-shadow: 0 0 0 10px color-mix(in oklch, var(--risk-ok) 0%, transparent);
+      transform: scale(1);
+    }
+  }
+  @keyframes mask-reveal {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -257,9 +301,71 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* The page never jumps sideways when a scrollbar appears (layout shift). */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     caret-color: var(--primary);
+    /* Typesetting: real kerning and ligatures, optical sizes where the font has them,
+       and the fallback face scaled to Archivo's x-height so a slow font load
+       doesn't change the size of the text. */
+    font-kerning: normal;
+    font-feature-settings: 'kern', 'liga', 'calt';
+    font-optical-sizing: auto;
+    font-size-adjust: ex-height 0.526; /* Archivo and Inter both measure 0.526 */
+    text-rendering: optimizeLegibility;
+  }
+  /* Orphans: paragraphs avoid a single word on the last line, headings balance. */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  /* Numbers that line up or change use tabular figures. */
+  table,
+  time,
+  data,
+  output,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Interruptible: everything that moves does so with transitions or springs, and
+     people who ask for less motion get fades only. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 1ms !important;
+    }
+  }
+  /* Shared element transitions between routes (View Transitions API). */
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-brand);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
   }
   ::selection {
     background-color: var(--selection);
@@ -267,5 +373,24 @@
   }
   a {
     text-underline-offset: 0.2em;
+  }
+}
+
+@layer utilities {
+  /* Running text stays under 65 characters a line. */
+  .measure {
+    max-width: 65ch;
+  }
+  /* Hit area: grows a small control's target to at least 44 by 44px without moving it. */
+  .hit-area {
+    position: relative;
+  }
+  .hit-area::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
   }
 }

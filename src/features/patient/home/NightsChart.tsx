@@ -126,12 +126,9 @@ function Column({ night, height }: { night: Treatment; height: string }) {
     <li className="relative flex min-w-0 flex-col items-center justify-end">
       {/* Only nights that fell short carry a value: full nights sit on the line. */}
       {!full && !skipped && (
-        <span className="mb-1 flex flex-col items-center text-sm leading-tight font-medium text-foreground tabular-nums">
-          {formatDuration(night.actualMinutes)
-            .split(' ')
-            .map((part) => (
-              <span key={part}>{part}</span>
-            ))}
+        // One line at meta size: stacked, the two parts reached the prescribed-time line.
+        <span className="mb-1 text-meta font-medium whitespace-nowrap text-foreground tabular-nums">
+          {formatDuration(night.actualMinutes)}
         </span>
       )}
       {skipped ? (

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Breadcrumb } from '@/ui/breadcrumb'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import { useSimulation } from '@/engine/simulation'
@@ -40,6 +41,10 @@ export function MessagesInbox() {
   return (
     <section className="mx-auto flex w-full max-w-344 flex-col gap-6 px-4 py-6 md:px-8">
       <header className="flex flex-col gap-1">
+        <Breadcrumb
+          className="mb-2"
+          items={[{ label: 'Clinic', to: '/clinic' }, { label: 'Messages' }]}
+        />
         <h1 className="text-title font-semibold text-balance">Messages</h1>
         <p className="text-sm text-muted-foreground">
           From patients and care partners who can’t talk on the phone. Through Azure Communication

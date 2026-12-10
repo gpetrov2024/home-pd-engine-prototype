@@ -25,7 +25,19 @@ export interface RiskListRow {
  * time, and nothing for a call nobody answered, so "No answer" and the call
  * time wait for that.
  */
-export type CallStatus = { state: 'not-started' } | { state: 'done'; on: IsoDate }
+export type CallStatus =
+  | { state: 'not-started' }
+  /** `saving` is the optimistic state: shown as done while the server confirms it. */
+  | { state: 'done'; on: IsoDate; saving?: boolean }
+
+/** Marks one patient's call done before the server answers (optimistic update). */
+export function markCallSaving(rows: RiskListRow[], patientId: string, today: IsoDate) {
+  return rows.map((row) =>
+    row.patient.id === patientId
+      ? { ...row, call: { state: 'done' as const, on: today, saving: true } }
+      : row,
+  )
+}
 
 export interface CallProgress {
   /** "1 of 7 calls done today" */

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { Role } from '@/contracts/roles'
+import { ROLES, type Role } from '@/contracts/roles'
 
 /**
  * SESSION (assigned to Grace, platform)
@@ -38,6 +38,17 @@ export const useSession = create<SessionState>()(
       setShowPhases: (showPhases) => set({ showPhases }),
       setReleaseView: (releaseView) => set({ releaseView }),
     }),
-    { name: 'pd-demo-session', storage: createJSONStorage(() => sessionStorage) },
+    {
+      name: 'pd-demo-session',
+      storage: createJSONStorage(() => sessionStorage),
+      // A saved role this build doesn't know (an old tab, a renamed role) signs out
+      // instead of crashing the whole app.
+      merge: (saved, current) => {
+        const next = { ...current, ...(saved as Partial<SessionState>) }
+        return next.role && !ROLES.some((r) => r.id === next.role)
+          ? { ...next, role: null, accountId: null }
+          : next
+      },
+    },
   ),
 )
