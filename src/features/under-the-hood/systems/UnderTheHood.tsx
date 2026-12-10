@@ -1,15 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { CornerDownLeft } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CornerDownLeft, RotateCcw } from 'lucide-react'
 import { useSession } from '@/app/session'
-import { emit } from '@/engine/events'
 import { runScenario, SCENARIOS, type Scenario } from '@/engine/scenarios'
-import { useSimulation } from '@/engine/simulation'
+import { resetDemo, useSimulation } from '@/engine/simulation'
 import { useEngine } from '@/engine/store'
 import { cn } from '@/lib/utils'
 import type { PreviewState } from '@/mocks/api'
-import { VantiveChevrons, VantiveV } from '@/ui/brand'
+import { VantiveChevrons } from '@/ui/brand'
 import { Button } from '@/ui/button'
 import { PhaseTag } from '@/ui/phase-tag'
 import { EmptyState, ErrorState, LoadingState } from '@/ui/states'
@@ -28,14 +27,13 @@ import { buildSteps, capture, summary, useTrace, type Step } from './trace'
 /**
  * UNDER THE HOOD (owner: Davin, issue #40)
  *
- * The presenter's view: demo controls on top, one box per simulated system,
- * and the steps of the last night in plain words. After each run the boxes
- * light up one after another; with reduced motion they all show at once.
+ * The presenter's view: demo controls on top, the night's six steps as one
+ * numbered chain (the rest of the systems behind "All systems"), and the steps
+ * of the last night in plain words. After each run the presenter walks the
+ * steps with Next step, the arrow keys or a clicker (Page Down / Page Up), so
+ * the story goes at the speaker's pace. Nothing plays by itself.
  * Built from the Figma screen "Under the hood" (Grace's comment on #21).
  */
-
-/** How long each system stays "working now" while a run plays back. */
-const STEP_MS = 700
 
 const DEFAULT_SYSTEM: SystemDef =
   SYSTEMS.find((s) => s.key === NIGHT_PATH[0]) ?? (SYSTEMS[0] as SystemDef)
@@ -58,31 +56,46 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Index of the step playing now. Equals `count` once playback is done.
- * Plays only for a run started on this screen (`startedHere`), so coming back
- * to the page shows the last run at rest.
+ * Index of the step shown now, which the presenter moves with `go`. Equals
+ * `count` once every step has been shown. A run started on this screen opens
+ * on step 1; coming back to the page, or reduced motion, shows the run at rest.
  */
 function usePlayback(
   runId: number | undefined,
   count: number,
-  reduced: boolean,
   startedHere: React.RefObject<number | undefined>,
-): number {
+): [number, (index: number) => void] {
   const [state, setState] = useState({ runId, index: count })
 
   // A new run: start from step 1 (adjusting state while rendering, as React suggests).
   if (runId !== state.runId) {
-    const play = runId !== undefined && runId === startedHere.current && !reduced
+    const play = runId !== undefined && runId === startedHere.current
     setState({ runId, index: play ? 0 : count })
   }
 
-  useEffect(() => {
-    if (state.index >= count) return
-    const timer = window.setTimeout(() => setState((s) => ({ ...s, index: s.index + 1 })), STEP_MS)
-    return () => window.clearTimeout(timer)
-  }, [state.index, count])
+  const go = (index: number) =>
+    setState((s) => ({ ...s, index: Math.max(0, Math.min(index, count)) }))
+  return [Math.min(state.index, count), go]
+}
 
-  return reduced ? count : Math.min(state.index, count)
+/** Arrow keys and a presentation clicker (Page Down / Page Up) move through the steps. */
+function useStepKeys(enabled: boolean, next: () => void, previous: () => void) {
+  useEffect(() => {
+    if (!enabled) return
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault()
+        next()
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault()
+        previous()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [enabled, next, previous])
 }
 
 export function UnderTheHood({ selected, preview }: { selected?: string; preview?: PreviewState }) {
@@ -108,8 +121,11 @@ export function UnderTheHood({ selected, preview }: { selected?: string; preview
     () => (lastRun && directory ? buildSteps(lastRun, directory, { flags, scores }) : []),
     [lastRun, directory, flags, scores],
   )
-  const playing = usePlayback(lastRun?.id, steps.length, reduced, startedHere)
+  const [playing, go] = usePlayback(lastRun?.id, steps.length, startedHere)
   const isPlaying = playing < steps.length
+  const nextStep = () => go(playing + 1)
+  const previousStep = () => go(playing - 1)
+  useStepKeys(steps.length > 0, nextStep, previousStep)
 
   // Step number shown on each system box: from the last run, or the usual path.
   const numbers = useMemo(() => {
@@ -160,12 +176,7 @@ export function UnderTheHood({ selected, preview }: { selected?: string; preview
 
       <header className="flex flex-col gap-6 border-b border-border pb-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex items-center gap-3">
-            <VantiveV className="h-[25px] w-8 shrink-0 text-primary" />
-            <h1 className="text-title font-semibold text-balance text-foreground">
-              {content.title}
-            </h1>
-          </div>
+          <h1 className="text-title font-semibold text-balance text-foreground">{content.title}</h1>
           <p className="text-base text-muted-foreground">{content.intro}</p>
         </div>
 
@@ -177,7 +188,7 @@ export function UnderTheHood({ selected, preview }: { selected?: string; preview
           <div className="mr-2 flex min-w-[9rem] flex-col">
             <span className="text-meta text-muted-foreground">{content.clockLabel}</span>
             <span className="text-base font-medium text-foreground tabular-nums">
-              {formatDay(date)}, day {day}
+              {formatDay(date)}, night {day}
             </span>
           </div>
           <Button forward onClick={() => record(() => useSimulation.getState().advanceOneNight())}>
@@ -186,8 +197,8 @@ export function UnderTheHood({ selected, preview }: { selected?: string; preview
           <ScenarioMenu onRun={(scenario) => record(() => {}, scenario)} />
           <ResetControl
             onReset={() => {
-              emit('demo.reset', {})
-              setAnnouncement('The demo is back at the first day.')
+              resetDemo()
+              setAnnouncement('The demo is back at the first morning.')
             }}
           />
           <PhaseSwitch />
@@ -227,6 +238,9 @@ export function UnderTheHood({ selected, preview }: { selected?: string; preview
             selected={selectedSystem}
             directory={directory}
             aboutRef={aboutRef}
+            onNext={nextStep}
+            onPrevious={previousStep}
+            onReplay={() => go(0)}
           />
         </div>
       )}
@@ -411,6 +425,22 @@ function SystemsMap({
   selected: SystemKey | undefined
   onChoose: () => void
 }) {
+  const showPhases = useSession((s) => s.showPhases)
+  const [byHand, setShowAllByHand] = useState<boolean | null>(null)
+  const pathKeys = new Set<SystemKey>(NIGHT_PATH)
+  const others = SYSTEMS.filter((s) => !pathKeys.has(s.key))
+  // Open when the presenter opens it, when phase labels are on (the Q&A moment), or
+  // when the last run went through a system outside the six steps.
+  const runLeftThePath = others.some((s) => inRun.has(s.key))
+  const showAll =
+    byHand ?? (showPhases || runLeftThePath || (selected !== undefined && !pathKeys.has(selected)))
+  const boxState = (key: SystemKey): 'active' | 'reached' | 'idle' =>
+    key === active
+      ? 'active'
+      : reached.has(key) || (!playing && inRun.has(key))
+        ? 'reached'
+        : 'idle'
+
   return (
     <section
       aria-labelledby="map-title"
@@ -420,39 +450,79 @@ function SystemsMap({
         <h2 id="map-title" className="text-section font-semibold text-balance text-foreground">
           {content.mapTitle}
         </h2>
-        <p className="max-w-[65ch] text-sm text-muted-foreground">{content.mapIntro}</p>
+        <p className="max-w-[65ch] text-base text-muted-foreground">{content.mapIntro}</p>
       </div>
 
-      <div className="grid gap-6 @md:grid-cols-2 @3xl:grid-cols-4">
-        {COLUMNS.map((column, ci) => (
-          <div key={column.key} className="flex min-w-0 flex-col gap-3">
-            <h3 className="text-sm font-medium text-muted-foreground">{column.title}</h3>
-            <ul className="flex flex-col gap-3">
-              {SYSTEMS.filter((s) => s.column === column.key).map((system, si) => (
-                <li key={system.key} className="relative">
-                  <SystemBox
-                    system={system}
-                    name={personName(system, directory)}
-                    number={numbers.get(system.key)}
-                    state={
-                      system.key === active
-                        ? 'active'
-                        : reached.has(system.key) || (!playing && inRun.has(system.key))
-                          ? 'reached'
-                          : 'idle'
-                    }
-                    selected={system.key === selected}
-                    onChoose={onChoose}
-                  />
-                  {si === 0 && ci < COLUMNS.length - 1 && (
-                    <VantiveChevrons className="absolute top-5 -right-[23px] hidden h-2 w-[22px] text-primary @3xl:block" />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <ol aria-label={content.pathLabel} className="flex flex-col">
+        {NIGHT_PATH.map((key, i) => {
+          const system = SYSTEMS.find((s) => s.key === key)
+          if (!system) return null
+          return (
+            <li key={key} className="flex flex-col">
+              <SystemBox
+                size="path"
+                system={system}
+                name={personName(system, directory)}
+                number={numbers.get(key) ?? i + 1}
+                state={boxState(key)}
+                selected={key === selected}
+                onChoose={onChoose}
+              />
+              {i < NIGHT_PATH.length - 1 && (
+                <span aria-hidden="true" className="flex h-8 items-center pl-[21px]">
+                  <VantiveChevrons className="h-2.5 w-7 rotate-90 text-primary" />
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+
+      <details open={showAll} className="group/all flex flex-col gap-4 border-t border-border pt-6">
+        <summary
+          onClick={(e) => {
+            e.preventDefault()
+            setShowAllByHand(!showAll)
+          }}
+          className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg font-control text-base font-bold text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+        >
+          <ChevronRight
+            aria-hidden="true"
+            strokeWidth={1.75}
+            className="size-5 transition-transform duration-160 ease-brand group-open/all:rotate-90 motion-reduce:transition-none"
+          />
+          {content.allSystems(others.length)}
+        </summary>
+        <p className="mt-2 max-w-[65ch] text-base text-muted-foreground">
+          {content.allSystemsIntro}
+        </p>
+        <div className="mt-4 grid gap-6 @md:grid-cols-2 @3xl:grid-cols-4">
+          {COLUMNS.map((column) => {
+            const inColumn = others.filter((s) => s.column === column.key)
+            if (inColumn.length === 0) return null
+            return (
+              <div key={column.key} className="flex min-w-0 flex-col gap-3">
+                <h3 className="text-base font-medium text-muted-foreground">{column.title}</h3>
+                <ul className="flex flex-col gap-3">
+                  {inColumn.map((system) => (
+                    <li key={system.key}>
+                      <SystemBox
+                        size="small"
+                        system={system}
+                        name={personName(system, directory)}
+                        number={undefined}
+                        state={boxState(system.key)}
+                        selected={system.key === selected}
+                        onChoose={onChoose}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
+      </details>
 
       <div className="flex gap-3 border-t border-border pt-6">
         <CornerDownLeft
@@ -470,6 +540,7 @@ function SystemsMap({
 }
 
 function SystemBox({
+  size,
   system,
   name,
   number,
@@ -477,6 +548,8 @@ function SystemBox({
   selected,
   onChoose,
 }: {
+  /** "path": one of the night's six steps, sized to read from the back of a room. */
+  size: 'path' | 'small'
   system: SystemDef
   name: string
   number: number | undefined
@@ -485,6 +558,7 @@ function SystemBox({
   onChoose: () => void
 }) {
   const later = system.phase !== 'v1'
+  const path = size === 'path'
   return (
     <Link
       from="/under-the-hood"
@@ -495,31 +569,45 @@ function SystemBox({
       onClick={onChoose}
       aria-current={selected ? 'true' : undefined}
       className={cn(
-        'flex min-h-11 gap-3 rounded-xl p-3 outline-none transition-[background-color,border-color] duration-200 ease-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+        'flex min-h-11 items-center rounded-xl outline-none transition-[background-color,border-color] duration-200 ease-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+        path ? 'gap-4 p-4' : 'gap-3 p-3',
         later ? 'border border-dashed border-input' : 'border border-border',
-        state !== 'idle' && 'border-2 border-solid border-primary p-[11px]',
+        state !== 'idle' &&
+          (path
+            ? 'border-2 border-solid border-primary p-[15px]'
+            : 'border-2 border-solid border-primary p-[11px]'),
         state === 'active' && 'bg-accent',
         selected ? 'bg-selected text-selected-foreground' : 'hover:bg-accent',
       )}
     >
-      {number !== undefined && !later && (
+      {number !== undefined && (
         <span
-          aria-label={`Step ${number}`}
           className={cn(
-            'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-meta font-semibold tabular-nums',
+            'inline-flex shrink-0 items-center justify-center rounded-full font-semibold tabular-nums',
+            path ? 'size-11 text-section' : 'size-8 text-base',
             state === 'idle'
-              ? 'border border-input text-muted-foreground'
+              ? 'border-2 border-input text-foreground'
               : 'bg-primary text-primary-foreground',
           )}
         >
+          <span className="sr-only">Step </span>
           {number}
         </span>
       )}
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-medium break-words text-foreground">{name}</span>
-        <span className="text-meta text-muted-foreground">{system.role}</span>
+        <span
+          className={cn(
+            'font-semibold break-words text-foreground',
+            path ? 'text-section' : 'text-base',
+          )}
+        >
+          {name}
+        </span>
+        <span className={cn('text-muted-foreground', path ? 'text-base' : 'text-sm')}>
+          {system.role}
+        </span>
         {state === 'active' && (
-          <span className="text-meta font-semibold text-primary">{content.workingNow}</span>
+          <span className="text-base font-semibold text-foreground">{content.workingNow}</span>
         )}
         <span className="mt-1 empty:hidden">
           <PhaseTag phase={system.phase} />
@@ -538,6 +626,9 @@ function StepsPanel({
   selected,
   directory,
   aboutRef,
+  onNext,
+  onPrevious,
+  onReplay,
 }: {
   steps: Step[]
   playing: number
@@ -545,7 +636,11 @@ function StepsPanel({
   selected: SystemDef
   directory: Directory
   aboutRef: React.RefObject<HTMLElement | null>
+  onNext: () => void
+  onPrevious: () => void
+  onReplay: () => void
 }) {
+  const done = playing >= steps.length
   return (
     <aside className="order-first flex flex-col gap-6 xl:order-none rounded-xl border border-border bg-card p-4 sm:p-6 lg:p-8">
       <section aria-labelledby="steps-title" className="flex flex-col gap-4">
@@ -577,7 +672,7 @@ function StepsPanel({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-meta font-semibold tabular-nums',
+                    'inline-flex size-8 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums',
                     i <= playing
                       ? 'bg-primary text-primary-foreground'
                       : 'border border-input text-muted-foreground',
@@ -598,6 +693,30 @@ function StepsPanel({
             ))}
           </ol>
         )}
+
+        {summaryText !== null && steps.length > 0 && (
+          <div
+            role="group"
+            aria-label={content.stepControls}
+            className="flex flex-wrap items-center gap-2"
+          >
+            <Button variant="secondary" onClick={onPrevious} disabled={playing === 0}>
+              <ChevronLeft aria-hidden="true" strokeWidth={1.75} />
+              {content.previousStep}
+            </Button>
+            {done ? (
+              <Button variant="secondary" onClick={onReplay}>
+                <RotateCcw aria-hidden="true" strokeWidth={1.75} />
+                {content.replay}
+              </Button>
+            ) : (
+              <Button forward onClick={onNext}>
+                {playing === steps.length - 1 ? content.showAllSteps : content.nextStep}
+              </Button>
+            )}
+            <p className="w-full text-sm text-muted-foreground">{content.stepKeysHint}</p>
+          </div>
+        )}
       </section>
 
       <section
@@ -605,11 +724,11 @@ function StepsPanel({
         aria-labelledby="about-title"
         className="flex scroll-mt-24 flex-col gap-2 border-t border-border pt-6"
       >
-        <h2 id="about-title" className="text-sm font-semibold text-foreground">
+        <h2 id="about-title" className="text-card-title font-semibold text-foreground">
           {content.aboutPrefix} {personName(selected, directory)}
         </h2>
-        <p className="text-sm text-muted-foreground">{selected.about}</p>
-        <p className="text-sm font-medium text-primary">{content.chooseSystem}</p>
+        <p className="text-base text-muted-foreground">{selected.about}</p>
+        <p className="text-sm text-muted-foreground">{content.chooseSystem}</p>
       </section>
     </aside>
   )

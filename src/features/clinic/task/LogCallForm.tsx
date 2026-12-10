@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { logOutcome } from '@/mocks/api'
 import { Button } from '@/ui/button'
-import type { RiskListRow } from '../risk-list/rows'
+import type { RiskListData } from '../risk-list/load'
+import { markCallSaving, type RiskListRow } from '../risk-list/rows'
 import { NURSE_ID } from '../risk-list/staff'
 import { ChoiceGroup, TextField } from './form-parts'
 import {
@@ -37,9 +38,39 @@ export function LogCallForm({
   )
   const [errors, setErrors] = useState<LogCallErrors>({})
   const [tried, setTried] = useState(false)
+  // Optimistic update: the row and the day's count show the call as done the moment the
+  // nurse saves, well inside the 400ms Doherty threshold, while the simulated server
+  // takes its 300 to 800ms. If it fails, everything goes back and the form says so.
   const save = useMutation({
     mutationFn: logOutcome,
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['clinic-risk-list'] })
+      const before = queryClient.getQueriesData<unknown>({ queryKey: ['clinic-risk-list'] })
+      queryClient.setQueriesData<unknown>({ queryKey: ['clinic-risk-list'] }, (data: unknown) =>
+        isListData(data)
+          ? { ...data, rows: markCallSaving(data.rows, row.patient.id, data.today) }
+          : data,
+      )
+      return { before }
+    },
+    onError: (_error, _request, context) => {
+      context?.before.forEach(([key, data]) => queryClient.setQueryData(key, data))
+    },
     onSuccess: () => {
+      // Settle the row as plainly done at once, so the form closes before the refetch
+      // lands and can't be sent twice.
+      queryClient.setQueriesData<unknown>({ queryKey: ['clinic-risk-list'] }, (data: unknown) =>
+        isListData(data)
+          ? {
+              ...data,
+              rows: data.rows.map((r) =>
+                r.patient.id === row.patient.id && r.call.state === 'done'
+                  ? { ...r, call: { state: 'done' as const, on: r.call.on } }
+                  : r,
+              ),
+            }
+          : data,
+      )
       void queryClient.invalidateQueries({ queryKey: ['clinic-risk-list'] })
       onSaved()
     },
@@ -133,4 +164,9 @@ export function LogCallForm({
       </div>
     </form>
   )
+}
+
+/** The Today's calls list, as opposed to the other caches under its key (a patient, unread counts). */
+function isListData(data: unknown): data is RiskListData {
+  return typeof data === 'object' && data !== null && 'rows' in data && 'today' in data
 }

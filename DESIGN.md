@@ -100,6 +100,7 @@ typography:
   font-family: Archivo # free grotesque closest to Acumin (Vantive's licensed text face)
   font-family-control: Inter # weight 700, buttons and links, as vantive.com does
   scale: 13 / 14 / 16 / 17 / 20 / 28 / 32
+  line-heights: 20 / 20 / 24 / 24 / 28 / 36 / 40 # all on the 4px baseline
   weights: 400 / 500 / 600 # 700 only in buttons
 spacing:
   base: 4px
@@ -219,6 +220,12 @@ on and what needs attention, and the rest of the screen stays quiet (white,
 sage and dark ink). Patient screens follow the same rules with more white
 space.
 
+Colors are written in OKLCH in `src/index.css`. Each value is the exact
+conversion of the brand hex in this file (round-trip checked), with the hex
+kept beside it as a comment. A new tint (a hover, a pressed state) is derived from an existing token
+with `color-mix(in oklch, …)` rather than added as a new hex, so it stays in
+the same hue in both themes.
+
 There are two themes, light and dark, and every screen supports both. Users
 choose System, Light or Dark in the "Settings and account" menu at the foot
 of the rail, or behind the settings button in the top bar (System follows the
@@ -335,19 +342,25 @@ for buttons and links, as vantive.com does. Both load from Google Fonts in
 
 | Role         | Size / line | Weight | Tailwind                          | Use                            |
 | ------------ | ----------- | ------ | --------------------------------- | ------------------------------ |
-| Display      | 32 / 38     | 600    | `text-display`                    | Patient status line only       |
-| Page title   | 28 / 34     | 600    | `text-title`                      | One `h1` per screen            |
+| Display      | 32 / 40     | 600    | `text-display`                    | Patient status line only       |
+| Page title   | 28 / 36     | 600    | `text-title`                      | One `h1` per screen            |
 | Section      | 20 / 28     | 600    | `text-section`                    | `h2`                           |
 | Card title   | 17 / 24     | 600    | `text-card-title`                 | `h3`, card and panel headings  |
 | Body         | 16 / 24     | 400    | `text-base`                       | Patient body is never below 16 |
 | Table, dense | 14 / 20     | 400    | `text-sm`                         | Clinic, console, presenter     |
-| Meta         | 13 / 18     | 400    | `text-meta text-muted-foreground` | Desktop only                   |
+| Meta         | 13 / 20     | 400    | `text-meta text-muted-foreground` | Desktop only                   |
 
 - Weights 400, 500 and 600. 700 only in buttons.
-- Display and page title use `-0.02em` tracking (built into the tokens).
+- Display and page title use `-0.02em` tracking, meta `+0.01em` (built into the tokens).
+- Every line height is a multiple of 4px, so baselines line up across columns.
+- Kerning, ligatures and optical sizing are on for all text (`src/index.css`).
+  `font-size-adjust: ex-height 0.526` (Archivo's measured x-height, and Inter's too) keeps the fallback face at Archivo's
+  x-height, so a slow font load doesn't change the size of the text.
 - Sentence case everywhere. No uppercase tracked labels.
-- Numbers that line up or change use `tabular-nums`.
-- Running text is 65ch wide at most. Headings use `text-balance`.
+- Numbers that line up or change use `tabular-nums`. Tables, `time`, `data`,
+  `output` and anything marked `data-numeric` get it by default.
+- Running text is 65ch wide at most (`.measure`). Paragraphs use
+  `text-wrap: pretty` so the last line is never one word; headings balance.
 
 ## 4. Layout and spacing
 
@@ -375,7 +388,7 @@ How layouts adjust between 320px and a large desktop:
   768px, keeping the column order.
 - **The tool frame** (`src/app/Shell.tsx`, clinic, Vantive and presenter): a
   240px left rail from 1024px. From the top: the V and "Home PD / Retention
-  Engine", who is signed in (name, then role; no photo or initials badge), the
+  Engine", who is signed in (name, then role; no photo or initials badge here), the
   modules with a 20px lucide icon each (set by `icon` in the module's
   manifest), and "Settings and account" at the foot. The selected module uses
   `selected`, hover uses `accent`, and nav items are 8px radius, never pills.
@@ -400,6 +413,16 @@ request" issue.
 | `PhaseTag`                                 | `src/ui/phase-tag.tsx`      | v1, Phase 2 or Phase 3 tag. Shows only when the presenter turns phase labels on                                                                                                                                         |
 | `SimulatedTag`                             | `src/ui/simulated-tag.tsx`  | Marks a Microsoft or Vantive system, or data, as simulated                                                                                                                                                              |
 | `LoadingState`, `EmptyState`, `ErrorState` | `src/ui/states.tsx`         | The three non-normal states of any screen or panel (section 6)                                                                                                                                                          |
+| `Portrait`                                 | `src/ui/portrait.tsx`       | A demo persona's round photo, beside their written name. Falls back to a person icon. Where it goes and the rules: below the table                                                                                      |
+
+**Persona photos.** Realistic photos of made-up people (AI-generated, never a
+real patient, staff member or stock model), one per persona in
+`src/assets/portraits/`, named from the display name (`maria-g.jpg`). They
+appear on the sign-in rows, the MyPD account button and the Care team cards
+(nurse and care partner), and nowhere in the clinic, Vantive or presenter
+tools, where the name alone is enough. A photo never stands alone: the name is
+written beside it or in the control's label, so the image has empty alt text.
+Never initials badges. The demo banner already marks everyone as simulated.
 
 Buttons are built on shadcn/ui `button`. Add other shadcn/ui primitives
 (input, dialog, table) to `src/ui/` through Grace, restyled to these tokens.
@@ -427,7 +450,25 @@ Every screen and panel designs all of these:
 
 Chart colors are set: risk follows section 2, and charts of a patient's own
 trends use forest `#105742` for the main line, with sage `#cddfd7` for ranges
-and gridlines. Red, amber and plum are never chart series colors.
+and gridlines (tokens `chart-series` and `chart-range`; in dark mode the series
+turns sage so it stays visible). Red, amber and plum are never chart series
+colors: plum reads as "press here" and amber reads as a risk level.
+
+- **Nights that fell short:** an outlined bar or a lighter sage segment, with a
+  text label ("Early") in `muted-foreground`. Never amber: it is the patient's
+  own data, not a verdict.
+- **Warnings inside a chart:** amber may mark a real warning that is not a
+  series, such as the days without supplies on the supply runway, always with
+  a text line saying it.
+- **Swatches and markers** are 2px-radius squares, not pills (pills are for
+  things you can press).
+- **Tooltips:** every column chart uses `ChartPlot` from `src/ui/chart-tooltip.tsx`.
+  Pointing at a column, tapping it, or focusing the chart and pressing the arrow
+  keys highlights the column and shows a `popover` card: the date as the title,
+  then label and value rows with the key swatch, and an optional note
+  ("Baseline night"). The chart is one tab stop; Escape hides the tooltip.
+  Charts that share an axis highlight the same column together. A tooltip adds
+  detail; the caption and on-chart labels still carry the point without it.
 
 - **Risk badge:** 8px radius (not a pill), the risk `-surface` fill, a 1px border
   and text in the risk color, a 16px icon (triangle alert, circle alert, circle
@@ -440,7 +481,15 @@ and gridlines. Red, amber and plum are never chart series colors.
 - **Tables:** fixed columns, numbers right aligned and tabular, empty cells keep
   their column, one card per row on a phone.
 - **Change names its comparison:** "Fluid removal down 20% vs. her first 2
-  weeks", never "down 20%". One big number per screen at most.
+  weeks", never "down 20%". One big number per screen at most, except on the
+  clinic dashboard (below).
+- **The clinic dashboard** (clinic home) is the one place for a row of counts:
+  one bordered strip, not separate stat cards, each cell a link to the
+  matching filter on Today's calls. Every count is this demo's own simulated
+  caseload, never a research figure. Under it, the start card is the heaviest
+  block, then a dense queue table. Each queue row may carry the patient's last
+  7 nights as 7 small squares (their own data, chart colors, with a text
+  version for screen readers); that is the only per-row chart.
 - **Trend charts:** label the line directly, name the unit on the axis, mark the
   patient's own baseline as a sage range.
 
@@ -491,10 +540,58 @@ The rules below are the ones axe can't check.
 
 ## 10. Motion
 
-- One curve: `cubic-bezier(0.23, 1, 0.32, 1)` (`ease-brand`). Press 160ms,
-  menus 200ms, sheets 320ms.
-- Animate only `transform` and `opacity`, never `transition: all`.
-- Only a change the user caused animates: a task closing slides out over 200ms;
-  a new flag fades in once. Lists and numbers don't animate when they load.
-- No pulse, glow or shimmer on anything that isn't live.
-- `prefers-reduced-motion`: keep fades and color changes, drop movement.
+Primitives live in `src/ui/motion.tsx`, `src/ui/motion-utils.ts` and
+`src/ui/use-interaction.ts`. Use them; don't hand-roll motion in features.
+
+- **Curves:** `ease-brand` `cubic-bezier(0.23, 1, 0.32, 1)` for things
+  arriving, `ease-brand-in-out` for things moving across the screen, and
+  `ease-brand-pop` (a slight overshoot) only inside the success pulse. Springs
+  (`springs.snappy`, `springs.settle`) for layout. Press 160ms, menus 200ms,
+  sheets and reveals 320ms.
+- **Only a change the user caused animates.** Lists, numbers and pages don't
+  animate when they load or refresh.
+- **Interruptible:** use CSS transitions or springs, never fixed keyframes, for
+  anything a second press can reverse (disclosures, the expanding form).
+- **What may animate:** `transform` and `opacity` by default. Three named
+  exceptions, each only on a user-caused moment: `filter: blur` in `IconSwap`
+  (an icon crossfades through a 4px blur), `clip-path` in the disclosure
+  reveal (a top-down mask), and `grid-template-rows` for a disclosure's height.
+- **Expand the same element.** An action that opens a form grows into it
+  (Log call becomes the Log call form, sharing a `layoutId`), so the eye never
+  loses the thing it pressed.
+- **Shared elements.** A patient's name keeps one `view-transition-name`
+  (`patientTransitionName`) on the clinic home and in the patient panel, so it
+  moves between them. Never give two elements on one page the same name.
+- **Origin-aware.** Popovers and menus scale from their trigger
+  (`origin-(--radix-popover-content-transform-origin)`).
+- **Stagger** only content the person just asked to see (a disclosure's
+  children, 40ms apart).
+- **Success pulse:** one ring pulse on the check of a confirmed save or send
+  (`SuccessPulse`), once. Nothing else pulses, glows or shimmers.
+- **Rubber band:** horizontal chip rows stretch past their ends and spring
+  back (`useRubberBand`). Native scrolling still works; nothing needs a drag.
+- **Stage the focus:** while a form is open in a panel, the panel's other
+  sections step back to 70% opacity and return on hover or focus.
+- `prefers-reduced-motion`: fades and color changes stay; movement, blur,
+  masks and staggers drop out.
+
+## 11. Interaction
+
+- **Doherty threshold:** every press answers inside 100ms, and saves that the
+  person expects to succeed update the screen at once (optimistic update),
+  rolling back with a message if the server says no. Log call and MyPD
+  messages work this way.
+- **Hover intent:** resting on a row for 120ms prefetches what it opens
+  (`useHoverIntent`). Focus counts at once.
+- **Debounce:** search-as-you-type waits 150ms after the last key
+  (`useDebouncedValue`, built into `Combobox`).
+- **Combobox:** `src/ui/combobox.tsx`, the ARIA 1.2 pattern. Arrow keys,
+  Enter, Escape.
+- **Breadcrumb:** clinic pages start with one (`src/ui/breadcrumb.tsx`). The
+  last crumb is the current page and isn't a link.
+- **Hit area:** a control that must look small gets `.hit-area`, which grows
+  its target to 44 by 44px without moving it.
+- **Fitts and Hick:** whole rows are targets; one primary action per view;
+  secondary detail sits behind a disclosure.
+- **Safe area:** the viewport uses `viewport-fit=cover`; the demo banner and
+  MyPD's tab bar pad with `env(safe-area-inset-*)`.

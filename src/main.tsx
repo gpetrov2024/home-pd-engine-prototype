@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import '@/engine/simulation'
+import { seedFirstNight } from '@/engine/simulation'
 import { routeTree } from './routeTree.gen'
 
 // Assigned to Grace (platform). Analysts should not need to edit this file.
@@ -24,12 +25,16 @@ async function start() {
   // Start the mock APIs before the app renders, so every request is simulated.
   const { worker } = await import('./mocks/browser')
   await worker.start({ quiet: true })
+  seedFirstNight()
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      {/* Motion follows the device's reduce-motion setting: layout moves become fades. */}
+      <MotionConfig reducedMotion="user">
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </MotionConfig>
     </StrictMode>,
   )
 }

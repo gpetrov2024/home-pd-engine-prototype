@@ -151,6 +151,8 @@ export const content = {
   queueLabel: 'Incoming orders',
   filterLabel: 'Show orders',
   toCheck: 'To check',
+  toCheckEmpty:
+    'Nothing to check right now. New orders show up here when a patient sends one from MyPD (simulated).',
   sent: 'On the way',
   delivered: 'Delivered',
   emptyTitle: 'No orders yet',
@@ -170,7 +172,7 @@ export const content = {
     `Nothing goes to ${SYSTEM[kind]} until you choose Send order.`,
   waitingHelp:
     'You can send the order once the PD nurse approves the trip in the clinic. Until then, nothing is sent.',
-  sendFailed: 'The order wasn’t sent. Check your connection and try again.',
+  sendFailed: 'The order wasn’t sent, so nothing changed and it’s still here to send. Try again.',
   sentTitle: (kind: ConsoleOrder['kind']) => `Order sent to ${SYSTEM[kind]}`,
   trackingTitle: 'Delivery tracking',
   trackingSource: 'From Pinpoint Delivery (simulated)',

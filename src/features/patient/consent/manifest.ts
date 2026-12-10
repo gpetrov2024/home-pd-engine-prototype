@@ -11,7 +11,7 @@ export default defineModule({
   label: 'Sharing',
   icon: ShieldCheck,
   path: '/patient/sharing',
-  roles: ['patient'],
+  roles: ['patient', 'care-partner'],
   phase: 'v1',
   owner: 'dylan',
   requirements: ['J2-X-b'],

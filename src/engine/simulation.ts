@@ -48,6 +48,26 @@ export const useSimulation = create<SimulationState>()(
 // The engine listens from app start (src/main.tsx imports this file).
 startEngine()
 
-// "Reset demo" in the presenter menu resets the clock. Each feature store
-// should subscribe to 'demo.reset' the same way and clear its own state.
+/**
+ * The demo opens after the first overnight run, the way a nurse finds the list
+ * at 6 AM, so no screen starts on "No risk scores yet". Called once the mock
+ * APIs and their stores are loaded (src/main.tsx), so every listener hears the
+ * night. Does nothing if this tab has already moved past the first day.
+ */
+export function seedFirstNight(): void {
+  if (useSimulation.getState().day === 0) useSimulation.getState().advanceOneNight()
+}
+
+// 'demo.reset' puts the clock back to day 0. Each feature store subscribes the
+// same way and clears its own state.
 on('demo.reset', () => useSimulation.getState().reset())
+
+/**
+ * What the presenter's "Reset demo" buttons do: clear everything, then run the
+ * first night again so the demo reopens where it starts, not on empty screens.
+ * `emit` is synchronous, so every store has cleared before the night runs.
+ */
+export function resetDemo(): void {
+  emit('demo.reset', {})
+  seedFirstNight()
+}

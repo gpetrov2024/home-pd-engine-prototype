@@ -5,13 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EventName } from '@/contracts/events'
 import { on } from '@/engine/events'
 import { fetchUnread } from '@/mocks/api'
+import { Breadcrumb } from '@/ui/breadcrumb'
 import { Button } from '@/ui/button'
 import { ErrorState } from '@/ui/states'
 import { RiskListFilters } from './RiskListFilters'
 import { RiskWorklist } from './RiskWorklist'
 import type { RankedRow } from './row-parts'
 import { FILTER_LABEL, matchesFilter, rankRows, type RiskListFilter } from './rows'
-import { CallCount, EscalationBanners, formatDay } from './header-parts'
+import { CallCount, DecisionNote, EscalationBanners, formatDay } from './header-parts'
 import { listSituation, loadRiskList, type RiskListData } from './load'
 import { NoCalls, WorklistSkeleton } from './list-states'
 import { FLAG_LIMIT } from './staff'
@@ -101,14 +102,27 @@ export function RiskList() {
 function PageShell({
   subtitle,
   aside,
+  patientName,
   children,
 }: {
   subtitle?: ReactNode
   aside?: ReactNode
+  /** The open patient, as the last breadcrumb. */
+  patientName?: string
   children: ReactNode
 }) {
   return (
     <section className="mx-auto max-w-344 px-4 py-6 md:px-8">
+      <Breadcrumb
+        className="mb-3"
+        items={[
+          { label: 'Clinic', to: '/clinic' },
+          patientName
+            ? { label: 'Today’s calls', to: '/clinic/risk-list', search: {} }
+            : { label: 'Today’s calls' },
+          ...(patientName ? [{ label: patientName }] : []),
+        ]}
+      />
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-title font-semibold text-balance">Today’s calls</h1>
@@ -121,10 +135,7 @@ function PageShell({
         {aside}
       </div>
       {children}
-      <p className="mt-6 text-meta text-muted-foreground">
-        Risk comes from remote monitoring data (simulated). The engine suggests. You and the
-        nephrologist decide.
-      </p>
+      <DecisionNote />
     </section>
   )
 }
@@ -183,6 +194,7 @@ function RiskListView({
     <PageShell
       subtitle={`${formatDay(today)}. Ranked by risk, then by days left on the 5-day clock`}
       aside={situation === 'flagged' && <CallCount rows={rows} flagLimit={FLAG_LIMIT} />}
+      patientName={patient ? selectedRow?.patient.name : undefined}
     >
       {/* Always on the page, so a screen reader hears it when the first flags arrive. */}
       <p className="sr-only" aria-live="polite">

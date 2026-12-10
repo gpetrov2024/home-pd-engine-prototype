@@ -40,7 +40,7 @@ function RiskBadge({
       data-slot="risk-badge"
       data-level={level}
       className={cn(
-        'inline-flex items-center gap-1.5 text-sm font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 text-sm font-medium whitespace-nowrap',
         text,
         variant === 'badge' && ['rounded-lg border py-1 pr-2.5 pl-2', box],
       )}

@@ -1,5 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { MessageCircle } from 'lucide-react'
+import { ChevronRight, MessageCircle } from 'lucide-react'
+import { fetchPatientDetail } from '@/mocks/api'
+import { useHoverIntent } from '@/ui/use-interaction'
 import type { IsoDate } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { FiveDayClock } from '@/ui/five-day-clock'
@@ -51,7 +54,9 @@ export function RowStatus({ row, today }: { row: RiskListRow; today: IsoDate }) 
   return (
     <div className="flex flex-col gap-1 sm:items-end">
       {done ? (
-        <p className="text-sm font-medium">Done</p>
+        <p className="text-sm font-medium">
+          {row.call.state === 'done' && row.call.saving ? 'Saving…' : 'Done'}
+        </p>
       ) : (
         <FiveDayClock createdOn={row.task.createdOn} now={new Date(`${today}T12:00:00`)} />
       )}
@@ -73,11 +78,22 @@ export function WorklistRow({
   unread?: number
 }) {
   const done = row.call.state === 'done'
+  const queryClient = useQueryClient()
+  // Hover intent: resting on a row for a moment starts loading that patient's panel, so it
+  // is usually ready by the time the click lands (Doherty threshold).
+  const intent = useHoverIntent(() => {
+    void queryClient.prefetchQuery({
+      queryKey: ['clinic-risk-list', 'patient', row.patient.id],
+      queryFn: () => fetchPatientDetail(row.patient.id),
+      staleTime: 60_000,
+    })
+  })
   return (
     <li
+      {...intent}
       className={cn(
-        // The name's link covers the whole row, so the row is one big target.
-        'relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-3 px-4 py-4 hover:bg-accent/50 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:gap-x-4',
+        // Fitts: the name's link covers the whole row, so the row is one big target.
+        'group/row relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-3 px-4 py-4 transition-colors duration-160 ease-brand hover:bg-accent/50 sm:grid-cols-[2rem_minmax(0,1fr)_auto_1rem] sm:gap-x-4',
         selected && 'bg-accent/50 outline-2 -outline-offset-2 outline-primary',
       )}
     >
@@ -98,6 +114,7 @@ export function WorklistRow({
               from="/clinic/risk-list"
               to="/clinic/risk-list"
               search={(prev) => ({ ...prev, patient: row.patient.id })}
+              viewTransition
               id={patientLinkId(row.patient.id)}
               aria-current={selected ? 'true' : undefined}
               className="rounded-sm after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -120,6 +137,15 @@ export function WorklistRow({
       <div className="col-start-2 sm:col-start-3">
         <RowStatus row={row} today={today} />
       </div>
+      {/* Affordance: the row says it opens something, and the chevron leans in on hover. */}
+      <ChevronRight
+        aria-hidden="true"
+        strokeWidth={1.75}
+        className={cn(
+          'hidden size-4 self-center text-muted-foreground transition-transform duration-160 ease-brand group-hover/row:translate-x-0.5 sm:block',
+          selected && 'text-foreground',
+        )}
+      />
     </li>
   )
 }

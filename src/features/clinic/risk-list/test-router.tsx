@@ -5,6 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { parseRiskListSearch } from './rows'
@@ -23,5 +24,11 @@ export async function renderOnRiskList(ui: ReactNode, url = '/clinic/risk-list')
     history: createMemoryHistory({ initialEntries: [url] }),
   })
   await router.load()
-  return render(<RouterProvider router={router} />)
+  // Rows prefetch a patient's panel on hover intent, so they need a query client.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
 }

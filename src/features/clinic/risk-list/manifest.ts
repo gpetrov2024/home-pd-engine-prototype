@@ -6,7 +6,7 @@ export default defineModule({
   label: 'Today’s calls',
   icon: PhoneCall,
   path: '/clinic/risk-list',
-  roles: ['pd-nurse', 'clinic-manager'],
+  roles: ['pd-nurse', 'clinic-manager', 'transitional-care'],
   phase: 'v1',
   owner: 'theo',
   // J1-B1-a: ranked risk list with top reasons. J1-B1-b: filters for new patients and overdue tasks.

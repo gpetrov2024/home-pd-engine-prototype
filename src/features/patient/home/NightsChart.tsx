@@ -1,17 +1,48 @@
+import { useState } from 'react'
 import type { Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
-import { chartScale, formatDuration, formatShortDay, nightDescription, nightLabel } from './content'
+import { ChartPlot, ChartTooltip, SeriesSwatch } from '@/ui/chart-tooltip'
+import {
+  chartScale,
+  formatDuration,
+  formatLongDay,
+  formatShortDay,
+  nightDescription,
+  nightLabel,
+} from './content'
 
 /**
  * Treatment time per night, in hours, against the prescribed time (owner: Dylan).
  * One series, so no legend box: the title names it, and the key names the two colors.
- * Full nights are the brand color, nights that ended early are amber with "Early"
- * under them, and a skipped night keeps its slot with "Skipped". A screen reader
- * hears one sentence per night instead of the drawing.
+ * Full nights are solid forest, nights that ended early are an outlined sage bar
+ * with "Early" under them (never amber: this is her own data, not a risk level), and a skipped night keeps its slot with "Skipped". A screen reader
+ * hears one sentence per night instead of the drawing. Tapping a night, pointing
+ * at it or using the arrow keys shows its time in a tooltip.
  */
 export function NightsChart({ nights }: { nights: Treatment[] }) {
   const { max, ticks, target } = chartScale(nights)
   const at = (minutes: number) => `${(minutes / max) * 100}%`
+  const [active, setActive] = useState<number | null>(null)
+
+  const tooltip = (i: number) => {
+    const night = nights[i]
+    if (!night) return null
+    return (
+      <ChartTooltip
+        title={formatLongDay(night.date)}
+        rows={[
+          {
+            label: TOOLTIP_STATUS[night.status],
+            value:
+              night.status === 'skipped'
+                ? 'No treatment'
+                : `${formatDuration(night.actualMinutes)} of ${formatDuration(night.plannedMinutes)}`,
+            swatch: <SeriesSwatch status={night.status} />,
+          },
+        ]}
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -22,9 +53,9 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
         ))}
       </ol>
 
-      <div aria-hidden="true" className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2">
+      <div className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2">
         {/* Y axis and plot share one height, so ticks and gridlines line up. */}
-        <div className="relative h-44">
+        <div aria-hidden="true" className="relative h-44">
           {ticks.map((t) => (
             <span
               key={t}
@@ -35,7 +66,18 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
             </span>
           ))}
         </div>
-        <div className="relative h-44">
+        <ChartPlot
+          className="h-44"
+          count={nights.length}
+          active={active}
+          onActive={setActive}
+          label="Hours of treatment each night"
+          describe={(i) => {
+            const night = nights[i]
+            return night ? nightDescription(night) : ''
+          }}
+          tooltip={tooltip}
+        >
           {ticks.map((t) => (
             <div
               key={t}
@@ -53,14 +95,14 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
               <Column key={night.id} night={night} height={at(night.actualMinutes)} />
             ))}
           </ol>
-        </div>
+        </ChartPlot>
 
         <span />
-        <ol className="grid grid-cols-7 pt-2">
+        <ol aria-hidden="true" className="grid grid-cols-7 pt-2">
           {nights.map((night) => (
             <li key={night.id} className="flex min-w-0 flex-col items-center gap-0.5 text-center">
               <span className="text-sm text-muted-foreground">{formatShortDay(night.date)}</span>
-              <span className="min-h-5 text-sm font-medium break-words text-risk-medium">
+              <span className="min-h-5 text-sm font-medium break-words text-muted-foreground">
                 {nightLabel(night)}
               </span>
             </li>
@@ -71,6 +113,12 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
   )
 }
 
+const TOOLTIP_STATUS: Record<Treatment['status'], string> = {
+  complete: 'Full treatment',
+  short: 'Ended early',
+  skipped: 'Skipped',
+}
+
 function Column({ night, height }: { night: Treatment; height: string }) {
   const full = night.status === 'complete'
   const skipped = night.status === 'skipped'
@@ -78,19 +126,19 @@ function Column({ night, height }: { night: Treatment; height: string }) {
     <li className="relative flex min-w-0 flex-col items-center justify-end">
       {/* Only nights that fell short carry a value: full nights sit on the line. */}
       {!full && !skipped && (
-        <span className="mb-1 flex flex-col items-center text-sm leading-tight font-medium text-foreground tabular-nums">
-          {formatDuration(night.actualMinutes)
-            .split(' ')
-            .map((part) => (
-              <span key={part}>{part}</span>
-            ))}
+        // One line at meta size: stacked, the two parts reached the prescribed-time line.
+        <span className="mb-1 text-meta font-medium whitespace-nowrap text-foreground tabular-nums">
+          {formatDuration(night.actualMinutes)}
         </span>
       )}
       {skipped ? (
         <span className="h-1 w-3 rounded-full bg-input" />
       ) : (
         <span
-          className={cn('w-full max-w-6 rounded-t-[4px]', full ? 'bg-primary' : 'bg-risk-medium')}
+          className={cn(
+            'w-full max-w-6 rounded-t-[4px]',
+            full ? 'bg-chart-series' : 'border-2 border-b-0 border-chart-series bg-chart-range',
+          )}
           style={{ height }}
         />
       )}
@@ -102,11 +150,11 @@ function ChartKey({ targetMinutes }: { targetMinutes: number }) {
   return (
     <ul aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
       <li className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-[2px] bg-primary" />
+        <span className="size-2.5 rounded-[2px] bg-chart-series" />
         Full time
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-[2px] bg-risk-medium" />
+        <span className="size-2.5 rounded-[2px] border-2 border-chart-series bg-chart-range" />
         Ended early
       </li>
       <li className="flex items-center gap-1.5">

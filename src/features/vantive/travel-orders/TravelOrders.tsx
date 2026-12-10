@@ -150,18 +150,22 @@ export function TravelOrders({
                   title={content.toCheck}
                   orders={toCheck}
                   selected={selected}
+                  explicit={selectedId !== undefined}
                   kind={kind}
+                  emptyText={content.toCheckEmpty}
                 />
                 <QueueGroup
                   title={content.sent}
                   orders={onTheWay}
                   selected={selected}
+                  explicit={selectedId !== undefined}
                   kind={kind}
                 />
                 <QueueGroup
                   title={content.delivered}
                   orders={delivered}
                   selected={selected}
+                  explicit={selectedId !== undefined}
                   kind={kind}
                 />
               </>
@@ -227,20 +231,30 @@ function QueueGroup({
   title,
   orders,
   selected,
+  explicit,
   kind,
+  emptyText,
 }: {
   title: string
   orders: ConsoleOrder[]
   selected: ConsoleOrder | undefined
+  /** True when the URL names the order. Otherwise the first order is only shown beside the
+   * queue from 1024px, so the row is marked selected only there, and never announced. */
+  explicit: boolean
   kind?: Kind
+  /** Shown instead of hiding the group when it is empty, for groups that hold the work. */
+  emptyText?: string
 }) {
-  if (orders.length === 0) return null
+  if (orders.length === 0 && !emptyText) return null
   return (
     <section aria-label={title} className="flex flex-col gap-1">
       <h2 className="px-3 pt-3 pb-1 text-sm font-semibold text-foreground">
         {title}{' '}
         <span className="font-normal text-muted-foreground tabular-nums">{orders.length}</span>
       </h2>
+      {orders.length === 0 && (
+        <p className="px-3 pb-3 text-sm text-muted-foreground">{emptyText}</p>
+      )}
       <ul className="flex flex-col gap-1">
         {orders.map((o) => {
           const isSelected = o.orderId === selected?.orderId
@@ -250,12 +264,14 @@ function QueueGroup({
               <Link
                 to="/vantive/travel-orders"
                 search={kind ? { order: o.orderId, kind } : { order: o.orderId }}
-                aria-current={isSelected ? 'true' : undefined}
+                aria-current={isSelected && explicit ? 'true' : undefined}
                 className={cn(
                   'flex min-h-11 flex-wrap justify-between gap-x-4 gap-y-1 rounded-lg border-2 px-3 py-3 transition-[background-color,border-color] duration-160 ease-brand outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                  isSelected
+                  isSelected && explicit
                     ? 'border-primary bg-selected text-selected-foreground'
-                    : 'border-transparent hover:bg-accent',
+                    : isSelected
+                      ? 'border-transparent hover:bg-accent lg:border-primary lg:bg-selected lg:text-selected-foreground'
+                      : 'border-transparent hover:bg-accent',
                 )}
               >
                 <span className="flex min-w-0 flex-col gap-1">
@@ -371,7 +387,7 @@ function OrderPanel({
         )}
         <p className="text-meta text-muted-foreground">
           {order.kind === 'travel' ? 'Sent from' : 'Placed in'} MyPD (simulated) on{' '}
-          {formatDay(order.receivedOn)}. Order ID {order.orderId}.
+          {formatDay(order.receivedOn)}.
         </p>
       </div>
 

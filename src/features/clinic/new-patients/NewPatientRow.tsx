@@ -17,9 +17,12 @@ export function NewPatientItem({ row }: { row: Row }) {
       <div className="min-w-0">
         <h3 className="text-card-title font-semibold break-words">{row.name}</h3>
         <p className="mt-1 text-sm tabular-nums">{dayText(row.day)}</p>
-        <div aria-hidden="true" className="mt-1.5 h-1.5 w-full max-w-48 rounded-full bg-secondary">
+        <div
+          aria-hidden="true"
+          className="mt-1.5 h-1.5 w-full max-w-48 rounded-[2px] bg-chart-range"
+        >
           <div
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-[2px] bg-chart-series"
             style={{ width: `${Math.min(100, Math.max(2, (row.day / 90) * 100))}%` }}
           />
         </div>

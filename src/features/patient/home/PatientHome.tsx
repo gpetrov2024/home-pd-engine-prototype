@@ -13,6 +13,7 @@ import type { Patient, SupplyForecast, Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { VantiveChevrons } from '@/ui/brand'
 import { buttonVariants } from '@/ui/button'
+import { Disclosure } from '@/ui/motion'
 import { ErrorState, LoadingState } from '@/ui/states'
 import { useMyPDAccount } from '../shared/account'
 import { MyPDPage } from '../shared/MyPDPage'
@@ -105,6 +106,8 @@ function HomeContent({
             nights={data.nights}
             newPatient={newPatient}
             isCarePartner={isCarePartner}
+            patientFirstName={firstName(patient.name)}
+            careTeamPhone={data.careTeamPhone}
             className="order-1"
           />
           <NightsCard
@@ -115,11 +118,13 @@ function HomeContent({
           />
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
-          <div className="order-2 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-1">
+          {/* One column on a phone: two tiles at 390px squeezed every line to three words. */}
+          <div className="order-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <SuppliesCard supply={data.supply} today={today} />
             <CareTeamCard data={data} isCarePartner={isCarePartner} />
           </div>
-          <TripLink isCarePartner={isCarePartner} className="order-4" />
+          {/* The trip request is the patient's own, so a care partner doesn't get the row. */}
+          {!isCarePartner && <TripLink className="order-4" />}
         </div>
       </div>
       <p className="text-meta text-muted-foreground">
@@ -146,8 +151,9 @@ function Greeting({
   isCarePartner: boolean
 }) {
   return (
-    <div className="relative flex flex-col gap-1.5 px-1 pt-10 pb-2">
-      <VantiveChevrons className="absolute top-3.5 right-1 h-3.5 w-[38.5px] text-primary opacity-40" />
+    <div className="relative flex flex-col gap-1.5 px-1 pt-4 pb-2">
+      {/* Sits on the greeting's first line instead of above it, so it no longer pushes it down. */}
+      <VantiveChevrons className="absolute top-7 right-1 h-3.5 w-[38.5px] text-primary opacity-40" />
       <h1 className="pr-12 text-display font-semibold break-words text-balance text-foreground">
         {isCarePartner ? 'Good morning' : `Good morning, ${firstName(patient.name)}`}
       </h1>
@@ -168,11 +174,15 @@ function TodayCard({
   nights,
   newPatient,
   isCarePartner,
+  patientFirstName,
+  careTeamPhone,
   className,
 }: {
   nights: Treatment[]
   newPatient: boolean
   isCarePartner: boolean
+  patientFirstName: string
+  careTeamPhone: string
   className?: string
 }) {
   if (nights.length === 0) {
@@ -187,10 +197,9 @@ function TodayCard({
     )
   }
 
-  const summary = nightsSummary(nights, newPatient, isCarePartner)
+  const summary = nightsSummary(nights, newPatient, isCarePartner ? patientFirstName : undefined)
   const attention = summary.missed > 0
   const StatusIcon = attention ? CircleAlert : CircleCheck
-  const showCheckIn = attention && !isCarePartner
 
   return (
     <section
@@ -223,30 +232,41 @@ function TodayCard({
       </div>
       {summary.body && <p className="max-w-[65ch] text-base text-foreground">{summary.body}</p>}
 
-      {showCheckIn && (
+      {attention && !isCarePartner && (
         <div className="flex flex-col gap-3">
           <Link
-            to="/patient/$screen"
-            params={{ screen: 'check-in' }}
+            to="/patient/messages"
             className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'w-full')}
           >
-            Start your check-in
+            Message your nurse
             <VantiveChevrons />
           </Link>
-          <p className="text-base text-muted-foreground">
-            3 short questions about your nights. Your nurse sees your answers.
-          </p>
-          <Link
-            to="/patient/messages"
-            className={cn(
-              'flex min-h-11 items-center gap-2 self-start rounded-lg',
-              LINK_TEXT,
-              FOCUS,
-            )}
+          {/* Progressive disclosure: the main line and the button first, the how-to on request. */}
+          <Disclosure
+            summary={<span className="text-base">Can’t take a call?</span>}
+            triggerClassName="text-foreground"
           >
-            <MessageCircle {...ICON} className="size-4" />
-            Can’t take a call? Message your nurse
-          </Link>
+            <p className="measure text-base text-muted-foreground">
+              Tell your nurse how your nights are going in a message. They write back here, so you
+              don’t need to pick up the phone.
+            </p>
+          </Disclosure>
+        </div>
+      )}
+
+      {attention && isCarePartner && (
+        <div className="flex flex-col gap-3">
+          <p className="max-w-[65ch] text-base text-foreground">
+            You can help by asking {patientFirstName} how the nights are going. If you’re worried,
+            call the care team.
+          </p>
+          <a
+            href={`tel:${careTeamPhone.replace(/\D/g, '')}`}
+            className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full')}
+          >
+            <Phone {...ICON} className="size-5" />
+            Call the care team
+          </a>
         </div>
       )}
     </section>
@@ -395,13 +415,10 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
   )
 }
 
-function TripLink({ isCarePartner, className }: { isCarePartner: boolean; className?: string }) {
+function TripLink({ className }: { className?: string }) {
   return (
     <Link
-      // The trip request is the patient's own. A care partner sees the "coming later" page.
-      {...(isCarePartner
-        ? { to: '/patient/$screen' as const, params: { screen: 'trip' } }
-        : { to: '/patient/trip' as const })}
+      to="/patient/trip"
       className={cn(
         'flex min-h-[72px] items-center gap-3.5 rounded-2xl bg-card py-[18px] pr-4 pl-5',
         FOCUS,
@@ -423,7 +440,7 @@ function HomeSkeleton() {
   return (
     <LoadingState>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 px-1 pt-10 pb-2">
+        <div className="flex flex-col gap-2 px-1 pt-4 pb-2">
           <div className="h-9 w-3/4 rounded-lg bg-card" />
           <div className="h-5 w-1/2 rounded-lg bg-card" />
         </div>
@@ -434,7 +451,7 @@ function HomeSkeleton() {
             </div>
             <div className="h-80 rounded-2xl bg-card" />
           </div>
-          <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-1">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <div className="h-44 rounded-2xl bg-card" />
             <div className="h-44 rounded-2xl bg-card" />
           </div>
