@@ -1,44 +1,32 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
+import { formatDate, tr, type Language } from '@/app/language'
 import type { IsoDate, SupplyForecast, Treatment } from '@/contracts/domain'
 
 /**
  * MyPD home text (owner: Dylan). Plain language for patients, about a 6th to
  * 8th grade level, with no blame. Pure functions so they can be tested.
+ *
+ * Every function takes the reader's language last and defaults to English. Spanish
+ * gets a whole sentence per case, never English fragments glued together, and
+ * uses "usted".
  */
 
 /** Days on PD before a patient stops being "new" (same as the engine). */
 const NEW_PATIENT_DAYS = 90
 
-// Dates are calendar days, so format them at midday UTC to avoid time zone slips.
-const at = (date: IsoDate) => new Date(`${date}T12:00:00Z`)
-const longDate = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-})
-const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' })
-const longDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' })
-
-const shortDate = new Intl.DateTimeFormat('en-US', {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-})
-const monthDay = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-})
-
-export const formatLongDate = (date: IsoDate) => longDate.format(at(date))
+/** "Saturday, March 21" or "Sábado, 21 de marzo" */
+export const formatLongDate = (date: IsoDate, lang: Language = 'en') =>
+  formatDate(lang, date, { weekday: 'long', month: 'long', day: 'numeric' })
 /** "Sat, Mar 21" */
-export const formatShortDate = (date: IsoDate) => shortDate.format(at(date))
+export const formatShortDate = (date: IsoDate, lang: Language = 'en') =>
+  formatDate(lang, date, { weekday: 'short', month: 'short', day: 'numeric' })
 /** "Mar 21" */
-export const formatMonthDay = (date: IsoDate) => monthDay.format(at(date))
-export const formatShortDay = (date: IsoDate) => shortDay.format(at(date))
-export const formatLongDay = (date: IsoDate) => longDay.format(at(date))
+export const formatMonthDay = (date: IsoDate, lang: Language = 'en') =>
+  formatDate(lang, date, { month: 'short', day: 'numeric' })
+export const formatShortDay = (date: IsoDate, lang: Language = 'en') =>
+  formatDate(lang, date, { weekday: 'short' })
+export const formatLongDay = (date: IsoDate, lang: Language = 'en') =>
+  formatDate(lang, date, { weekday: 'long' })
 
 /** "Maria G." becomes "Maria". */
 export const firstName = (name: string) => name.split(' ')[0] ?? name
@@ -46,28 +34,40 @@ export const firstName = (name: string) => name.split(' ')[0] ?? name
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** "Week 3 at home", "14 months at home", "2 years at home". */
-export function timeAtHome(pdStartDate: IsoDate, today: IsoDate): string {
+export function timeAtHome(pdStartDate: IsoDate, today: IsoDate, lang: Language = 'en'): string {
   const days = Math.max(0, differenceInCalendarDays(parseISO(today), parseISO(pdStartDate)))
-  if (days < NEW_PATIENT_DAYS) return `Week ${Math.floor(days / 7) + 1} at home`
+  if (days < NEW_PATIENT_DAYS) {
+    const week = Math.floor(days / 7) + 1
+    return tr(lang, `Week ${week} at home`, `Semana ${week} en casa`)
+  }
   const months = Math.round(days / 30.44)
-  if (months < 24) return `${plural(months, 'month')} at home`
-  return `${plural(Math.floor(months / 12), 'year')} at home`
+  if (months < 24) {
+    return tr(
+      lang,
+      `${plural(months, 'month')} at home`,
+      `${plural(months, 'mes', 'meses')} en casa`,
+    )
+  }
+  const years = Math.floor(months / 12)
+  return tr(lang, `${plural(years, 'year')} at home`, `${plural(years, 'año')} en casa`)
 }
 
 export const isNewPatient = (pdStartDate: IsoDate, today: IsoDate) =>
   differenceInCalendarDays(parseISO(today), parseISO(pdStartDate)) < NEW_PATIENT_DAYS
 
 /** Label under a night's bar, if it wasn't a full treatment. */
-export function nightLabel(night: Treatment): string | null {
-  if (night.status === 'short') return 'Early'
-  if (night.status === 'skipped') return 'Skipped'
+export function nightLabel(night: Treatment, lang: Language = 'en'): string | null {
+  if (night.status === 'short') return tr(lang, 'Early', 'Antes')
+  if (night.status === 'skipped') return tr(lang, 'Skipped', 'Omitido')
   return null
 }
 
-function hoursAndMinutes(minutes: number): string {
+function hoursAndMinutes(minutes: number, lang: Language): string {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  return m === 0 ? plural(h, 'hour') : `${plural(h, 'hour')} ${plural(m, 'minute')}`
+  const hours = tr(lang, plural(h, 'hour'), plural(h, 'hora'))
+  if (m === 0) return hours
+  return tr(lang, `${hours} ${plural(m, 'minute')}`, `${hours} y ${plural(m, 'minuto')}`)
 }
 
 /** "9h", "6h 20m", "45m": short enough to sit on a chart. */
@@ -76,6 +76,14 @@ export function formatDuration(minutes: number): string {
   const m = Math.round(minutes % 60)
   if (h === 0) return `${m}m`
   return m === 0 ? `${h}h` : `${h}h ${m}m`
+}
+
+/** "6h20", "9h", "45m": the bar label when a column is too narrow for "6h 20m". */
+export function formatDurationCompact(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = Math.round(minutes % 60)
+  if (h === 0) return `${m}m`
+  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`
 }
 
 const TICK_MINUTES = 180
@@ -102,13 +110,15 @@ export function chartScale(nights: Treatment[]): ChartScale {
 }
 
 /** What a screen reader hears for one night. */
-export function nightDescription(night: Treatment): string {
-  const day = formatLongDay(night.date)
-  if (night.status === 'skipped') return `${day}: skipped`
-  const length = `${hoursAndMinutes(night.actualMinutes)} of ${hoursAndMinutes(night.plannedMinutes)}`
+export function nightDescription(night: Treatment, lang: Language = 'en'): string {
+  const day = formatLongDay(night.date, lang)
+  if (night.status === 'skipped') return tr(lang, `${day}: skipped`, `${day}: no se hizo`)
+  const done = hoursAndMinutes(night.actualMinutes, lang)
+  const planned = hoursAndMinutes(night.plannedMinutes, lang)
+  const length = tr(lang, `${done} of ${planned}`, `${done} de ${planned}`)
   return night.status === 'short'
-    ? `${day}: ended early, ${length}`
-    : `${day}: full treatment, ${length}`
+    ? tr(lang, `${day}: ended early, ${length}`, `${day}: terminó antes de tiempo, ${length}`)
+    : tr(lang, `${day}: full treatment, ${length}`, `${day}: tratamiento completo, ${length}`)
 }
 
 export interface NightsSummary {
@@ -132,7 +142,9 @@ export function nightsSummary(
   newPatient: boolean,
   /** The patient's first name, when a care partner is reading. */
   carePartnerOf?: string,
+  lang: Language = 'en',
 ): NightsSummary {
+  if (lang === 'es') return nightsSummaryEs(nights, newPatient, carePartnerOf)
   const forCarePartner = carePartnerOf !== undefined
   const your = forCarePartner ? `${carePartnerOf}’s` : 'your'
   const Your = forCarePartner ? `${carePartnerOf}’s` : 'Your'
@@ -173,6 +185,62 @@ export function nightsSummary(
   return { missed, text: `${what} ${why} ${next}`, headline: what, body: `${why} ${next}` }
 }
 
+/** The same summary in Spanish, one whole sentence per case. */
+function nightsSummaryEs(
+  nights: Treatment[],
+  newPatient: boolean,
+  carePartnerOf?: string,
+): NightsSummary {
+  const cp = carePartnerOf
+  const early = nights.filter((n) => n.status === 'short').length
+  const skipped = nights.filter((n) => n.status === 'skipped').length
+  const missed = early + skipped
+  const total = nights.length
+
+  if (missed === 0) {
+    const text =
+      total === 1
+        ? cp
+          ? `El tratamiento de ${cp} duró el tiempo completo.`
+          : 'Su tratamiento duró el tiempo completo.'
+        : cp
+          ? `Los ${total} tratamientos de ${cp} duraron el tiempo completo.`
+          : `Sus ${total} tratamientos duraron el tiempo completo.`
+    return { missed, text, headline: text, body: '' }
+  }
+
+  const lastRun = [...nights].reverse().findIndex((n) => n.status !== 'short')
+  const recentEarly = lastRun === -1 ? total : lastRun
+  const ofLast = cp
+    ? `de los últimos ${total} tratamientos de ${cp}`
+    : `de sus últimos ${total} tratamientos`
+  const endedEarly = (n: number) =>
+    n === 1 ? 'terminó antes de tiempo' : 'terminaron antes de tiempo'
+  const didntHappen = (n: number) => (n === 1 ? 'no se hizo' : 'no se hicieron')
+  let what: string
+  if (skipped === 0 && recentEarly === early && early > 1) {
+    what = cp
+      ? `Los últimos ${early} tratamientos de ${cp} terminaron antes de tiempo.`
+      : `Sus últimos ${early} tratamientos terminaron antes de tiempo.`
+  } else if (skipped === 0) {
+    what = `${early} ${ofLast} ${endedEarly(early)}.`
+  } else if (early === 0) {
+    what = `${skipped} ${ofLast} ${didntHappen(skipped)}.`
+  } else {
+    what = `${early} ${ofLast} ${endedEarly(early)}, y ${skipped} ${didntHappen(skipped)}.`
+  }
+
+  const why = !newPatient
+    ? 'Eso puede pasar cuando la vida se complica.'
+    : cp
+      ? 'Eso puede pasar en las primeras semanas en casa.'
+      : 'Eso puede pasar mientras se acostumbra.'
+  const next = cp
+    ? `Es posible que el equipo de enfermería de ${cp} llame para ver cómo va todo.`
+    : 'Es posible que su equipo de enfermería le llame para ver cómo va todo.'
+  return { missed, text: `${what} ${why} ${next}`, headline: what, body: `${why} ${next}` }
+}
+
 export interface SupplySummary {
   headline: string
   status: 'ok' | 'reorder'
@@ -182,21 +250,36 @@ export interface SupplySummary {
   delivery: string
 }
 
-const CYCLER_NOTE =
-  'We estimate what’s left from your cycler (the machine that does your dialysis at night).'
-
-export function supplySummary(supply: SupplyForecast): SupplySummary {
+export function supplySummary(supply: SupplyForecast, lang: Language = 'en'): SupplySummary {
   const { daysLeft } = supply
-  const headline = daysLeft === 0 ? 'You may be out' : `About ${plural(daysLeft, 'day')} left`
+  const headline =
+    daysLeft === 0
+      ? tr(lang, 'You may be out', 'Puede que ya no le queden suministros')
+      : tr(
+          lang,
+          `About ${plural(daysLeft, 'day')} left`,
+          daysLeft === 1 ? 'Queda 1 día, más o menos' : `Quedan unos ${daysLeft} días`,
+        )
   const needsReorder = supply.reorderSuggested && !supply.nextDeliveryOn
   const delivery = supply.nextDeliveryOn
-    ? `Next delivery ${formatLongDate(supply.nextDeliveryOn)}.`
-    : 'No delivery is booked yet.'
+    ? tr(
+        lang,
+        `Next delivery ${formatLongDate(supply.nextDeliveryOn)}.`,
+        `Próxima entrega: ${formatLongDate(supply.nextDeliveryOn, lang).toLowerCase()}.`,
+      )
+    : tr(lang, 'No delivery is booked yet.', 'Todavía no hay una entrega programada.')
+  const cyclerNote = tr(
+    lang,
+    'We estimate what’s left from your cycler (the machine that does your dialysis at night).',
+    'Calculamos lo que le queda a partir de su cicladora (la máquina que hace su diálisis por la noche).',
+  )
   return {
     headline,
     status: needsReorder ? 'reorder' : 'ok',
-    statusLabel: needsReorder ? 'Time to reorder' : 'On track',
-    detail: `${delivery} ${CYCLER_NOTE}`,
+    statusLabel: needsReorder
+      ? tr(lang, 'Time to reorder', 'Es hora de pedir más')
+      : tr(lang, 'On track', 'Todo en orden'),
+    detail: `${delivery} ${cyclerNote}`,
     delivery,
   }
 }
@@ -230,9 +313,33 @@ export function supplyRunway(supply: SupplyForecast, today: IsoDate): SupplyRunw
   }
 }
 
+/** The seeded relationships in Spanish. Anything else is shown as typed. */
+const RELATIONSHIP_ES: Record<string, string> = {
+  daughter: 'hija',
+  son: 'hijo',
+  wife: 'esposa',
+  husband: 'esposo',
+  partner: 'pareja',
+  brother: 'hermano',
+  sister: 'hermana',
+  friend: 'amigo o amiga',
+  roommate: 'compañero de casa',
+  mother: 'madre',
+  father: 'padre',
+}
+
+/** "daughter", or "hija" in Spanish: lower case, for the middle of a sentence. */
+export function relationshipWord(relationship: string, lang: Language = 'en'): string {
+  const word = relationship.trim().toLowerCase()
+  return lang === 'es' ? (RELATIONSHIP_ES[word] ?? word) : word
+}
+
 /** "J. Burnham", or "Your wife" when the care partner has no name of their own. */
-export function carePartnerLabel(carePartner: { name: string; relationship: string }): string {
-  return carePartner.name === carePartner.relationship
-    ? `Your ${carePartner.relationship.toLowerCase()}`
-    : carePartner.name
+export function carePartnerLabel(
+  carePartner: { name: string; relationship: string },
+  lang: Language = 'en',
+): string {
+  if (carePartner.name !== carePartner.relationship) return carePartner.name
+  const word = relationshipWord(carePartner.relationship, lang)
+  return tr(lang, `Your ${word}`, `Su ${word}`)
 }

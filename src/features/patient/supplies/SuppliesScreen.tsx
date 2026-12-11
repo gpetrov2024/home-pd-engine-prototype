@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleAlert, CircleCheck, Truck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useLanguage, useT } from '@/app/language'
 import type { DeliveryWindow, Order, SupplyForecast } from '@/contracts/domain'
 import { emit } from '@/engine/events'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,7 @@ export function SuppliesScreen({ preview }: { preview?: SuppliesPreview }) {
   const { patientId, isCarePartner, today } = useMyPDAccount()
   const queryClient = useQueryClient()
   const [placed, setPlaced] = useState<Order | null>(null)
+  const t = useT()
 
   const query = useQuery({
     queryKey: ['mypd-supplies', patientId, today, preview],
@@ -58,10 +60,18 @@ export function SuppliesScreen({ preview }: { preview?: SuppliesPreview }) {
     <MyPDPage current="supplies" accountName={accountName} isCarePartner={isCarePartner}>
       <div className="flex flex-col gap-1.5 px-1 pt-6 pb-2">
         <h1 className="text-title font-semibold text-balance break-words text-foreground">
-          {isCarePartner && data ? `${firstName(data.patientName)}’s supplies` : 'Supplies'}
+          {isCarePartner && data
+            ? t(
+                `${firstName(data.patientName)}’s supplies`,
+                `Suministros de ${firstName(data.patientName)}`,
+              )
+            : t('Supplies', 'Suministros')}
         </h1>
         <p className="max-w-[65ch] text-base text-muted-foreground">
-          We estimate what’s left from the cycler, so no one needs to count boxes.
+          {t(
+            'We estimate what’s left from the cycler, so no one needs to count boxes.',
+            'Calculamos lo que queda a partir de la cicladora, así nadie tiene que contar cajas.',
+          )}
         </p>
       </div>
 
@@ -73,13 +83,26 @@ export function SuppliesScreen({ preview }: { preview?: SuppliesPreview }) {
           </div>
         </LoadingState>
       ) : query.isError || patientId === null || !data ? (
-        <ErrorState title="We couldn’t load your supplies" onRetry={() => void query.refetch()}>
-          Nothing was ordered or changed. Try again, or call your care team at (555) 010-0100 if
-          you’re running low.
+        <ErrorState
+          title={t('We couldn’t load your supplies', 'No pudimos cargar sus suministros')}
+          onRetry={() => void query.refetch()}
+        >
+          {t(
+            'Nothing was ordered or changed. Try again, or call your care team at (555) 010-0100 if you’re running low.',
+            'No se pidió ni cambió nada. Inténtelo de nuevo o, si le quedan pocos, llame a su equipo de atención al (555) 010-0100.',
+          )}
         </ErrorState>
       ) : !data.supply ? (
-        <EmptyState title="Your supply estimate will show here soon">
-          It appears after your first delivery and a few nights of treatment.
+        <EmptyState
+          title={t(
+            'Your supply estimate will show here soon',
+            'El cálculo de sus suministros aparecerá aquí pronto',
+          )}
+        >
+          {t(
+            'It appears after your first delivery and a few nights of treatment.',
+            'Aparece después de su primera entrega y unas cuantas noches de tratamiento.',
+          )}
         </EmptyState>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -104,7 +127,9 @@ export function SuppliesScreen({ preview }: { preview?: SuppliesPreview }) {
 }
 
 function OnHandCard({ supply, today }: { supply: SupplyForecast; today: string }) {
-  const s = supplySummary(supply)
+  const t = useT()
+  const lang = useLanguage()
+  const s = supplySummary(supply, lang)
   const ok = s.status === 'ok'
   const StatusIcon = ok ? CircleCheck : CircleAlert
   return (
@@ -113,7 +138,7 @@ function OnHandCard({ supply, today }: { supply: SupplyForecast; today: string }
       className={cn(CARD, 'flex min-w-0 flex-col gap-1 p-6')}
     >
       <h2 id="on-hand-title" className="text-base text-muted-foreground">
-        At home now
+        {t('At home now', 'En casa ahora')}
       </h2>
       <p className="text-display font-semibold text-foreground tabular-nums">{s.headline}</p>
       <p
@@ -135,9 +160,11 @@ function OnHandCard({ supply, today }: { supply: SupplyForecast; today: string }
             className="flex flex-col gap-0.5 border-b border-border py-3 last:border-b-0"
           >
             <span className="text-base font-medium text-foreground first-letter:uppercase">
-              {itemName(item.name)}
+              {itemName(item.name, lang)}
             </span>
-            <span className="text-base text-muted-foreground tabular-nums">{levelLine(item)}</span>
+            <span className="text-base text-muted-foreground tabular-nums">
+              {levelLine(item, lang)}
+            </span>
           </li>
         ))}
       </ul>
@@ -158,6 +185,8 @@ function ReorderCard({
   pending: boolean
   failed: boolean
 }) {
+  const t = useT()
+  const lang = useLanguage()
   // No time is picked for her: one press must never order supplies by accident.
   const [chosen, setChosen] = useState<DeliveryWindow | undefined>(undefined)
   const due = supply.reorderSuggested && !supply.nextDeliveryOn
@@ -171,13 +200,16 @@ function ReorderCard({
         className={cn(CARD, 'flex min-w-0 flex-col items-start gap-3 p-6')}
       >
         <h2 id="reorder-title" className="text-card-title font-semibold text-foreground">
-          Your next delivery is booked
+          {t('Your next delivery is booked', 'Su próxima entrega está programada')}
         </h2>
         <p className="max-w-[65ch] text-base text-foreground">
-          It arrives {formatShortDate(supply.nextDeliveryOn)}. You don’t need to do anything.
+          {t(
+            `It arrives ${formatShortDate(supply.nextDeliveryOn)}. You don’t need to do anything.`,
+            `Llega el ${formatShortDate(supply.nextDeliveryOn, lang).toLowerCase()}. No necesita hacer nada.`,
+          )}
         </p>
         <Button variant="secondary" size="lg" onClick={() => setOpen(true)}>
-          Need supplies sooner?
+          {t('Need supplies sooner?', '¿Necesita suministros antes?')}
         </Button>
       </section>
     )
@@ -190,26 +222,36 @@ function ReorderCard({
     >
       <div className="flex flex-col gap-1">
         <h2 id="reorder-title" className="text-card-title font-semibold text-foreground">
-          {due ? 'Time to reorder' : 'Order extra supplies'}
+          {due
+            ? t('Time to reorder', 'Es hora de pedir más')
+            : t('Order extra supplies', 'Pedir suministros extra')}
         </h2>
         <p className="max-w-[65ch] text-base text-muted-foreground">
           {due
-            ? 'Suggested order, sized from your prescription. Check it, pick a delivery time and send it.'
-            : 'This is an extra order on top of your booked delivery. Suggested amounts are sized from your prescription. Check them before you send.'}
+            ? t(
+                'Suggested order, sized from your prescription. Check it, pick a delivery time and send it.',
+                'Pedido sugerido, calculado según su receta. Revíselo, elija una hora de entrega y envíelo.',
+              )
+            : t(
+                'This is an extra order on top of your booked delivery. Suggested amounts are sized from your prescription. Check them before you send.',
+                'Este es un pedido extra, además de su entrega programada. Las cantidades sugeridas se calculan según su receta. Revíselas antes de enviarlo.',
+              )}
         </p>
       </div>
 
       <ul className="flex flex-col gap-1 text-base text-foreground tabular-nums">
         {data.suggested.map((line) => (
-          <li key={line.sku}>{orderLine(line)}</li>
+          <li key={line.sku}>{orderLine(line, lang)}</li>
         ))}
       </ul>
 
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="pb-3 text-base font-medium text-foreground">Pick a delivery time</legend>
+        <legend className="pb-3 text-base font-medium text-foreground">
+          {t('Pick a delivery time', 'Elija una hora de entrega')}
+        </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {data.windows.map((w) => {
-            const { day, slot } = windowOption(w)
+            const { day, slot } = windowOption(w, lang)
             const id = `window-${windowKey(w)}`
             const on = chosen !== undefined && windowKey(chosen) === windowKey(w)
             return (
@@ -238,12 +280,18 @@ function ReorderCard({
       </fieldset>
 
       <p className="text-base break-words text-muted-foreground">
-        Delivered to {addressLine(data.deliverTo)}.
+        {t(
+          `Delivered to ${addressLine(data.deliverTo)}.`,
+          `Se entrega en ${addressLine(data.deliverTo)}.`,
+        )}
       </p>
 
       {failed && (
         <p role="alert" className="text-base font-medium text-risk-high">
-          We couldn’t send your order, so nothing was ordered. Please try again.
+          {t(
+            'We couldn’t send your order, so nothing was ordered. Please try again.',
+            'No pudimos enviar su pedido, así que no se pidió nada. Inténtelo de nuevo.',
+          )}
         </p>
       )}
 
@@ -253,11 +301,16 @@ function ReorderCard({
         disabled={pending || chosen === undefined}
         onClick={() => chosen && onConfirm(chosen)}
       >
-        {pending ? 'Sending…' : due ? 'Send order' : 'Send extra order'}
+        {pending
+          ? t('Sending…', 'Enviando…')
+          : due
+            ? t('Send order', 'Enviar pedido')
+            : t('Send extra order', 'Enviar pedido extra')}
         {!pending && <VantiveChevrons />}
       </Button>
       <div className="-mt-2 flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
-        Goes to the Vantive supply team. <SimulatedTag>Simulated</SimulatedTag>
+        {t('Goes to the Vantive supply team.', 'Va al equipo de suministros de Vantive.')}{' '}
+        <SimulatedTag>{t('Simulated', 'Simulado')}</SimulatedTag>
       </div>
     </section>
   )
@@ -266,6 +319,8 @@ function ReorderCard({
 /** The calm ending after confirming. Focus moves here so a screen reader hears it. */
 function OrderSent({ order }: { order: Order }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  const t = useT()
+  const lang = useLanguage()
   useEffect(() => heading.current?.focus(), [])
   return (
     <section
@@ -279,14 +334,20 @@ function OrderSent({ order }: { order: Order }) {
         tabIndex={-1}
         className="text-section font-semibold text-foreground outline-none"
       >
-        Order sent. Arrives {windowLong(order.deliveryWindow)}.
+        {t(
+          `Order sent. Arrives ${windowLong(order.deliveryWindow)}.`,
+          `Pedido enviado. Llega el ${windowLong(order.deliveryWindow, lang).toLowerCase()}.`,
+        )}
       </h2>
       <p className="max-w-[65ch] text-base break-words text-muted-foreground">
-        It goes to {addressLine(order.deliverTo)}. We’ll let you know if anything changes.
+        {t(
+          `It goes to ${addressLine(order.deliverTo)}. We’ll let you know if anything changes.`,
+          `Va a ${addressLine(order.deliverTo)}. Le avisaremos si algo cambia.`,
+        )}
       </p>
       <ul className="flex flex-col gap-1 text-base text-foreground tabular-nums">
         {order.lines.map((line) => (
-          <li key={line.sku}>{orderLine(line)}</li>
+          <li key={line.sku}>{orderLine(line, lang)}</li>
         ))}
       </ul>
     </section>
@@ -294,6 +355,8 @@ function OrderSent({ order }: { order: Order }) {
 }
 
 function OnTheWay({ order }: { order: Order }) {
+  const t = useT()
+  const lang = useLanguage()
   return (
     <section
       aria-labelledby="on-the-way-title"
@@ -301,10 +364,13 @@ function OnTheWay({ order }: { order: Order }) {
     >
       <Truck {...ICON} className="size-6 text-foreground" />
       <h2 id="on-the-way-title" className="text-section font-semibold text-foreground">
-        Your order is on the way
+        {t('Your order is on the way', 'Su pedido va en camino')}
       </h2>
       <p className="max-w-[65ch] text-base text-muted-foreground">
-        It arrives {windowLong(order.deliveryWindow)}. Nothing else to do for now.
+        {t(
+          `It arrives ${windowLong(order.deliveryWindow)}. Nothing else to do for now.`,
+          `Llega el ${windowLong(order.deliveryWindow, lang).toLowerCase()}. Por ahora no tiene que hacer nada más.`,
+        )}
       </p>
     </section>
   )

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import {
+  Globe,
   House,
   MessageCircle,
   Package,
@@ -9,6 +10,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useLanguage, useT, type Translate } from '@/app/language'
+import { useSession } from '@/app/session'
 import { cn } from '@/lib/utils'
 import { VantiveV } from '@/ui/brand'
 import { Portrait } from '@/ui/portrait'
@@ -29,10 +32,10 @@ export type MyPDTab = 'home' | 'supplies' | 'care-team'
  * Only built screens get a tab, so no tab opens a dead end. The nights chart on
  * Home covers treatments until a Treatments screen traces to the PRD.
  */
-const TABS: readonly { id: MyPDTab; label: string; Icon: LucideIcon }[] = [
-  { id: 'home', label: 'Home', Icon: House },
-  { id: 'supplies', label: 'Supplies', Icon: Package },
-  { id: 'care-team', label: 'Care team', Icon: UsersRound },
+const TABS: readonly { id: MyPDTab; label: (t: Translate) => string; Icon: LucideIcon }[] = [
+  { id: 'home', label: (t) => t('Home', 'Inicio'), Icon: House },
+  { id: 'supplies', label: (t) => t('Supplies', 'Suministros'), Icon: Package },
+  { id: 'care-team', label: (t) => t('Care team', 'Equipo'), Icon: UsersRound },
 ]
 
 const TAB_PATH = {
@@ -73,8 +76,36 @@ export function MyPDPage({
           </div>
         </header>
         {children}
+        <LanguageSwitch />
       </div>
       <BottomTabs current={current} />
+    </div>
+  )
+}
+
+/**
+ * Read MyPD in English or Spanish. At the foot of every screen, in the same place,
+ * so it never crowds the app bar on a 320px phone. The button names the other
+ * language in that language ("Español"), the way people look for it.
+ */
+function LanguageSwitch() {
+  const language = useLanguage()
+  const setLanguage = useSession((s) => s.setLanguage)
+  const other = language === 'en' ? 'es' : 'en'
+  return (
+    <div className="flex justify-center border-t border-border pt-4 md:justify-start">
+      <button
+        type="button"
+        lang={other}
+        onClick={() => setLanguage(other)}
+        className={cn(
+          'flex min-h-11 items-center gap-2 rounded-full px-3 text-base font-medium text-primary hover:bg-accent',
+          FOCUS,
+        )}
+      >
+        <Globe {...ICON} className="size-5" />
+        {other === 'es' ? 'Ver en español' : 'View in English'}
+      </button>
     </div>
   )
 }
@@ -84,10 +115,15 @@ export function MyPDPage({
  * Opens the messages screen (simulated Azure Communication Services).
  */
 function MessageButton({ isCarePartner }: { isCarePartner: boolean }) {
+  const t = useT()
   return (
     <Link
       to="/patient/messages"
-      aria-label={isCarePartner ? 'Message the care team' : 'Message your care team'}
+      aria-label={
+        isCarePartner
+          ? t('Message the care team', 'Enviar un mensaje al equipo de atención')
+          : t('Message your care team', 'Enviar un mensaje a su equipo de atención')
+      }
       activeProps={{ 'aria-current': 'page', className: 'bg-selected' }}
       inactiveProps={{ className: 'bg-card hover:bg-accent' }}
       className={cn(
@@ -102,7 +138,10 @@ function MessageButton({ isCarePartner }: { isCarePartner: boolean }) {
 
 /** One press to the care team, from the top of the screen, as the stroke-care apps do. */
 function CallButton({ phone, isCarePartner }: { phone: string; isCarePartner: boolean }) {
-  const who = isCarePartner ? 'Call the care team' : 'Call your care team'
+  const t = useT()
+  const who = isCarePartner
+    ? t('Call the care team', 'Llamar al equipo de atención')
+    : t('Call your care team', 'Llamar a su equipo de atención')
   return (
     <a
       href={telHref(phone)}
@@ -124,7 +163,9 @@ function AccountButton({
   accountName?: string
   isCarePartner: boolean
 }) {
-  const label = accountName ? `Your account, ${accountName}` : 'Your account'
+  const t = useT()
+  const yours = t('Your account', 'Su cuenta')
+  const label = accountName ? `${yours}, ${accountName}` : yours
   const className = cn(
     'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-accent',
     FOCUS,
@@ -173,6 +214,7 @@ function TabLink({
 }
 
 function TopTabs({ current }: { current?: MyPDTab }) {
+  const t = useT()
   return (
     <nav aria-label="MyPD" className="hidden md:block">
       <ul className="flex gap-1 rounded-full border border-border bg-card p-1">
@@ -186,7 +228,7 @@ function TopTabs({ current }: { current?: MyPDTab }) {
                 id === current && 'bg-chrome font-semibold text-chrome-foreground hover:bg-chrome',
               )}
             >
-              {label}
+              {label(t)}
             </TabLink>
           </li>
         ))}
@@ -196,6 +238,7 @@ function TopTabs({ current }: { current?: MyPDTab }) {
 }
 
 function BottomTabs({ current }: { current?: MyPDTab }) {
+  const t = useT()
   return (
     <nav
       aria-label="MyPD"
@@ -213,7 +256,7 @@ function BottomTabs({ current }: { current?: MyPDTab }) {
               )}
             >
               <Icon {...ICON} className="size-5" />
-              <span className="whitespace-nowrap">{label}</span>
+              <span className="whitespace-nowrap">{label(t)}</span>
             </TabLink>
           </li>
         ))}

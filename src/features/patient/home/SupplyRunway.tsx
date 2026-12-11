@@ -1,4 +1,5 @@
 import { addDays, format, parseISO } from 'date-fns'
+import { useLanguage, useT } from '@/app/language'
 import type { IsoDate, SupplyForecast } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { formatMonthDay, formatShortDate, supplyRunway } from './content'
@@ -21,6 +22,8 @@ export function SupplyRunway({
   /** The home tile: the bar and its two end dates, no key. */
   compact?: boolean
 }) {
+  const t = useT()
+  const lang = useLanguage()
   const r = supplyRunway(supply, today)
   const at = (days: number) => `${(days / r.span) * 100}%`
   const weeks = Array.from({ length: r.span / 7 + 1 }, (_, i) => i * 7)
@@ -54,8 +57,8 @@ export function SupplyRunway({
         </div>
         {compact ? (
           <div className="flex justify-between text-sm text-muted-foreground tabular-nums">
-            <span>Today</span>
-            <span>{formatMonthDay(iso(today, r.span))}</span>
+            <span>{t('Today', 'Hoy')}</span>
+            <span>{formatMonthDay(iso(today, r.span), lang)}</span>
           </div>
         ) : (
           <div className="relative h-5 text-sm text-muted-foreground tabular-nums">
@@ -68,7 +71,7 @@ export function SupplyRunway({
                 )}
                 style={d === 0 || d === r.span ? undefined : { left: at(d) }}
               >
-                {d === 0 ? 'Today' : formatMonthDay(iso(today, d))}
+                {d === 0 ? t('Today', 'Hoy') : formatMonthDay(iso(today, d), lang)}
               </span>
             ))}
           </div>
@@ -84,8 +87,11 @@ export function SupplyRunway({
             />
             <span>
               {r.lastsDays === 0
-                ? 'You may be out of supplies now'
-                : `Supplies at home last until about ${formatShortDate(r.runsOutOn)}`}
+                ? t('You may be out of supplies now', 'Puede que ya no le queden suministros')
+                : t(
+                    `Supplies at home last until about ${formatShortDate(r.runsOutOn)}`,
+                    `Los suministros en casa le duran hasta el ${formatShortDate(r.runsOutOn, lang).toLowerCase()}, más o menos`,
+                  )}
             </span>
           </li>
           <li className="flex items-start gap-2">
@@ -94,8 +100,11 @@ export function SupplyRunway({
             </span>
             <span>
               {supply.nextDeliveryOn
-                ? `Next delivery ${formatShortDate(supply.nextDeliveryOn)}`
-                : 'No delivery is booked yet'}
+                ? t(
+                    `Next delivery ${formatShortDate(supply.nextDeliveryOn)}`,
+                    `Próxima entrega: ${formatShortDate(supply.nextDeliveryOn, lang).toLowerCase()}`,
+                  )
+                : t('No delivery is booked yet', 'Todavía no hay una entrega programada')}
             </span>
           </li>
           {r.shortDays > 0 && (
@@ -105,8 +114,15 @@ export function SupplyRunway({
                 className="mt-1.5 h-3 w-4 shrink-0 rounded-[2px] bg-risk-medium"
               />
               <span>
-                {r.shortDays === 1 ? '1 day' : `${r.shortDays} days`} without supplies before the
-                delivery comes
+                {r.shortDays === 1
+                  ? t(
+                      '1 day without supplies before the delivery comes',
+                      '1 día sin suministros antes de que llegue la entrega',
+                    )
+                  : t(
+                      `${r.shortDays} days without supplies before the delivery comes`,
+                      `${r.shortDays} días sin suministros antes de que llegue la entrega`,
+                    )}
               </span>
             </li>
           )}

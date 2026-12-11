@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, CircleMinus, MessageCircle, Phone } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { useLanguage, useT } from '@/app/language'
 import type { CarePartner } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { Button, buttonVariants } from '@/ui/button'
 import { Portrait } from '@/ui/portrait'
 import { ErrorState, LoadingState } from '@/ui/states'
-import { carePartnerLabel, firstName } from '../home/content'
+import { carePartnerLabel, firstName, relationshipWord } from '../home/content'
 import { useMyPDAccount } from '../shared/account'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
 import { MyPDPage } from '../shared/MyPDPage'
@@ -20,8 +21,8 @@ import {
   type CareTeamPreview,
 } from './api'
 import {
-  CARE_PARTNER_CAN,
-  CARE_PARTNER_CAN_YOU,
+  carePartnerCan,
+  carePartnerCanYou,
   carePartnerWithRelationship,
   checkCarePartner,
   savedMessage,
@@ -49,6 +50,8 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
   /** The calm message after a change, read out once by screen readers. */
   const [done, setDone] = useState<string | null>(null)
   const sectionTitle = useRef<HTMLHeadingElement>(null)
+  const t = useT()
+  const lang = useLanguage()
 
   const query = useQuery({
     queryKey: ['mypd-care-team', patientId, preview],
@@ -65,7 +68,7 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
       void queryClient.invalidateQueries({ queryKey: ['mypd-home'] })
       void queryClient.invalidateQueries({ queryKey: ['mypd-consent'] })
       const who = carePartner ?? query.data?.carePartner
-      if (who) setDone(savedMessage(change, who))
+      if (who) setDone(savedMessage(change, who, lang))
       setMode('view')
       setRemoving(false)
       // The button that saved is gone, so focus moves to the section's heading.
@@ -89,12 +92,18 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
           tabIndex={-1}
           className="text-title font-semibold text-balance text-foreground outline-none"
         >
-          Care team
+          {t('Care team', 'Equipo de atención')}
         </h1>
         <p className="max-w-[65ch] text-base text-muted-foreground">
           {isCarePartner && data
-            ? `The people who help ${firstName(data.patientName)} with treatment at home.`
-            : 'The people who help you with treatment at home.'}
+            ? t(
+                `The people who help ${firstName(data.patientName)} with treatment at home.`,
+                `Las personas que ayudan a ${firstName(data.patientName)} con el tratamiento en casa.`,
+              )
+            : t(
+                'The people who help you with treatment at home.',
+                'Las personas que le ayudan con el tratamiento en casa.',
+              )}
         </p>
       </div>
 
@@ -120,8 +129,14 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
           </div>
         </LoadingState>
       ) : query.isError || patientId === null || !data ? (
-        <ErrorState title="We couldn’t load your care team" onRetry={() => void query.refetch()}>
-          Nothing has changed. Try again, or call your care team at (555) 010-0100.
+        <ErrorState
+          title={t('We couldn’t load your care team', 'No pudimos cargar su equipo de atención')}
+          onRetry={() => void query.refetch()}
+        >
+          {t(
+            'Nothing has changed. Try again, or call your care team at (555) 010-0100.',
+            'No ha cambiado nada. Inténtelo de nuevo o llame a su equipo de atención al (555) 010-0100.',
+          )}
         </ErrorState>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -137,8 +152,11 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
               className="text-card-title font-semibold text-foreground outline-none"
             >
               {isCarePartner
-                ? `${firstName(data.patientName)}’s care partner`
-                : 'Your care partner'}
+                ? t(
+                    `${firstName(data.patientName)}’s care partner`,
+                    `Acompañante de ${firstName(data.patientName)}`,
+                  )
+                : t('Your care partner', 'Su acompañante')}
             </h2>
             {isCarePartner ? (
               <CarePartnerSelf data={data} />
@@ -173,20 +191,43 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
         <ConfirmDialog
           open={removing}
           onOpenChange={(open) => !open && setRemoving(false)}
-          title={`Remove ${carePartnerLabel(data.carePartner).replace(/^Your /, 'your ')} as your care partner?`}
-          confirmLabel="Remove"
-          cancelLabel="Keep them"
+          title={t(
+            `Remove ${carePartnerLabel(data.carePartner).replace(/^Your /, 'your ')} as your care partner?`,
+            `¿Quitar a ${carePartnerLabel(data.carePartner, lang).replace(/^Su /, 'su ')} como su acompañante?`,
+          )}
+          confirmLabel={t('Remove', 'Quitar')}
+          cancelLabel={t('Keep them', 'Mantener')}
           onConfirm={() => save.mutate({ carePartner: null, change: 'removed' })}
           pending={save.isPending}
-          error={save.isError ? SAVE_ERROR : undefined}
+          error={save.isError ? saveError(lang) : undefined}
           fallbackFocusId="care-team-title"
         >
-          <p>If you remove them:</p>
+          <p>{t('If you remove them:', 'Si lo quita:')}</p>
           <ul className="flex list-disc flex-col gap-2 pl-5">
-            <li>They won’t see your treatments or supplies in MyPD.</li>
-            <li>They won’t get delivery or trip alerts.</li>
-            <li>Your nurse can still call them if you ask.</li>
-            <li>You can add them again here at any time.</li>
+            <li>
+              {t(
+                'They won’t see your treatments or supplies in MyPD.',
+                'No verá sus tratamientos ni suministros en MyPD.',
+              )}
+            </li>
+            <li>
+              {t(
+                'They won’t get delivery or trip alerts.',
+                'No recibirá avisos de entregas ni de viajes.',
+              )}
+            </li>
+            <li>
+              {t(
+                'Your nurse can still call them if you ask.',
+                'Su equipo de enfermería todavía puede llamarle si usted lo pide.',
+              )}
+            </li>
+            <li>
+              {t(
+                'You can add them again here at any time.',
+                'Puede agregarlo de nuevo aquí cuando quiera.',
+              )}
+            </li>
           </ul>
         </ConfirmDialog>
       )}
@@ -194,28 +235,43 @@ export function CareTeam({ preview }: { preview?: CareTeamPreview }) {
   )
 }
 
-const SAVE_ERROR = 'We couldn’t save this, so nothing has changed. Please try again.'
+const saveError = (lang: 'en' | 'es') =>
+  lang === 'es'
+    ? 'No pudimos guardar esto, así que no ha cambiado nada. Inténtelo de nuevo.'
+    : 'We couldn’t save this, so nothing has changed. Please try again.'
 
 function NurseCard({ data, isCarePartner }: { data: CareTeamData; isCarePartner: boolean }) {
+  const t = useT()
+  const first = firstName(data.patientName)
   return (
     <section
       aria-labelledby="nurse-title"
       className={cn(CARD, 'flex min-w-0 flex-col items-start gap-3 p-6')}
     >
       <h2 id="nurse-title" className="text-card-title font-semibold text-foreground">
-        {isCarePartner ? `${firstName(data.patientName)}’s nurse` : 'Your nurse'}
+        {isCarePartner
+          ? t(`${first}’s nurse`, `Enfermería de ${first}`)
+          : t('Your nurse', 'Su equipo de enfermería')}
       </h2>
       <div className="flex items-center gap-4">
         <Portrait name={data.nurseName} size="lg" />
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-section font-semibold break-words text-foreground">{data.nurseName}</p>
-          <p className="text-base text-muted-foreground">PD nurse, {data.clinicName}</p>
+          <p className="text-base text-muted-foreground">
+            {t(`PD nurse, ${data.clinicName}`, `Enfermería de DP, ${data.clinicName}`)}
+          </p>
         </div>
       </div>
       <p className="max-w-[65ch] text-base text-foreground">
         {isCarePartner
-          ? `Call or send a message with questions about ${firstName(data.patientName)}’s treatment, supplies or how they’re feeling.`
-          : 'Call or send a message with questions about treatment, supplies or how you’re feeling.'}
+          ? t(
+              `Call or send a message with questions about ${first}’s treatment, supplies or how they’re feeling.`,
+              `Llame o envíe un mensaje si tiene preguntas sobre el tratamiento de ${first}, sus suministros o cómo se siente.`,
+            )
+          : t(
+              'Call or send a message with questions about treatment, supplies or how you’re feeling.',
+              'Llame o envíe un mensaje si tiene preguntas sobre el tratamiento, los suministros o cómo se siente.',
+            )}
       </p>
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
         <a
@@ -223,20 +279,25 @@ function NurseCard({ data, isCarePartner }: { data: CareTeamData; isCarePartner:
           className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full sm:w-auto')}
         >
           <Phone {...ICON} className="size-5" />
-          Call {data.careTeamPhone}
+          {t('Call', 'Llamar al')} {data.careTeamPhone}
         </a>
         <Link
           to="/patient/messages"
           className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full sm:w-auto')}
         >
           <MessageCircle {...ICON} className="size-5" />
-          Message
+          {t('Message', 'Mensaje')}
         </Link>
       </div>
       <p className="text-base text-muted-foreground">
-        Can’t talk on the phone? Send a message instead.
+        {t(
+          'Can’t talk on the phone? Send a message instead.',
+          '¿No puede hablar por teléfono? Envíe un mensaje.',
+        )}
       </p>
-      <p className="text-base text-muted-foreground">In an emergency, call 911.</p>
+      <p className="text-base text-muted-foreground">
+        {t('In an emergency, call 911.', 'En una emergencia, llame al 911.')}
+      </p>
     </section>
   )
 }
@@ -255,14 +316,19 @@ function CanList({ items }: { items: readonly string[] }) {
 }
 
 function NoCarePartner({ onAdd }: { onAdd: () => void }) {
+  const t = useT()
+  const lang = useLanguage()
   return (
     <>
       <p className="max-w-[65ch] text-base text-foreground">
-        A family member or friend can help with your treatment. Once you add them, they can:
+        {t(
+          'A family member or friend can help with your treatment. Once you add them, they can:',
+          'Un familiar o amigo puede ayudarle con su tratamiento. Cuando lo agregue, podrá:',
+        )}
       </p>
-      <CanList items={CARE_PARTNER_CAN} />
+      <CanList items={carePartnerCan(lang)} />
       <Button size="lg" onClick={onAdd} className="mt-1 w-full sm:w-auto">
-        Add a care partner
+        {t('Add a care partner', 'Agregar acompañante')}
       </Button>
     </>
   )
@@ -279,36 +345,41 @@ function CarePartnerDetails({
   onEdit: () => void
   onRemove: () => void
 }) {
+  const t = useT()
+  const lang = useLanguage()
   return (
     <>
       <div className="flex items-center gap-4">
         <Portrait name={carePartner.name} size="lg" />
         <p className="min-w-0 text-section font-semibold break-words text-foreground">
-          {carePartnerWithRelationship(carePartner)}
+          {carePartnerWithRelationship(carePartner, lang)}
         </p>
       </div>
       {sharing ? (
         <>
-          <p className="text-base text-foreground">They can:</p>
-          <CanList items={CARE_PARTNER_CAN} />
+          <p className="text-base text-foreground">{t('They can:', 'Puede:')}</p>
+          <CanList items={carePartnerCan(lang)} />
         </>
       ) : (
         <p className="flex max-w-[65ch] items-start gap-2 text-base text-foreground">
           <CircleMinus {...ICON} className="mt-1 size-4 shrink-0 text-muted-foreground" />
           <span>
-            Sharing with them is off, so they don’t see your updates.{' '}
+            {t(
+              'Sharing with them is off, so they don’t see your updates.',
+              'No está compartiendo con esta persona, así que no ve sus novedades.',
+            )}{' '}
             <Link to="/patient/sharing" className={cn(LINK_TEXT, 'rounded-sm text-base', FOCUS)}>
-              Turn it on in Sharing
+              {t('Turn it on in Sharing', 'Actívelo en Compartir')}
             </Link>
           </span>
         </p>
       )}
       <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button variant="secondary" size="lg" onClick={onEdit}>
-          Change their details
+          {t('Change their details', 'Cambiar sus datos')}
         </Button>
         <Button variant="quiet" size="lg" onClick={onRemove}>
-          Remove care partner
+          {t('Remove care partner', 'Quitar acompañante')}
         </Button>
       </div>
     </>
@@ -317,21 +388,32 @@ function CarePartnerDetails({
 
 /** What a signed-in care partner sees. Only the patient can change it. */
 function CarePartnerSelf({ data }: { data: CareTeamData }) {
+  const t = useT()
+  const lang = useLanguage()
   const first = firstName(data.patientName)
   if (!data.carePartner || !data.sharingWithCarePartner) {
     return (
       <p className="max-w-[65ch] text-base text-foreground">
-        {first} isn’t sharing updates with you right now. If you have questions, call the care team.
+        {t(
+          `${first} isn’t sharing updates with you right now. If you have questions, call the care team.`,
+          `${first} no está compartiendo sus novedades con usted por ahora. Si tiene preguntas, llame al equipo de atención.`,
+        )}
       </p>
     )
   }
+  const relation = relationshipWord(data.carePartner.relationship, lang)
   return (
     <>
       <p className="text-base break-words text-foreground">
-        You’re listed as {first}’s {data.carePartner.relationship.toLowerCase()}. You can:
+        {t(
+          `You’re listed as ${first}’s ${relation}. You can:`,
+          `Usted figura como ${relation} de ${first}. Puede:`,
+        )}
       </p>
-      <CanList items={CARE_PARTNER_CAN_YOU(data.patientName)} />
-      <p className="max-w-[65ch] text-base text-muted-foreground">Only {first} can change this.</p>
+      <CanList items={carePartnerCanYou(data.patientName, lang)} />
+      <p className="max-w-[65ch] text-base text-muted-foreground">
+        {t(`Only ${first} can change this.`, `Solo ${first} puede cambiar esto.`)}
+      </p>
     </>
   )
 }
@@ -360,6 +442,8 @@ function CarePartnerForm({
   })
   const nameInput = useRef<HTMLInputElement>(null)
   const relationshipInput = useRef<HTMLInputElement>(null)
+  const t = useT()
+  const lang = useLanguage()
 
   useEffect(() => nameInput.current?.focus(), [])
 
@@ -367,7 +451,7 @@ function CarePartnerForm({
     const next = { ...draft, [key]: value }
     setDraft(next)
     // Once a field has been left or a save tried, its error updates as they type.
-    if (touched[key]) setErrors((e) => ({ ...e, [key]: checkCarePartner(next).errors[key] }))
+    if (touched[key]) setErrors((e) => ({ ...e, [key]: checkCarePartner(next, lang).errors[key] }))
   }
 
   const blur = (key: keyof CarePartnerDraft) => {
@@ -375,13 +459,13 @@ function CarePartnerForm({
     // the save button down mid-tap, so the tap would miss it.
     if (!touched[key] && draft[key] === '') return
     setTouched((t) => ({ ...t, [key]: true }))
-    setErrors((e) => ({ ...e, [key]: checkCarePartner(draft).errors[key] }))
+    setErrors((e) => ({ ...e, [key]: checkCarePartner(draft, lang).errors[key] }))
   }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (pending) return
-    const result = checkCarePartner(draft)
+    const result = checkCarePartner(draft, lang)
     setTouched({ name: true, relationship: true })
     setErrors(result.errors)
     if (!result.carePartner) {
@@ -395,7 +479,7 @@ function CarePartnerForm({
     <form noValidate onSubmit={submit} className="flex w-full flex-col gap-5">
       <Field
         inputRef={nameInput}
-        label="Their name"
+        label={t('Their name', 'Su nombre')}
         value={draft.name}
         onChange={(v) => set('name', v)}
         onBlur={() => blur('name')}
@@ -403,8 +487,8 @@ function CarePartnerForm({
       />
       <Field
         inputRef={relationshipInput}
-        label="How they’re related to you"
-        hint="For example, daughter, husband or friend"
+        label={t('How they’re related to you', 'Qué relación tiene con usted')}
+        hint={t('For example, daughter, husband or friend', 'Por ejemplo, hija, esposo o amigo')}
         value={draft.relationship}
         onChange={(v) => set('relationship', v)}
         onBlur={() => blur('relationship')}
@@ -412,24 +496,33 @@ function CarePartnerForm({
       />
       {!initial && (
         <div className="flex flex-col gap-2">
-          <p className="text-base text-foreground">When you add them, they can:</p>
-          <CanList items={CARE_PARTNER_CAN} />
+          <p className="text-base text-foreground">
+            {t('When you add them, they can:', 'Cuando lo agregue, podrá:')}
+          </p>
+          <CanList items={carePartnerCan(lang)} />
           <p className="max-w-[65ch] text-base text-muted-foreground">
-            You can remove them here, or stop sharing with them in Sharing, at any time.
+            {t(
+              'You can remove them here, or stop sharing with them in Sharing, at any time.',
+              'Puede quitarlo aquí, o dejar de compartir con esta persona en Compartir, cuando quiera.',
+            )}
           </p>
         </div>
       )}
       {failed && (
         <p role="alert" className="text-base font-medium text-risk-high">
-          {SAVE_ERROR}
+          {saveError(lang)}
         </p>
       )}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" size="lg" forward={!pending && !initial} aria-disabled={pending}>
-          {pending ? 'Saving…' : initial ? 'Save changes' : 'Add care partner'}
+          {pending
+            ? t('Saving…', 'Guardando…')
+            : initial
+              ? t('Save changes', 'Guardar cambios')
+              : t('Add care partner', 'Agregar acompañante')}
         </Button>
         <Button type="button" variant="secondary" size="lg" onClick={onCancel} disabled={pending}>
-          Cancel
+          {t('Cancel', 'Cancelar')}
         </Button>
       </div>
     </form>

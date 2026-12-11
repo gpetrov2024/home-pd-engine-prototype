@@ -66,16 +66,23 @@ const ERROR_STATES: { account: Account; path: string }[] = [
 ]
 
 /** Signs in by writing the demo session, the same state the sign-in buttons write. */
-async function signIn(page: Page, { role, accountId }: Account) {
+async function signIn(page: Page, { role, accountId }: Account, language: 'en' | 'es' = 'en') {
   await page.goto('/')
   await page.evaluate(
-    ([role, accountId]) => {
+    ([role, accountId, language]) => {
       const key = 'pd-demo-session'
       const saved = JSON.parse(sessionStorage.getItem(key) ?? '{"state":{},"version":0}')
-      saved.state = { ...saved.state, role, accountId, showPhases: false, releaseView: 'full' }
+      saved.state = {
+        ...saved.state,
+        role,
+        accountId,
+        showPhases: false,
+        releaseView: 'full',
+        language,
+      }
       sessionStorage.setItem(key, JSON.stringify(saved))
     },
-    [role, accountId],
+    [role, accountId, language],
   )
 }
 
@@ -162,4 +169,41 @@ test.describe('WCAG 2.2 AA', () => {
       }
     })
   }
+})
+
+// MyPD in Spanish, on a phone in both themes: Spanish runs longer, so this is where
+// a label would overflow or a contrast pair would change. <html lang> must say "es"
+// so screen readers pronounce it, and go back to "en" outside MyPD.
+test.describe('WCAG 2.2 AA, MyPD in Spanish', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(colorScheme, () => {
+      test.use({ colorScheme, viewport: { width: 390, height: 844 } })
+
+      for (const { account, paths } of SCREENS.filter((s) =>
+        s.account.role.match(/patient|care-partner/),
+      )) {
+        for (const path of paths) {
+          test(`${account.role} ${path}`, async ({ page }) => {
+            await signIn(page, account, 'es')
+            await expectNoViolations(page, path)
+            await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+            const width = await page.evaluate(() => document.documentElement.scrollWidth)
+            expect(width, `sideways scroll on ${path}`).toBeLessThanOrEqual(390)
+          })
+        }
+      }
+    })
+  }
+
+  test('switching language, and staff screens stay English', async ({ page }) => {
+    await signIn(page, PATIENT)
+    await page.goto('/patient')
+    await page.getByRole('button', { name: 'Ver en español' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Buenos días, Maria')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await signIn(page, NURSE, 'es')
+    await page.goto('/clinic')
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
 })

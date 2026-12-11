@@ -105,3 +105,23 @@ describe('trip requests', () => {
     expect(tripsFor('p-maria')).toHaveLength(0)
   })
 })
+
+describe('trip dates in Spanish', () => {
+  it.each([
+    ['10 de julio', '2026-07-10'],
+    ['10 de julio de 2026', '2026-07-10'],
+    ['10 jul', '2026-07-10'],
+    ['3 de marzo de 2027', '2027-03-03'],
+    ['1 de setiembre', '2026-09-01'],
+    ['5 de enero', '2027-01-05'],
+  ])('reads %s', (input, expected) => {
+    expect(parseTripDate(input, today)).toBe(expected)
+  })
+
+  it('says what is wrong in Spanish', () => {
+    expect(checkDates(null, null, today, 'es')).toEqual({
+      departOn: 'Escriba el día en que sale, por ejemplo 10 de julio.',
+      returnOn: 'Escriba el día en que regresa, por ejemplo 17 de julio.',
+    })
+  })
+})

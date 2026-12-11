@@ -1,5 +1,6 @@
 import { Dialog } from 'radix-ui'
 import { useRef, type ReactNode } from 'react'
+import { useT } from '@/app/language'
 import { Button } from '@/ui/button'
 
 /**
@@ -34,6 +35,7 @@ export function ConfirmDialog({
   fallbackFocusId?: string
 }) {
   const opener = useRef<HTMLElement | null>(null)
+  const t = useT()
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <Dialog.Portal>
@@ -74,7 +76,7 @@ export function ConfirmDialog({
               </Button>
             </Dialog.Close>
             <Button variant="destructive" size="lg" onClick={onConfirm} disabled={pending}>
-              {pending ? 'Saving…' : confirmLabel}
+              {pending ? t('Saving…', 'Guardando…') : confirmLabel}
             </Button>
           </div>
         </Dialog.Content>

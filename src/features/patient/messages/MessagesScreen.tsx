@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Check, ChevronLeft, CircleAlert, CircleCheck, Phone, Send } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { useLanguage, useT } from '@/app/language'
 import type { ContactPreference, MessageThread } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { fetchThread, saveContactPreference, sendCareMessage, type PreviewState } from '@/mocks/api'
@@ -19,12 +20,12 @@ import {
   authorLabel,
   checkMessage,
   dayLabel,
-  MESSAGE_ERRORS,
   MESSAGE_MAX,
-  PREFERENCE_OPTIONS,
+  messageError,
   preferenceLabel,
-  QUICK_STARTS,
-  SEND_FAILED,
+  preferenceOptions,
+  quickStarts,
+  sendFailed,
   type MessageError,
 } from './content'
 
@@ -45,6 +46,7 @@ const PENDING = 'pending-'
 
 export function MessagesScreen({ preview }: { preview?: PreviewState }) {
   const { patientId, isCarePartner } = useMyPDAccount()
+  const t = useT()
 
   const careTeam = useQuery({
     queryKey: ['mypd-care-team', patientId, undefined],
@@ -74,16 +76,24 @@ export function MessagesScreen({ preview }: { preview?: PreviewState }) {
           )}
         >
           <ChevronLeft {...ICON} className="size-4" />
-          Care team
+          {t('Care team', 'Equipo de atención')}
         </Link>
         <h1 className="text-title font-semibold text-balance text-foreground">
           {isCarePartner && team
-            ? `Message ${firstName(team.patientName)}’s nurse`
-            : 'Message your nurse'}
+            ? t(
+                `Message ${firstName(team.patientName)}’s nurse`,
+                `Escribir a enfermería de ${firstName(team.patientName)}`,
+              )
+            : t('Message your nurse', 'Escribir a enfermería')}
         </h1>
         <p className="max-w-[65ch] text-base text-muted-foreground">
-          For when you can’t talk on the phone.
-          {team ? ` ${team.nurseName} or someone on the care team will reply here.` : ''}
+          {t('For when you can’t talk on the phone.', 'Para cuando no puede hablar por teléfono.')}
+          {team
+            ? t(
+                ` ${team.nurseName} or someone on the care team will reply here.`,
+                ` ${team.nurseName} u otra persona del equipo de atención le responderá aquí.`,
+              )
+            : ''}
         </p>
       </div>
 
@@ -98,20 +108,27 @@ export function MessagesScreen({ preview }: { preview?: PreviewState }) {
         </LoadingState>
       ) : failed || !thread.data || !team ? (
         <ErrorState
-          title="We couldn’t load your messages"
+          title={t('We couldn’t load your messages', 'No pudimos cargar sus mensajes')}
           onRetry={() => {
             void thread.refetch()
             void careTeam.refetch()
           }}
         >
-          Nothing was sent or lost. Try again, or call your care team at {CARE_TEAM_PHONE}.
+          {t(
+            `Nothing was sent or lost. Try again, or call your care team at ${CARE_TEAM_PHONE}.`,
+            `No se envió ni se perdió nada. Inténtelo de nuevo o llame a su equipo de atención al ${CARE_TEAM_PHONE}.`,
+          )}
         </ErrorState>
       ) : isCarePartner && !team.sharingWithCarePartner ? (
         <section className={cn(CARD, 'flex flex-col gap-2 p-6')}>
-          <h2 className="text-card-title font-semibold text-foreground">Messages are paused</h2>
+          <h2 className="text-card-title font-semibold text-foreground">
+            {t('Messages are paused', 'Los mensajes están en pausa')}
+          </h2>
           <p className="max-w-[65ch] text-base text-foreground">
-            {firstName(team.patientName)} has paused sharing in MyPD, so you can’t message the care
-            team here. You can still call {team.careTeamPhone}.
+            {t(
+              `${firstName(team.patientName)} has paused sharing in MyPD, so you can’t message the care team here. You can still call ${team.careTeamPhone}.`,
+              `${firstName(team.patientName)} pausó la opción de compartir en MyPD, así que no puede escribir al equipo de atención aquí. Todavía puede llamar al ${team.careTeamPhone}.`,
+            )}
           </p>
         </section>
       ) : (
@@ -130,13 +147,17 @@ export function MessagesScreen({ preview }: { preview?: PreviewState }) {
       )}
 
       <p className="text-meta text-muted-foreground">
-        Messages go through Azure Communication Services (simulated).
+        {t(
+          'Messages go through Azure Communication Services (simulated).',
+          'Los mensajes pasan por Azure Communication Services (simulado).',
+        )}
       </p>
     </MyPDPage>
   )
 }
 
 function EmergencyNote() {
+  const t = useT()
   return (
     <p
       className={cn(
@@ -146,8 +167,10 @@ function EmergencyNote() {
     >
       <CircleAlert {...ICON} className="mt-0.5 size-5 shrink-0 text-risk-high" />
       <span>
-        Messages are not for emergencies. If you feel very unwell, call 911. If something about your
-        treatment can’t wait, call{' '}
+        {t(
+          'Messages are not for emergencies. If you feel very unwell, call 911. If something about your treatment can’t wait, call',
+          'Los mensajes no son para emergencias. Si se siente muy mal, llame al 911. Si algo de su tratamiento no puede esperar, llame al',
+        )}{' '}
         <a
           href={telHref(CARE_TEAM_PHONE)}
           className={cn('rounded-sm whitespace-nowrap', LINK_TEXT, FOCUS)}
@@ -168,14 +191,19 @@ function Thread({
   viewerIs: 'patient' | 'care-partner'
 }) {
   const { today } = useMyPDAccount()
+  const t = useT()
+  const lang = useLanguage()
   return (
     <section aria-labelledby="thread-title" className={cn(CARD, 'flex flex-col gap-4 p-5 sm:p-6')}>
       <h2 id="thread-title" className="text-card-title font-semibold text-foreground">
-        Messages
+        {t('Messages', 'Mensajes')}
       </h2>
       {thread.messages.length === 0 ? (
         <p className="max-w-[65ch] text-base text-muted-foreground">
-          No messages yet. What you send and your care team’s replies will show here.
+          {t(
+            'No messages yet. What you send and your care team’s replies will show here.',
+            'Todavía no hay mensajes. Lo que usted envíe y las respuestas de su equipo de atención aparecerán aquí.',
+          )}
         </p>
       ) : (
         <ol className="flex flex-col gap-3">
@@ -194,11 +222,20 @@ function Thread({
                 )}
               >
                 <p className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{authorLabel(m, viewerIs)}</span>
+                  <span className="font-medium text-foreground">
+                    {authorLabel(m, viewerIs, lang)}
+                  </span>
                   {', '}
-                  {sending ? 'sending…' : dayLabel(m.sentOn, today)}
+                  {sending ? t('sending…', 'enviando…') : dayLabel(m.sentOn, today, lang)}
                 </p>
-                <p className="text-base break-words whitespace-pre-line">{m.body}</p>
+                {/* The clinic writes in English, so a Spanish screen reader switches voice for it.
+                    What the patient or care partner typed could be either, so it carries no tag. */}
+                <p
+                  lang={m.from === 'nurse' ? 'en' : undefined}
+                  className="text-base break-words whitespace-pre-line"
+                >
+                  {m.body}
+                </p>
               </li>
             )
           })}
@@ -227,6 +264,8 @@ function Composer({
   const [sent, setSent] = useState(false)
   const box = useRef<HTMLTextAreaElement>(null)
   const ids = { box: useId(), hint: useId(), error: useId() }
+  const t = useT()
+  const lang = useLanguage()
 
   const key = ['acs-thread', patientId, preview]
   // Optimistic update: the message shows in the thread the moment it's sent, marked
@@ -291,12 +330,15 @@ function Composer({
       className={cn(CARD, 'flex flex-col gap-4 p-5 sm:p-6')}
     >
       <h2 id="compose-title" className="text-card-title font-semibold text-foreground">
-        Write a message
+        {t('Write a message', 'Escriba un mensaje')}
       </h2>
 
       <div className="flex flex-col gap-2">
         <p id="quick-label" className="text-base text-muted-foreground">
-          Start with one of these, or write your own:
+          {t(
+            'Start with one of these, or write your own:',
+            'Empiece con uno de estos o escriba el suyo:',
+          )}
         </p>
         {/* On a phone the starters sit in one row that scrolls sideways (and stretches past
             its ends) instead of a tall stack; from 640px they wrap. */}
@@ -305,7 +347,7 @@ function Composer({
           className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0"
         >
           <ul aria-labelledby="quick-label" className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-            {QUICK_STARTS.map((text) => (
+            {quickStarts(lang).map((text) => (
               <li key={text} className="shrink-0 sm:shrink">
                 <Button
                   type="button"
@@ -328,7 +370,7 @@ function Composer({
 
       <div className="flex flex-col gap-2">
         <label htmlFor={ids.box} className="text-base font-medium text-foreground">
-          Your message
+          {t('Your message', 'Su mensaje')}
         </label>
         <textarea
           id={ids.box}
@@ -349,11 +391,14 @@ function Composer({
           )}
         />
         <p id={ids.hint} className="text-sm text-muted-foreground">
-          {body.length} of {MESSAGE_MAX} characters
+          {t(
+            `${body.length} of ${MESSAGE_MAX} characters`,
+            `${body.length} de ${MESSAGE_MAX} caracteres`,
+          )}
         </p>
         {error && (
           <p id={ids.error} className="text-base text-destructive">
-            {MESSAGE_ERRORS[error]}
+            {messageError(error, lang)}
           </p>
         )}
       </div>
@@ -372,21 +417,21 @@ function Composer({
             <Send aria-hidden="true" strokeWidth={1.75} className="size-5" />
           )}
         </IconSwap>
-        {send.isPending ? 'Sending…' : 'Send message'}
+        {send.isPending ? t('Sending…', 'Enviando…') : t('Send message', 'Enviar mensaje')}
       </Button>
 
       <p role="status" aria-live="polite" className="empty:hidden">
         {send.isError ? (
           <span className="flex items-start gap-2 text-base text-destructive">
             <CircleAlert {...ICON} className="mt-0.5 size-5 shrink-0" />
-            {SEND_FAILED}
+            {sendFailed(lang)}
           </span>
         ) : sent ? (
           <span className="flex items-start gap-2 text-base text-foreground">
             <SuccessPulse pulseKey={send.submittedAt} className="mt-0.5">
               <CircleCheck {...ICON} className="size-5 text-risk-ok" />
             </SuccessPulse>
-            Sent to your care team.
+            {t('Sent to your care team.', 'Enviado a su equipo de atención.')}
           </span>
         ) : null}
       </p>
@@ -407,6 +452,8 @@ function ContactChoice({
   const queryClient = useQueryClient()
   const [saved, setSaved] = useState(false)
   const name = useId()
+  const t = useT()
+  const lang = useLanguage()
 
   const save = useMutation({
     mutationFn: (preference: ContactPreference) =>
@@ -422,11 +469,17 @@ function ContactChoice({
     return (
       <section className={cn(CARD, 'flex flex-col gap-2 p-5 sm:p-6')}>
         <h2 className="text-card-title font-semibold text-foreground">
-          How the care team reaches {firstName(team.patientName)}
+          {t(
+            `How the care team reaches ${firstName(team.patientName)}`,
+            `Cómo el equipo de atención se comunica con ${firstName(team.patientName)}`,
+          )}
         </h2>
-        <p className="text-base text-foreground">{preferenceLabel(thread.preference)}</p>
+        <p className="text-base text-foreground">{preferenceLabel(thread.preference, lang)}</p>
         <p className="text-base text-muted-foreground">
-          Only {firstName(team.patientName)} can change this.
+          {t(
+            `Only ${firstName(team.patientName)} can change this.`,
+            `Solo ${firstName(team.patientName)} puede cambiar esto.`,
+          )}
         </p>
       </section>
     )
@@ -438,9 +491,12 @@ function ContactChoice({
     <section className={cn(CARD, 'flex flex-col gap-3 p-5 sm:p-6')}>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-card-title font-semibold text-foreground">
-          How should your care team reach you?
+          {t(
+            'How should your care team reach you?',
+            '¿Cómo prefiere que su equipo de atención se comunique con usted?',
+          )}
         </legend>
-        {PREFERENCE_OPTIONS.map((option) => (
+        {preferenceOptions(lang).map((option) => (
           <label
             key={option.value}
             className={cn(
@@ -474,9 +530,15 @@ function ContactChoice({
       </fieldset>
       <p role="status" aria-live="polite" className="text-base empty:hidden">
         {save.isError
-          ? 'We couldn’t save your choice, so nothing changed. Please try again.'
+          ? t(
+              'We couldn’t save your choice, so nothing changed. Please try again.',
+              'No pudimos guardar su elección, así que no cambió nada. Inténtelo de nuevo.',
+            )
           : saved
-            ? `Saved. Your care team will see “${preferenceLabel(thread.preference)}”.`
+            ? t(
+                `Saved. Your care team will see “${preferenceLabel(thread.preference)}”.`,
+                `Guardado. Su equipo de atención verá “${preferenceLabel(thread.preference, lang)}”.`,
+              )
             : null}
       </p>
     </section>

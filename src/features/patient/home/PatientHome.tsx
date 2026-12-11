@@ -9,6 +9,7 @@ import {
   Send,
   UserRoundCheck,
 } from 'lucide-react'
+import { useLanguage, useT } from '@/app/language'
 import type { Patient, SupplyForecast, Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { VantiveChevrons } from '@/ui/brand'
@@ -48,6 +49,7 @@ import { WeekRing } from './WeekRing'
 
 export function PatientHome({ preview }: { preview?: PreviewState }) {
   const { patientId, isCarePartner, today } = useMyPDAccount()
+  const t = useT()
 
   const query = useQuery({
     queryKey: ['mypd-home', patientId, today, preview],
@@ -67,13 +69,18 @@ export function PatientHome({ preview }: { preview?: PreviewState }) {
       ) : query.isError || patientId === null || !query.data ? (
         <div className="pt-6">
           {/* The page keeps its heading when the data fails, so the screen still has a name. */}
-          <h1 className="sr-only">Home</h1>
+          <h1 className="sr-only">{t('Home', 'Inicio')}</h1>
           <ErrorState
-            title="We couldn’t load your home screen"
+            title={t(
+              'We couldn’t load your home screen',
+              'No pudimos cargar su pantalla de inicio',
+            )}
             onRetry={() => void query.refetch()}
           >
-            Your treatment data is safe. Check your internet connection and try again. If you feel
-            unwell, call your care team at (555) 010-0100.
+            {t(
+              'Your treatment data is safe. Check your internet connection and try again. If you feel unwell, call your care team at (555) 010-0100.',
+              'Sus datos de tratamiento están a salvo. Revise su conexión a internet e inténtelo de nuevo. Si se siente mal, llame a su equipo de atención al (555) 010-0100.',
+            )}
           </ErrorState>
         </div>
       ) : (
@@ -93,6 +100,7 @@ function HomeContent({
   isCarePartner: boolean
 }) {
   const { patient } = data
+  const t = useT()
   const newPatient = isNewPatient(patient.pdStartDate, today)
   // Phone: status, then supplies and care team side by side, then the nights and the trip.
   // Laptop: status and nights on the left, supplies, care team and trip on the right.
@@ -128,8 +136,10 @@ function HomeContent({
         </div>
       </div>
       <p className="text-meta text-muted-foreground">
-        Treatment data comes from your cycler through Sharesource (simulated). Updated today at{' '}
-        {data.updatedAt}.
+        {t(
+          `Treatment data comes from your cycler through Sharesource (simulated). Updated today at ${data.updatedAt}.`,
+          `Los datos de tratamiento vienen de su cicladora a través de Sharesource (simulado). Actualizado hoy a las ${data.updatedAt}.`,
+        )}
       </p>
     </>
   )
@@ -150,17 +160,28 @@ function Greeting({
   today: string
   isCarePartner: boolean
 }) {
+  const t = useT()
+  const lang = useLanguage()
+  const date = formatLongDate(today, lang)
   return (
     <div className="relative flex flex-col gap-1.5 px-1 pt-4 pb-2">
       {/* Sits on the greeting's first line instead of above it, so it no longer pushes it down. */}
       <VantiveChevrons className="absolute top-7 right-1 h-3.5 w-[38.5px] text-primary opacity-40" />
       <h1 className="pr-12 text-display font-semibold break-words text-balance text-foreground">
-        {isCarePartner ? 'Good morning' : `Good morning, ${firstName(patient.name)}`}
+        {isCarePartner
+          ? t('Good morning', 'Buenos días')
+          : t(
+              `Good morning, ${firstName(patient.name)}`,
+              `Buenos días, ${firstName(patient.name)}`,
+            )}
       </h1>
       <p className="text-base text-muted-foreground">
         {isCarePartner
-          ? `${patient.name} shares updates with you. ${formatLongDate(today)}.`
-          : `${formatLongDate(today)}. ${timeAtHome(patient.pdStartDate, today)}.`}
+          ? t(
+              `${patient.name} shares updates with you. ${date}.`,
+              `${patient.name} comparte sus novedades con usted. ${date}.`,
+            )
+          : `${date}. ${timeAtHome(patient.pdStartDate, today, lang)}.`}
       </p>
     </div>
   )
@@ -185,19 +206,35 @@ function TodayCard({
   careTeamPhone: string
   className?: string
 }) {
+  const t = useT()
+  const lang = useLanguage()
   if (nights.length === 0) {
     return (
       <section className={cn('flex flex-col gap-2 rounded-2xl bg-card p-6', className)}>
-        <h2 className="text-card-title font-semibold text-foreground">Nothing to do today</h2>
+        <h2 className="text-card-title font-semibold text-foreground">
+          {t('Nothing to do today', 'Nada que hacer hoy')}
+        </h2>
         <p className="max-w-[65ch] text-base text-muted-foreground">
-          {isCarePartner ? 'Treatments' : 'Your treatments'} will show here the morning after each
-          one.
+          {isCarePartner
+            ? t(
+                'Treatments will show here the morning after each one.',
+                'Los tratamientos aparecerán aquí la mañana después de cada uno.',
+              )
+            : t(
+                'Your treatments will show here the morning after each one.',
+                'Sus tratamientos aparecerán aquí la mañana después de cada uno.',
+              )}
         </p>
       </section>
     )
   }
 
-  const summary = nightsSummary(nights, newPatient, isCarePartner ? patientFirstName : undefined)
+  const summary = nightsSummary(
+    nights,
+    newPatient,
+    isCarePartner ? patientFirstName : undefined,
+    lang,
+  )
   const attention = summary.missed > 0
   const StatusIcon = attention ? CircleAlert : CircleCheck
 
@@ -210,9 +247,10 @@ function TodayCard({
         className,
       )}
     >
-      <div className="flex items-center gap-5">
+      {/* Wraps under the ring on the narrowest phones instead of squeezing the headline to a word a line. */}
+      <div className="flex flex-wrap items-center gap-5">
         <WeekRing nights={nights} />
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-[11rem] flex-1 flex-col gap-2">
           <p
             className={cn(
               'flex items-center gap-2 text-base font-medium',
@@ -220,11 +258,11 @@ function TodayCard({
             )}
           >
             <StatusIcon {...ICON} className="size-5 shrink-0" />
-            {attention ? 'Worth a look' : 'On track'}
+            {attention ? t('Worth a look', 'Vale la pena revisar') : t('On track', 'Todo en orden')}
           </p>
           <h2
             id="today-title"
-            className="text-section font-semibold text-balance break-words text-foreground"
+            className="text-section font-semibold text-balance break-words hyphens-auto text-foreground"
           >
             {summary.headline}
           </h2>
@@ -238,17 +276,23 @@ function TodayCard({
             to="/patient/messages"
             className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'w-full')}
           >
-            Message your nurse
+            {t('Message your nurse', 'Escribir a enfermería')}
             <VantiveChevrons />
           </Link>
           {/* Progressive disclosure: the main line and the button first, the how-to on request. */}
           <Disclosure
-            summary={<span className="text-base">Can’t take a call?</span>}
+            summary={
+              <span className="text-base">
+                {t('Can’t take a call?', '¿No puede contestar una llamada?')}
+              </span>
+            }
             triggerClassName="text-foreground"
           >
             <p className="measure text-base text-muted-foreground">
-              Tell your nurse how your nights are going in a message. They write back here, so you
-              don’t need to pick up the phone.
+              {t(
+                'Tell your nurse how your nights are going in a message. They write back here, so you don’t need to pick up the phone.',
+                'Cuéntele a su equipo de enfermería en un mensaje cómo van sus noches. Le responden aquí, así que no necesita contestar el teléfono.',
+              )}
             </p>
           </Disclosure>
         </div>
@@ -257,15 +301,17 @@ function TodayCard({
       {attention && isCarePartner && (
         <div className="flex flex-col gap-3">
           <p className="max-w-[65ch] text-base text-foreground">
-            You can help by asking {patientFirstName} how the nights are going. If you’re worried,
-            call the care team.
+            {t(
+              `You can help by asking ${patientFirstName} how the nights are going. If you’re worried, call the care team.`,
+              `Puede ayudar preguntándole a ${patientFirstName} cómo van las noches. Si le preocupa algo, llame al equipo de atención.`,
+            )}
           </p>
           <a
             href={`tel:${careTeamPhone.replace(/\D/g, '')}`}
             className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'w-full')}
           >
             <Phone {...ICON} className="size-5" />
-            Call the care team
+            {t('Call the care team', 'Llamar al equipo de atención')}
           </a>
         </div>
       )}
@@ -284,9 +330,17 @@ function NightsCard({
   isCarePartner: boolean
   className?: string
 }) {
+  const t = useT()
   if (nights.length === 0) return null
-  const whose = isCarePartner ? `${firstName(patientName)}’s` : 'Your'
-  const title = nights.length >= 7 ? `${whose} last 7 nights` : `${whose} nights so far`
+  const first = firstName(patientName)
+  const title =
+    nights.length >= 7
+      ? isCarePartner
+        ? t(`${first}’s last 7 nights`, `Las últimas 7 noches de ${first}`)
+        : t('Your last 7 nights', 'Sus últimas 7 noches')
+      : isCarePartner
+        ? t(`${first}’s nights so far`, `Las noches de ${first} hasta ahora`)
+        : t('Your nights so far', 'Sus noches hasta ahora')
 
   return (
     <section
@@ -296,26 +350,32 @@ function NightsCard({
       <h2 id="nights-title" className="text-card-title font-semibold text-foreground">
         {title}
       </h2>
-      <p className="-mt-3 text-base text-muted-foreground">Hours of treatment each night</p>
+      <p className="-mt-3 text-base text-muted-foreground">
+        {t('Hours of treatment each night', 'Horas de tratamiento cada noche')}
+      </p>
       <NightsChart nights={nights} />
     </section>
   )
 }
 
 function SuppliesCard({ supply, today }: { supply: SupplyForecast | null; today: string }) {
+  const t = useT()
   return (
     <section
       aria-labelledby="supplies-title"
       className="flex min-w-0 flex-col gap-1 rounded-2xl bg-card px-5 pt-5 pb-2"
     >
       <h2 id="supplies-title" className="text-base text-muted-foreground">
-        Supplies
+        {t('Supplies', 'Suministros')}
       </h2>
       {supply ? (
         <SupplyDetail supply={supply} today={today} />
       ) : (
         <p className="pb-3 text-base text-foreground">
-          Your supply estimate will show here after your first delivery.
+          {t(
+            'Your supply estimate will show here after your first delivery.',
+            'El cálculo de sus suministros aparecerá aquí después de su primera entrega.',
+          )}
         </p>
       )}
     </section>
@@ -323,7 +383,8 @@ function SuppliesCard({ supply, today }: { supply: SupplyForecast | null; today:
 }
 
 function SupplyDetail({ supply, today }: { supply: SupplyForecast; today: string }) {
-  const s = supplySummary(supply)
+  const t = useT()
+  const s = supplySummary(supply, useLanguage())
   const ok = s.status === 'ok'
   const StatusIcon = ok ? CircleCheck : CircleAlert
   return (
@@ -352,7 +413,7 @@ function SupplyDetail({ supply, today }: { supply: SupplyForecast; today: string
           FOCUS,
         )}
       >
-        {ok ? 'See supplies' : 'Reorder'}
+        {ok ? t('See supplies', 'Ver suministros') : t('Reorder', 'Pedir más')}
         <ChevronRight {...ICON} className="size-4" />
       </Link>
     </>
@@ -361,13 +422,22 @@ function SupplyDetail({ supply, today }: { supply: SupplyForecast; today: string
 
 /** Who is helping: the care partner (or a prompt to add one) and the way to the care team. */
 function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartner: boolean }) {
+  const t = useT()
+  const lang = useLanguage()
   const { carePartner } = data.patient
   const sharing = carePartner !== undefined && data.consent.shareWithCarePartner
+  const first = firstName(data.patient.name)
   const line = isCarePartner
-    ? `${firstName(data.patient.name)} shares updates with you`
+    ? t(`${first} shares updates with you`, `${first} comparte sus novedades con usted`)
     : sharing
-      ? `${carePartnerLabel(carePartner)} sees your updates`
-      : 'Add a family member or friend to get delivery and trip alerts'
+      ? t(
+          `${carePartnerLabel(carePartner)} sees your updates`,
+          `${carePartnerLabel(carePartner, lang)} ve sus novedades`,
+        )
+      : t(
+          'Add a family member or friend to get delivery and trip alerts',
+          'Agregue a un familiar o amigo para que reciba avisos de entregas y viajes',
+        )
 
   return (
     <section
@@ -375,7 +445,7 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
       className="flex min-w-0 flex-col gap-1 rounded-2xl bg-card px-5 pt-5 pb-2"
     >
       <h2 id="care-team-title" className="text-base text-muted-foreground">
-        Care team
+        {t('Care team', 'Equipo de atención')}
       </h2>
       <p className="flex items-start gap-2 text-base font-medium break-words text-foreground">
         <UserRoundCheck {...ICON} className="mt-0.5 size-5 shrink-0" />
@@ -387,7 +457,9 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
       >
         <Phone {...ICON} className="mt-0.5 size-4 shrink-0 text-primary" />
         <span className="flex flex-col">
-          <span className={LINK_TEXT}>Call the care team</span>
+          <span className={LINK_TEXT}>
+            {t('Call the care team', 'Llamar al equipo de atención')}
+          </span>
           <span className="text-base whitespace-nowrap text-muted-foreground tabular-nums">
             {data.careTeamPhone}
           </span>
@@ -398,7 +470,7 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
         className={cn('flex min-h-11 items-center gap-2 self-start rounded-lg', LINK_TEXT, FOCUS)}
       >
         <MessageCircle {...ICON} className="size-4 shrink-0" />
-        Send a message
+        {t('Send a message', 'Enviar un mensaje')}
       </Link>
       <Link
         to="/patient/care-team"
@@ -408,7 +480,9 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
           FOCUS,
         )}
       >
-        {!isCarePartner && !sharing ? 'Add someone' : 'See care team'}
+        {!isCarePartner && !sharing
+          ? t('Add someone', 'Agregar a alguien')
+          : t('See care team', 'Ver equipo de atención')}
         <ChevronRight {...ICON} className="size-4" />
       </Link>
     </section>
@@ -416,6 +490,7 @@ function CareTeamCard({ data, isCarePartner }: { data: HomeSummary; isCarePartne
 }
 
 function TripLink({ className }: { className?: string }) {
+  const t = useT()
   return (
     <Link
       to="/patient/trip"
@@ -427,8 +502,15 @@ function TripLink({ className }: { className?: string }) {
     >
       <Send {...ICON} className="size-5 shrink-0 text-foreground" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-base">
-        <span className="font-medium break-words text-foreground">Planning a trip?</span>
-        <span className="text-muted-foreground">You may be able to take treatment with you</span>
+        <span className="font-medium break-words text-foreground">
+          {t('Planning a trip?', '¿Piensa viajar?')}
+        </span>
+        <span className="text-muted-foreground">
+          {t(
+            'You may be able to take treatment with you',
+            'Es posible que pueda llevar su tratamiento',
+          )}
+        </span>
       </span>
       <ChevronRight {...ICON} className="size-4 shrink-0 text-muted-foreground" />
     </Link>

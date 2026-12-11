@@ -4,6 +4,8 @@ import {
   carePartnerLabel,
   chartScale,
   formatDuration,
+  formatDurationCompact,
+  formatLongDate,
   nightsSummary,
   supplyRunway,
   supplySummary,
@@ -121,5 +123,63 @@ describe('MyPD home text for a care partner', () => {
     expect(s.text).toBe(
       '1 of Maria’s last 3 treatments ended early. That can happen in the first weeks at home. Maria’s nurse may call to see how it’s going.',
     )
+  })
+})
+
+describe('MyPD home text in Spanish', () => {
+  it('writes whole Spanish sentences, with the verb agreeing', () => {
+    const s = nightsSummary(
+      week('complete', 'complete', 'complete', 'complete', 'short', 'short', 'short'),
+      false,
+      undefined,
+      'es',
+    )
+    expect(s.headline).toBe('Sus últimos 3 tratamientos terminaron antes de tiempo.')
+    const one = nightsSummary(week('complete', 'short', 'complete'), false, undefined, 'es')
+    expect(one.headline).toBe('1 de sus últimos 3 tratamientos terminó antes de tiempo.')
+  })
+
+  it('speaks about the patient by name to a care partner', () => {
+    const s = nightsSummary(week('complete', 'skipped', 'complete'), true, 'Maria', 'es')
+    expect(s.headline).toBe('1 de los últimos 3 tratamientos de Maria no se hizo.')
+    expect(s.body).toContain('primeras semanas en casa')
+  })
+
+  it('counts time at home in Spanish', () => {
+    expect(timeAtHome('2026-02-12', '2026-03-02', 'es')).toBe('Semana 3 en casa')
+    expect(timeAtHome('2025-01-01', '2026-03-02', 'es')).toBe('14 meses en casa')
+    expect(timeAtHome('2024-03-02', '2026-03-02', 'es')).toBe('2 años en casa')
+  })
+
+  it('writes dates in Spanish, starting with a capital', () => {
+    expect(formatLongDate('2026-03-06', 'es')).toBe('Viernes, 6 de marzo')
+  })
+
+  it('translates the seeded relationships and keeps anything else as typed', () => {
+    expect(carePartnerLabel({ name: 'Wife', relationship: 'Wife' }, 'es')).toBe('Su esposa')
+    expect(carePartnerLabel({ name: 'Tía', relationship: 'Tía' }, 'es')).toBe('Su tía')
+  })
+
+  it('says how many days of supplies are left', () => {
+    const base = {
+      patientId: 'p',
+      asOf: '2026-03-02',
+      items: [],
+      reorderSuggested: false,
+      nextDeliveryOn: '2026-03-06',
+    }
+    expect(supplySummary({ ...base, daysLeft: 12 }, 'es').headline).toBe('Quedan unos 12 días')
+    expect(supplySummary({ ...base, daysLeft: 12 }, 'es').delivery).toBe(
+      'Próxima entrega: viernes, 6 de marzo.',
+    )
+  })
+})
+
+describe('compact bar labels', () => {
+  it('drops the space and the trailing m when there are hours', () => {
+    expect(formatDurationCompact(380)).toBe('6h20')
+    expect(formatDurationCompact(545)).toBe('9h05')
+    expect(formatDurationCompact(540)).toBe('9h')
+    expect(formatDurationCompact(45)).toBe('45m')
   })
 })
