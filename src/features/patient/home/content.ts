@@ -78,6 +78,14 @@ export function formatDuration(minutes: number): string {
   return m === 0 ? `${h}h` : `${h}h ${m}m`
 }
 
+/** "6h20", "9h", "45m": the bar label when a column is too narrow for "6h 20m". */
+export function formatDurationCompact(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = Math.round(minutes % 60)
+  if (h === 0) return `${m}m`
+  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`
+}
+
 const TICK_MINUTES = 180
 
 export interface ChartScale {

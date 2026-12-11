@@ -4,6 +4,7 @@ import {
   carePartnerLabel,
   chartScale,
   formatDuration,
+  formatDurationCompact,
   formatLongDate,
   nightsSummary,
   supplyRunway,
@@ -171,5 +172,14 @@ describe('MyPD home text in Spanish', () => {
     expect(supplySummary({ ...base, daysLeft: 12 }, 'es').delivery).toBe(
       'Próxima entrega: viernes, 6 de marzo.',
     )
+  })
+})
+
+describe('compact bar labels', () => {
+  it('drops the space and the trailing m when there are hours', () => {
+    expect(formatDurationCompact(380)).toBe('6h20')
+    expect(formatDurationCompact(545)).toBe('9h05')
+    expect(formatDurationCompact(540)).toBe('9h')
+    expect(formatDurationCompact(45)).toBe('45m')
   })
 })

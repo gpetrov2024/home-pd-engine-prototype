@@ -6,6 +6,7 @@ import { ChartPlot, ChartTooltip, SeriesSwatch } from '@/ui/chart-tooltip'
 import {
   chartScale,
   formatDuration,
+  formatDurationCompact,
   formatLongDay,
   formatShortDay,
   nightDescription,
@@ -96,7 +97,8 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
             className="absolute inset-x-0 border-t-2 border-dashed border-foreground/70"
             style={{ bottom: at(target) }}
           />
-          <ol className="absolute inset-0 grid grid-cols-7">
+          {/* A container, so each bar's label can shorten when the columns get narrow. */}
+          <ol className="@container absolute inset-0 grid grid-cols-7">
             {nights.map((night) => (
               <Column key={night.id} night={night} height={at(night.actualMinutes)} />
             ))}
@@ -135,8 +137,13 @@ function Column({ night, height }: { night: Treatment; height: string }) {
       {/* Only nights that fell short carry a value: full nights sit on the line. */}
       {!full && !skipped && (
         // One line at meta size: stacked, the two parts reached the prescribed-time line.
+        // Under about 35px a column (a 320px phone), "6h 20m" ran into the next bar, so it
+        // shortens to "6h20". The screen reader list and the tooltip keep the full time.
         <span className="mb-1 text-meta font-medium whitespace-nowrap text-foreground tabular-nums">
-          {formatDuration(night.actualMinutes)}
+          <span className="@max-[15.5rem]:hidden">{formatDuration(night.actualMinutes)}</span>
+          <span className="hidden @max-[15.5rem]:inline">
+            {formatDurationCompact(night.actualMinutes)}
+          </span>
         </span>
       )}
       {skipped ? (
