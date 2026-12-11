@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage, useT, type Translate } from '@/app/language'
 import type { Treatment } from '@/contracts/domain'
 import { cn } from '@/lib/utils'
 import { ChartPlot, ChartTooltip, SeriesSwatch } from '@/ui/chart-tooltip'
@@ -23,20 +24,25 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
   const { max, ticks, target } = chartScale(nights)
   const at = (minutes: number) => `${(minutes / max) * 100}%`
   const [active, setActive] = useState<number | null>(null)
+  const t = useT()
+  const lang = useLanguage()
 
   const tooltip = (i: number) => {
     const night = nights[i]
     if (!night) return null
     return (
       <ChartTooltip
-        title={formatLongDay(night.date)}
+        title={formatLongDay(night.date, lang)}
         rows={[
           {
-            label: TOOLTIP_STATUS[night.status],
+            label: TOOLTIP_STATUS[night.status](t),
             value:
               night.status === 'skipped'
-                ? 'No treatment'
-                : `${formatDuration(night.actualMinutes)} of ${formatDuration(night.plannedMinutes)}`,
+                ? t('No treatment', 'Sin tratamiento')
+                : t(
+                    `${formatDuration(night.actualMinutes)} of ${formatDuration(night.plannedMinutes)}`,
+                    `${formatDuration(night.actualMinutes)} de ${formatDuration(night.plannedMinutes)}`,
+                  ),
             swatch: <SeriesSwatch status={night.status} />,
           },
         ]}
@@ -49,7 +55,7 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
       <ChartKey targetMinutes={target} />
       <ol className="sr-only">
         {nights.map((night) => (
-          <li key={night.id}>{nightDescription(night)}</li>
+          <li key={night.id}>{nightDescription(night, lang)}</li>
         ))}
       </ol>
 
@@ -71,10 +77,10 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
           count={nights.length}
           active={active}
           onActive={setActive}
-          label="Hours of treatment each night"
+          label={t('Hours of treatment each night', 'Horas de tratamiento cada noche')}
           describe={(i) => {
             const night = nights[i]
-            return night ? nightDescription(night) : ''
+            return night ? nightDescription(night, lang) : ''
           }}
           tooltip={tooltip}
         >
@@ -101,9 +107,11 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
         <ol aria-hidden="true" className="grid grid-cols-7 pt-2">
           {nights.map((night) => (
             <li key={night.id} className="flex min-w-0 flex-col items-center gap-0.5 text-center">
-              <span className="text-sm text-muted-foreground">{formatShortDay(night.date)}</span>
+              <span className="text-sm text-muted-foreground">
+                {formatShortDay(night.date, lang)}
+              </span>
               <span className="min-h-5 text-sm font-medium break-words text-muted-foreground">
-                {nightLabel(night)}
+                {nightLabel(night, lang)}
               </span>
             </li>
           ))}
@@ -113,10 +121,10 @@ export function NightsChart({ nights }: { nights: Treatment[] }) {
   )
 }
 
-const TOOLTIP_STATUS: Record<Treatment['status'], string> = {
-  complete: 'Full treatment',
-  short: 'Ended early',
-  skipped: 'Skipped',
+const TOOLTIP_STATUS: Record<Treatment['status'], (t: Translate) => string> = {
+  complete: (t) => t('Full treatment', 'Tratamiento completo'),
+  short: (t) => t('Ended early', 'Terminó antes'),
+  skipped: (t) => t('Skipped', 'Omitido'),
 }
 
 function Column({ night, height }: { night: Treatment; height: string }) {
@@ -147,19 +155,20 @@ function Column({ night, height }: { night: Treatment; height: string }) {
 }
 
 function ChartKey({ targetMinutes }: { targetMinutes: number }) {
+  const t = useT()
   return (
     <ul aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
       <li className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-[2px] bg-chart-series" />
-        Full time
+        {t('Full time', 'Tiempo completo')}
       </li>
       <li className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-[2px] border-2 border-chart-series bg-chart-range" />
-        Ended early
+        {t('Ended early', 'Terminó antes')}
       </li>
       <li className="flex items-center gap-1.5">
         <span className="w-4 border-t-2 border-dashed border-foreground/70" />
-        Prescribed {formatDuration(targetMinutes)}
+        {t('Prescribed', 'Recetado')} {formatDuration(targetMinutes)}
       </li>
     </ul>
   )

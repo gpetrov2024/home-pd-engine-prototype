@@ -1,4 +1,5 @@
 import type { Treatment } from '@/contracts/domain'
+import { useT } from '@/app/language'
 import { cn } from '@/lib/utils'
 
 const SIZE = 120
@@ -16,6 +17,7 @@ const GAP = 4
  * beside it says the same thing in words.
  */
 export function WeekRing({ nights, className }: { nights: Treatment[]; className?: string }) {
+  const t = useT()
   const full = nights.filter((n) => n.status === 'complete').length
   const slot = CIRCUMFERENCE / nights.length
   const arc = Math.max(0, slot - GAP)
@@ -49,7 +51,9 @@ export function WeekRing({ nights, className }: { nights: Treatment[]; className
       {/* Optical centre: the number's empty cap space makes the pair look low, so lift it 2px. */}
       <span className="flex -translate-y-0.5 flex-col items-center">
         <span className="text-display leading-none font-semibold text-foreground">{full}</span>
-        <span className="mt-1 text-sm text-muted-foreground">of {nights.length} full</span>
+        <span className="mt-1 max-w-20 text-center text-sm leading-tight text-muted-foreground">
+          {t(`of ${nights.length} full`, `de ${nights.length} completas`)}
+        </span>
       </span>
     </div>
   )

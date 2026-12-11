@@ -509,6 +509,26 @@ Voices come from `PRODUCT.md`.
 - Never: seamless, unlock, elevate, empower, effortless, journey, "AI-powered".
 - Every Microsoft or Vantive system is named with "(simulated)".
 
+### MyPD in Spanish
+
+MyPD can be read in Spanish (the "Ver en español" button at the foot of every
+MyPD screen). Staff screens and the demo banner stay English.
+
+- Write each line beside its English twin: `t('Supplies', 'Suministros')` in a
+  screen, `tr(lang, …)` in a content function. Never glue English fragments into
+  a Spanish sentence: write the whole sentence for each case.
+- Use "usted", never "tú". Keep the same words everywhere: _suministros_ (supplies),
+  _cicladora_ (cycler), _equipo de atención_ (care team), _equipo de enfermería_
+  (the nurse, since the nurse's gender isn't known), _acompañante_ (care partner),
+  _diálisis peritoneal_ (PD).
+- Dates come from `formatDate()` in `src/app/language.ts`, which capitalizes the
+  first letter. Lower-case a date that falls mid-sentence ("Llega el viernes, 6 de
+  marzo").
+- Spanish runs about a quarter longer. Check every new string at 320px.
+- Data the patient or the seed typed (a trip's name, a relationship we don't know,
+  a nurse's message) is shown as typed.
+- A native speaker should review the medical wording before it's presented as final.
+
 ## 9. Accessibility minimums
 
 The target is WCAG 2.2 AA. It includes WCAG 2.1 AA, the level the HHS Section

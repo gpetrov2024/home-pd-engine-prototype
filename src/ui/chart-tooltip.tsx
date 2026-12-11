@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useT } from '@/app/language'
 import { cn } from '@/lib/utils'
 
 /**
@@ -44,6 +45,7 @@ export function ChartPlot({
 }) {
   const plotRef = useRef<HTMLDivElement>(null)
   const tipRef = useRef<HTMLDivElement>(null)
+  const t = useT()
   const [spoken, setSpoken] = useState('')
 
   const indexAt = (clientX: number) => {
@@ -95,8 +97,8 @@ export function ChartPlot({
       ref={plotRef}
       tabIndex={0}
       role="group"
-      aria-roledescription="chart"
-      aria-label={`${label}. Use the left and right arrow keys to read each column.`}
+      aria-roledescription={t('chart', 'gráfico')}
+      aria-label={`${label}. ${t('Use the left and right arrow keys to read each column.', 'Use las flechas izquierda y derecha para leer cada columna.')}`}
       onPointerMove={(e) => e.pointerType === 'mouse' && onPointer(e)}
       onPointerDown={onPointer}
       onPointerLeave={(e) => e.pointerType === 'mouse' && onActive(null)}

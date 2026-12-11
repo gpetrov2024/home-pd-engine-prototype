@@ -33,8 +33,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh">
+      {/* Presenter text, so it stays English (and says so) when MyPD is in Spanish. */}
       <div
         role="note"
+        lang="en"
         className={`flex flex-wrap gap-x-2 border-b border-simulated-border bg-simulated px-5 pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5 text-meta text-simulated-foreground ${sharedFrame ? 'lg:sticky lg:top-0 lg:z-40 lg:h-8 lg:items-center lg:py-0' : ''}`}
       >
         <span className="font-medium">Demo environment</span>

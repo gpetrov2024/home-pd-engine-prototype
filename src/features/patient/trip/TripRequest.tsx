@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { tr, useLanguage, useT, type Language, type Translate } from '@/app/language'
 import type { Address, Trip } from '@/contracts/domain'
 import { emit, on } from '@/engine/events'
 import { cn } from '@/lib/utils'
@@ -32,7 +33,11 @@ import {
  * with 'trip.requested'.
  */
 
-const STEPS = ['When you’re away', 'Where you’re staying', 'Check and send'] as const
+const STEPS: readonly ((t: Translate) => string)[] = [
+  (t) => t('When you’re away', 'Cuándo estará fuera'),
+  (t) => t('Where you’re staying', 'Dónde se va a quedar'),
+  (t) => t('Check and send', 'Revisar y enviar'),
+]
 
 interface Draft {
   departText: string
@@ -58,13 +63,23 @@ const emptyDraft: Draft = {
 
 type AddressErrors = Partial<Record<'label' | 'line1' | 'city' | 'state' | 'postalCode', string>>
 
-function checkAddress(d: Draft): AddressErrors {
+function checkAddress(d: Draft, lang: Language): AddressErrors {
   const e: AddressErrors = {}
-  if (!d.label.trim()) e.label = 'Give the trip a short name, like Visiting my sister.'
-  if (!d.line1.trim()) e.line1 = 'Enter the street address.'
-  if (!d.city.trim()) e.city = 'Enter the city.'
-  if (!d.state.trim()) e.state = 'Enter the state.'
-  if (!/^\d{5}(-\d{4})?$/.test(d.postalCode.trim())) e.postalCode = 'Enter a 5-digit ZIP code.'
+  if (!d.label.trim())
+    e.label = tr(
+      lang,
+      'Give the trip a short name, like Visiting my sister.',
+      'Póngale un nombre corto al viaje, como Visita a mi hermana.',
+    )
+  if (!d.line1.trim()) e.line1 = tr(lang, 'Enter the street address.', 'Escriba la dirección.')
+  if (!d.city.trim()) e.city = tr(lang, 'Enter the city.', 'Escriba la ciudad.')
+  if (!d.state.trim()) e.state = tr(lang, 'Enter the state.', 'Escriba el estado.')
+  if (!/^\d{5}(-\d{4})?$/.test(d.postalCode.trim()))
+    e.postalCode = tr(
+      lang,
+      'Enter a 5-digit ZIP code.',
+      'Escriba un código postal (ZIP) de 5 dígitos.',
+    )
   return e
 }
 
@@ -88,6 +103,7 @@ export function TripRequest({ preview }: { preview?: TripPreview }) {
   const { patientId, today } = useMyPDAccount()
   const queryClient = useQueryClient()
   const [sent, setSent] = useState<Trip | null>(null)
+  const t = useT()
 
   const query = useQuery({
     queryKey: ['mypd-trips', patientId, preview],
@@ -112,14 +128,19 @@ export function TripRequest({ preview }: { preview?: TripPreview }) {
   )
 
   const data = query.data
-  const active = data?.trips.find((t) => t.status !== 'cancelled' && t.returnOn >= today)
+  const active = data?.trips.find((trip) => trip.status !== 'cancelled' && trip.returnOn >= today)
 
   return (
     <MyPDPage accountName={data?.patientName}>
       <div className="flex flex-col gap-1.5 px-1 pt-6 pb-2">
-        <h1 className="text-title font-semibold text-balance text-foreground">Plan a trip</h1>
+        <h1 className="text-title font-semibold text-balance text-foreground">
+          {t('Plan a trip', 'Planear un viaje')}
+        </h1>
         <p className="max-w-[65ch] text-base text-muted-foreground">
-          Tell us when and where once. We work out your supplies and send them ahead.
+          {t(
+            'Tell us when and where once. We work out your supplies and send them ahead.',
+            'Díganos una vez cuándo y adónde va. Calculamos sus suministros y los enviamos antes.',
+          )}
         </p>
       </div>
 
@@ -128,8 +149,14 @@ export function TripRequest({ preview }: { preview?: TripPreview }) {
           <div className="h-96 max-w-2xl rounded-2xl bg-card" />
         </LoadingState>
       ) : query.isError || patientId === null || !data ? (
-        <ErrorState title="We couldn’t load your trips" onRetry={() => void query.refetch()}>
-          Nothing was sent. Try again, or call your care team at {CARE_TEAM_PHONE} to plan a trip.
+        <ErrorState
+          title={t('We couldn’t load your trips', 'No pudimos cargar sus viajes')}
+          onRetry={() => void query.refetch()}
+        >
+          {t(
+            `Nothing was sent. Try again, or call your care team at ${CARE_TEAM_PHONE} to plan a trip.`,
+            `No se envió nada. Inténtelo de nuevo o llame a su equipo de atención al ${CARE_TEAM_PHONE} para planear un viaje.`,
+          )}
         </ErrorState>
       ) : sent ? (
         <TripSent trip={sent} nurseName={data.nurseName} />
@@ -172,6 +199,8 @@ function TripForm({
   const [addressErrors, setAddressErrors] = useState<AddressErrors>({})
   const heading = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
+  const t = useT()
+  const lang = useLanguage()
 
   // Moving between steps puts focus on the step's heading, so the change is announced.
   useEffect(() => {
@@ -191,8 +220,9 @@ function TripForm({
     const demo = data.demoTrip
     if (!demo) return
     setDraft({
-      departText: formatTripDate(demo.departOn).replace(/^\w+, /, ''),
-      returnText: formatTripDate(demo.returnOn).replace(/^\w+, /, ''),
+      // Without the weekday: "July 10, 2026" or "10 de julio de 2026", both of which parse.
+      departText: formatTripDate(demo.departOn, lang).replace(/^[^,]+, /, ''),
+      returnText: formatTripDate(demo.returnOn, lang).replace(/^[^,]+, /, ''),
       label: demo.label,
       line1: demo.destination.line1,
       line2: demo.destination.line2 ?? '',
@@ -206,7 +236,7 @@ function TripForm({
 
   function next() {
     if (step === 0) {
-      const errors = checkDates(departOn, returnOn, today)
+      const errors = checkDates(departOn, returnOn, today, lang)
       setDateErrors(errors)
       setTried(true)
       if (Object.keys(errors).length > 0) {
@@ -219,7 +249,7 @@ function TripForm({
       }
     }
     if (step === 1) {
-      const errors = checkAddress(draft)
+      const errors = checkAddress(draft, lang)
       setAddressErrors(errors)
       const order = ['label', 'line1', 'city', 'state', 'postalCode'] as const
       const bad = order.filter((k) => errors[k]).map((k) => `trip-${k}`)
@@ -238,12 +268,12 @@ function TripForm({
     >
       <div className="flex flex-col gap-2">
         <p className="text-base text-muted-foreground">
-          Step {step + 1} of {STEPS.length}
+          {t(`Step ${step + 1} of ${STEPS.length}`, `Paso ${step + 1} de ${STEPS.length}`)}
         </p>
         <div aria-hidden="true" className="grid grid-cols-3 gap-1.5">
-          {STEPS.map((s, i) => (
+          {STEPS.map((_, i) => (
             <span
-              key={s}
+              key={i}
               className={cn('h-1.5 rounded-full', i <= step ? 'bg-foreground' : 'bg-muted')}
             />
           ))}
@@ -254,7 +284,7 @@ function TripForm({
           tabIndex={-1}
           className="pt-2 text-section font-semibold text-foreground outline-none"
         >
-          {STEPS[step]}
+          {STEPS[step]?.(t)}
         </h2>
       </div>
 
@@ -263,28 +293,28 @@ function TripForm({
           {data.demoTrip && (
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="quiet" onClick={useDemoTrip} className="-ml-5">
-                Fill in the demo trip
+                {t('Fill in the demo trip', 'Llenar con el viaje de ejemplo')}
               </Button>
-              <SimulatedTag>Demo only</SimulatedTag>
+              <SimulatedTag>{t('Demo only', 'Solo en la demostración')}</SimulatedTag>
             </div>
           )}
           <DateField
             id="trip-depart"
-            label="The day you leave"
+            label={t('The day you leave', 'El día en que sale')}
             value={draft.departText}
             onChange={set('departText')}
             parsed={departOn}
             error={dateErrors.departOn}
-            onBlur={() => setDateErrors(checkDates(departOn, returnOn, today))}
+            onBlur={() => setDateErrors(checkDates(departOn, returnOn, today, lang))}
           />
           <DateField
             id="trip-return"
-            label="The day you come home"
+            label={t('The day you come home', 'El día en que regresa')}
             value={draft.returnText}
             onChange={set('returnText')}
             parsed={returnOn}
             error={draft.returnText || tried ? dateErrors.returnOn : undefined}
-            onBlur={() => setDateErrors(checkDates(departOn, returnOn, today))}
+            onBlur={() => setDateErrors(checkDates(departOn, returnOn, today, lang))}
           />
         </>
       )}
@@ -293,8 +323,11 @@ function TripForm({
         <div className="grid gap-4 sm:grid-cols-6">
           <TextField
             id="trip-label"
-            label="What’s the trip?"
-            hint="A short name, like Visiting my sister"
+            label={t('What’s the trip?', '¿Qué viaje es?')}
+            hint={t(
+              'A short name, like Visiting my sister',
+              'Un nombre corto, como Visita a mi hermana',
+            )}
             value={draft.label}
             onChange={set('label')}
             error={addressErrors.label}
@@ -302,7 +335,7 @@ function TripForm({
           />
           <TextField
             id="trip-line1"
-            label="Street address where you’re staying"
+            label={t('Street address where you’re staying', 'Dirección donde se va a quedar')}
             autoComplete="shipping address-line1"
             value={draft.line1}
             onChange={set('line1')}
@@ -311,7 +344,10 @@ function TripForm({
           />
           <TextField
             id="trip-line2"
-            label="Apartment, unit or building (optional)"
+            label={t(
+              'Apartment, unit or building (optional)',
+              'Apartamento, unidad o edificio (opcional)',
+            )}
             autoComplete="shipping address-line2"
             value={draft.line2}
             onChange={set('line2')}
@@ -319,7 +355,7 @@ function TripForm({
           />
           <TextField
             id="trip-city"
-            label="City"
+            label={t('City', 'Ciudad')}
             autoComplete="shipping address-level2"
             value={draft.city}
             onChange={set('city')}
@@ -328,7 +364,7 @@ function TripForm({
           />
           <TextField
             id="trip-state"
-            label="State"
+            label={t('State', 'Estado')}
             autoComplete="shipping address-level1"
             value={draft.state}
             onChange={set('state')}
@@ -337,7 +373,7 @@ function TripForm({
           />
           <TextField
             id="trip-postalCode"
-            label="ZIP code"
+            label={t('ZIP code', 'Código postal')}
             autoComplete="shipping postal-code"
             inputMode="numeric"
             value={draft.postalCode}
@@ -351,30 +387,46 @@ function TripForm({
       {step === 2 && departOn && returnOn && (
         <div className="flex flex-col gap-5">
           <dl className="grid gap-4 text-base sm:grid-cols-2">
-            <Summary term="Dates">
-              {formatTripDate(departOn)} to {formatTripDate(returnOn)}
+            <Summary term={t('Dates', 'Fechas')}>
+              {t(
+                `${formatTripDate(departOn)} to ${formatTripDate(returnOn)}`,
+                `Del ${formatTripDate(departOn, lang).toLowerCase()} al ${formatTripDate(returnOn, lang).toLowerCase()}`,
+              )}
               <br />
-              {nights} {nights === 1 ? 'night' : 'nights'} away
+              {nights === 1
+                ? t('1 night away', '1 noche fuera')
+                : t(`${nights} nights away`, `${nights} noches fuera`)}
             </Summary>
             <Summary term={draft.label.trim()}>{addressLine(toAddress(draft))}</Summary>
-            <Summary term="Supplies we’ll send" className="sm:col-span-2">
+            <Summary
+              term={t('Supplies we’ll send', 'Suministros que enviaremos')}
+              className="sm:col-span-2"
+            >
               <ul className="tabular-nums">
                 {tripSupplies(patientId, nights).map((line) => (
-                  <li key={line.sku}>{orderLine(line)}</li>
+                  <li key={line.sku}>{orderLine(line, lang)}</li>
                 ))}
               </ul>
               <span className="text-muted-foreground">
-                Sized from your prescription, with 2 extra nights in case of a delay.
+                {t(
+                  'Sized from your prescription, with 2 extra nights in case of a delay.',
+                  'Calculados según su receta, con 2 noches extra por si hay un retraso.',
+                )}
               </span>
             </Summary>
           </dl>
           <div className="flex flex-col gap-2">
-            <h3 className="text-base font-medium text-foreground">What happens next</h3>
+            <h3 className="text-base font-medium text-foreground">
+              {t('What happens next', 'Qué pasa después')}
+            </h3>
             <NextSteps nurseName={data.nurseName} city={draft.city.trim()} />
           </div>
           {failed && (
             <p role="alert" className="text-base font-medium text-risk-high">
-              We couldn’t send your request, so nothing was sent. Please try again.
+              {t(
+                'We couldn’t send your request, so nothing was sent. Please try again.',
+                'No pudimos enviar su solicitud, así que no se envió nada. Inténtelo de nuevo.',
+              )}
             </p>
           )}
         </div>
@@ -388,14 +440,14 @@ function TripForm({
             onClick={() => setStep((s) => s - 1)}
             disabled={sending}
           >
-            Back
+            {t('Back', 'Atrás')}
           </Button>
         ) : (
           <span />
         )}
         {step < 2 ? (
           <Button size="lg" onClick={next}>
-            Continue
+            {t('Continue', 'Continuar')}
             <VantiveChevrons />
           </Button>
         ) : (
@@ -415,7 +467,9 @@ function TripForm({
               })
             }
           >
-            {sending ? 'Sending…' : 'Send trip request'}
+            {sending
+              ? t('Sending…', 'Enviando…')
+              : t('Send trip request', 'Enviar solicitud de viaje')}
             {!sending && <VantiveChevrons />}
           </Button>
         )}
@@ -425,13 +479,33 @@ function TripForm({
 }
 
 function NextSteps({ nurseName, city }: { nurseName: string; city: string }) {
+  const t = useT()
   return (
     <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-base text-foreground">
-      <li>Your nurse, {nurseName}, checks the trip with you.</li>
       <li>
-        The Vantive travel team books the delivery. <SimulatedTag>Simulated</SimulatedTag>
+        {t(
+          `Your nurse, ${nurseName}, checks the trip with you.`,
+          `${nurseName}, de su equipo de enfermería, revisa el viaje con usted.`,
+        )}
       </li>
-      <li>Your supplies arrive{city ? ` in ${city}` : ''} the day you get there.</li>
+      <li>
+        {t(
+          'The Vantive travel team books the delivery.',
+          'El equipo de viajes de Vantive programa la entrega.',
+        )}{' '}
+        <SimulatedTag>{t('Simulated', 'Simulado')}</SimulatedTag>
+      </li>
+      <li>
+        {city
+          ? t(
+              `Your supplies arrive in ${city} the day you get there.`,
+              `Sus suministros llegan a ${city} el día en que usted llega.`,
+            )
+          : t(
+              'Your supplies arrive the day you get there.',
+              'Sus suministros llegan el día en que usted llega.',
+            )}
+      </li>
     </ol>
   )
 }
@@ -530,13 +604,18 @@ function DateField({
   const hintId = useId()
   const readId = useId()
   const errorId = useId()
+  const t = useT()
+  const lang = useLanguage()
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-base font-medium text-foreground">
         {label}
       </label>
       <p id={hintId} className="text-base text-muted-foreground">
-        Type it any way, like July 10 or 7/10
+        {t(
+          'Type it any way, like July 10 or 7/10',
+          'Escríbalo como quiera, por ejemplo 10 de julio',
+        )}
       </p>
       <input
         id={id}
@@ -551,7 +630,7 @@ function DateField({
       />
       {/* Reads the date back, so the patient can see it was understood. */}
       <p id={readId} aria-live="polite" className="min-h-6 text-base text-foreground">
-        {parsed && value ? formatTripDate(parsed) : ''}
+        {parsed && value ? formatTripDate(parsed, lang) : ''}
       </p>
       {error && (
         <p id={errorId} className="text-base text-risk-high">
@@ -565,6 +644,8 @@ function DateField({
 /** The calm ending after sending. Focus moves to the heading so it's announced. */
 function TripSent({ trip, nurseName }: { trip: Trip; nurseName: string }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  const t = useT()
+  const lang = useLanguage()
   useEffect(() => heading.current?.focus(), [])
   return (
     <section
@@ -578,30 +659,49 @@ function TripSent({ trip, nurseName }: { trip: Trip; nurseName: string }) {
         tabIndex={-1}
         className="text-section font-semibold text-foreground outline-none"
       >
-        Trip request sent
+        {t('Trip request sent', 'Solicitud de viaje enviada')}
       </h2>
       <p className="max-w-[65ch] text-base text-foreground">
-        {trip.label}, {formatTripDate(trip.departOn)} to {formatTripDate(trip.returnOn)}. We’ll let
-        you know when your nurse has checked it.
+        {t(
+          `${trip.label}, ${formatTripDate(trip.departOn)} to ${formatTripDate(trip.returnOn)}. We’ll let you know when your nurse has checked it.`,
+          `${trip.label}, del ${formatTripDate(trip.departOn, lang).toLowerCase()} al ${formatTripDate(trip.returnOn, lang).toLowerCase()}. Le avisaremos cuando su equipo de enfermería lo haya revisado.`,
+        )}
       </p>
       <div className="flex flex-col gap-2">
-        <h3 className="text-base font-medium text-foreground">What happens next</h3>
+        <h3 className="text-base font-medium text-foreground">
+          {t('What happens next', 'Qué pasa después')}
+        </h3>
         <NextSteps nurseName={nurseName} city={trip.destination.city} />
       </div>
     </section>
   )
 }
 
-const STATUS_TEXT: Record<Trip['status'], string> = {
-  requested: 'Waiting for your nurse to check it.',
-  approved: 'Your nurse approved it. The travel team is booking your delivery.',
-  'order-sent': 'Your supplies are booked to arrive the day you get there.',
-  confirmed: 'All set. Your supplies will be there when you arrive.',
-  completed: 'This trip is done.',
-  cancelled: 'This trip was cancelled.',
+const STATUS_TEXT: Record<Trip['status'], (t: Translate) => string> = {
+  requested: (t) =>
+    t('Waiting for your nurse to check it.', 'Esperando a que su equipo de enfermería lo revise.'),
+  approved: (t) =>
+    t(
+      'Your nurse approved it. The travel team is booking your delivery.',
+      'Su equipo de enfermería lo aprobó. El equipo de viajes está programando su entrega.',
+    ),
+  'order-sent': (t) =>
+    t(
+      'Your supplies are booked to arrive the day you get there.',
+      'Sus suministros están programados para llegar el día en que usted llega.',
+    ),
+  confirmed: (t) =>
+    t(
+      'All set. Your supplies will be there when you arrive.',
+      'Todo listo. Sus suministros estarán allí cuando llegue.',
+    ),
+  completed: (t) => t('This trip is done.', 'Este viaje ya terminó.'),
+  cancelled: (t) => t('This trip was cancelled.', 'Este viaje se canceló.'),
 }
 
 function TripStatus({ trip, nurseName }: { trip: Trip; nurseName: string }) {
+  const t = useT()
+  const lang = useLanguage()
   return (
     <section
       aria-labelledby="trip-status-title"
@@ -611,14 +711,20 @@ function TripStatus({ trip, nurseName }: { trip: Trip; nurseName: string }) {
         {trip.label}
       </h2>
       <p className="text-base text-foreground">
-        {formatTripDate(trip.departOn)} to {formatTripDate(trip.returnOn)}
+        {t(
+          `${formatTripDate(trip.departOn)} to ${formatTripDate(trip.returnOn)}`,
+          `Del ${formatTripDate(trip.departOn, lang).toLowerCase()} al ${formatTripDate(trip.returnOn, lang).toLowerCase()}`,
+        )}
         <br />
         {addressLine(trip.destination)}
       </p>
-      <p className="text-base font-medium text-foreground">{STATUS_TEXT[trip.status]}</p>
+      <p className="text-base font-medium text-foreground">{STATUS_TEXT[trip.status](t)}</p>
       {trip.status === 'requested' && (
         <p className="text-base text-muted-foreground">
-          {nurseName} will be in touch. You don’t need to do anything else now.
+          {t(
+            `${nurseName} will be in touch. You don’t need to do anything else now.`,
+            `${nurseName} se comunicará con usted. Por ahora no necesita hacer nada más.`,
+          )}
         </p>
       )}
     </section>
