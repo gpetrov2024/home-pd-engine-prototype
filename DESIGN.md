@@ -572,13 +572,15 @@ Primitives live in `src/ui/motion.tsx`, `src/ui/motion-utils.ts` and
   animate when they load or refresh.
 - **Interruptible:** use CSS transitions or springs, never fixed keyframes, for
   anything a second press can reverse (disclosures, the expanding form).
-- **What may animate:** `transform` and `opacity` by default. Three named
+- **What may animate:** `transform` and `opacity` by default. Four named
   exceptions, each only on a user-caused moment: `filter: blur` in `IconSwap`
   (an icon crossfades through a 4px blur), `clip-path` in the disclosure
-  reveal (a top-down mask), and `grid-template-rows` for a disclosure's height.
+  reveal (a top-down mask), `grid-template-rows` for a disclosure's height, and
+  the real size of a form growing from its button, so the card around it grows in
+  step and the text never stretches.
 - **Expand the same element.** An action that opens a form grows into it
-  (Log call becomes the Log call form, sharing a `layoutId`), so the eye never
-  loses the thing it pressed.
+  (Log call becomes the Log call form, starting at the button's own edges), so
+  the eye never loses the thing it pressed.
 - **Shared elements.** A patient's name keeps one `view-transition-name`
   (`patientTransitionName`) on the clinic home and in the patient panel, so it
   moves between them. Never give two elements on one page the same name.
