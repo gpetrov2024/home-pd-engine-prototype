@@ -23,6 +23,6 @@ describe('exit check', () => {
 
   it('names each reason in plain words', () => {
     expect(exitLabel('in-center-hd')).toBe('Moved to in-center hemodialysis')
-    expect(exitLabel('death')).toBe('Died')
+    expect(exitLabel('death')).toBe('Deceased')
   })
 })

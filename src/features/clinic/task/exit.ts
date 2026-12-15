@@ -7,11 +7,11 @@ import type { Option } from './form-parts'
 export const EXIT_OPTIONS: Option<ExitReasonCode>[] = [
   { value: 'in-center-hd', label: 'Moved to in-center hemodialysis' },
   { value: 'transplant', label: 'Kidney transplant' },
-  { value: 'death', label: 'Died' },
+  { value: 'death', label: 'Deceased' },
   { value: 'other', label: 'Other reason' },
 ]
 
-export const EXIT_REASON_ERROR = 'Choose why they left home PD.'
+export const EXIT_REASON_ERROR = 'Choose a reason for the exit.'
 export const EXIT_NOTE_ERROR = 'Add a short note about the reason.'
 
 export interface ExitErrors {
